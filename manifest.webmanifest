@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "灰渡行記",
+  "short_name": "灰渡行記",
+  "description": "組隊探索隨機世界，或挑戰三關越嶺遠征。支援離線遊玩。",
+  "lang": "zh-Hant",
+  "start_url": "./#expedition",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f201f",
+  "theme_color": "#0f201f",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
