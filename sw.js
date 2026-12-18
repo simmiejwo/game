@@ -1,13 +1,13 @@
 // Replaced at build time. Cache names include the project path because
 // several GitHub Pages projects can share an origin.
-const version='32bd82ebe0d82b1ce6'
+const version='575f0d8c8e5bd43795'
 const scope=self.registration.scope
 const prefix='grayford:'+scope+':'
 const cacheName=prefix+version
 const files=["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"]
 const home=new URL('index.html',scope).href
 const urls=files.map(file=>new URL(file,scope).href)
-const request=url=>new Request(url,{cache:'reload',integrity:url===home?'sha256-jpzl+QAkH6DlIZbXTjJWLyvLQGpfBB5WnjsmPJXE6lU=':''})
+const request=url=>new Request(url,{cache:'reload',integrity:url===home?'sha256-+V18H1mEkxG4fpg41KIl593icx7kGsqo2uXjiURQrPM=':''})
 const intact=async cache=>{
   const found=new Set((await cache.keys()).map(item=>item.url))
   return urls.every(url=>found.has(url))
