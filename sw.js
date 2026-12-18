@@ -1,13 +1,15 @@
 // Replaced at build time. Cache names include the project path because
 // several GitHub Pages projects can share an origin.
-const version='575f0d8c8e5bd43795'
+const version='22b5bd50e963910895'
 const scope=self.registration.scope
+// Keep the original scope and namespace so a successful upgrade replaces
+// the old single-game cache. Never clear unrelated Pages projects or saves.
 const prefix='grayford:'+scope+':'
 const cacheName=prefix+version
-const files=["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"]
-const home=new URL('index.html',scope).href
-const urls=files.map(file=>new URL(file,scope).href)
-const request=url=>new Request(url,{cache:'reload',integrity:url===home?'sha256-+V18H1mEkxG4fpg41KIl593icx7kGsqo2uXjiURQrPM=':''})
+const files={"manifest.webmanifest":"sha256-jQGOby3GEHJBeBm/VODu7RHrXl2g2YRR9WEUv395uug=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-N3INZ/msgvnCjBsZ4TJD5EyHqKmSQNKjR2hA71N1YIs=","grayford/index.html":"sha256-hmkUZZ3O5aCuntRJWkhbfp0WaNEQx80z1stCTsuHdlI="}
+const checksums=new Map(Object.entries(files).map(([file,hash])=>[new URL(file,scope).href,hash]))
+const urls=[...checksums.keys()]
+const request=url=>new Request(url,{cache:'reload',integrity:checksums.get(url)})
 const intact=async cache=>{
   const found=new Set((await cache.keys()).map(item=>item.url))
   return urls.every(url=>found.has(url))
@@ -67,8 +69,17 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
   const url=new URL(event.request.url)
   url.hash='';url.search=''
-  const key=url.href===scope?home:url.href
-  if(!urls.includes(key))return
+  // Only map known directory entry points. Never answer another game's
+  // missing resources with the lobby or Grayford.
+  const key=url.pathname.endsWith('/')?url.href+'index.html':url.href
+  if(!checksums.has(key)){
+    if(event.request.mode==='navigate'&&checksums.has(key+'/index.html')){
+      const target=new URL(event.request.url)
+      target.pathname+='/'
+      event.respondWith(Response.redirect(target.href,302))
+    }
+    return
+  }
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName)
     const saved=await cache.match(key)
