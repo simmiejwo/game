@@ -1,12 +1,12 @@
 // Replaced at build time. Cache names include the project path because
 // several GitHub Pages projects can share an origin.
-const version='16dd556a32b441d438'
+const version='57f448f682dec12056'
 const scope=self.registration.scope
 // Keep the original scope and namespace so a successful upgrade replaces
 // the old single-game cache. Never clear unrelated Pages projects or saves.
 const prefix='grayford:'+scope+':'
 const cacheName=prefix+version
-const files={"manifest.webmanifest":"sha256-AUhi8ro5cW3mGE7TdbRzsgibABRkE7eLaBV1NOtuzOo=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-CFtvxz65GuKC5beT2YXPDi70Jf45Brns3SI4GU4CM04=","bellpost/index.html":"sha256-UlPa2i7ZyzvBadiehS9KdpZPfTYSayl64oRjnYRwUUw=","tidebound/index.html":"sha256-D+KBTZgn/s9dDuum9JPwMnGnocWtuqSduK2jaUBf9cc=","grayford/index.html":"sha256-o1A1XqkPvlR7YI4d+NXR2d4ZpAKV2VMLBi4EEugQZfs="}
+const files={"manifest.webmanifest":"sha256-AUhi8ro5cW3mGE7TdbRzsgibABRkE7eLaBV1NOtuzOo=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-kl7zxplul1NdHYeL95jKphgvSBatg5ysou7PUfuuqqA=","bellpost/index.html":"sha256-tPB86f39yKUN14iy0Gs9CHN+sVdsfg8UxBPRsCE7LI0=","tidebound/index.html":"sha256-qr0+ElMEolzrkIfXzAAlyl1DiWMTC1wXs0LkLvrqNtw=","grayford/index.html":"sha256-TcOw8RNspD1zhVB2hs8/wGs4e5dwLQE44I46boJb8mw="}
 const checksums=new Map(Object.entries(files).map(([file,hash])=>[new URL(file,scope).href,hash]))
 const urls=[...checksums.keys()]
 const request=url=>new Request(url,{cache:'reload',integrity:checksums.get(url)})
