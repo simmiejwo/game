@@ -212,6 +212,270 @@ dialog .row{padding:10px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(-
  .card .detail{height:4em}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.number{display:none}}
+/* Cargo, combat telegraphs and voyage choices */
+main:not([data-phase=battle]) #stage{height:clamp(160px,min(23vw,31svh),300px)}
+main:not([data-phase=battle]) #hero{left:8%;width:min(38%,110cqh)}
+main:not([data-phase=battle]) #foe{right:9%;width:min(36%,100cqh)}
+#ledger,#hold,.mapBar,.shopBar,.charm,.good,.stop,.good span,.stop span{display:flex;align-items:center}
+#ledger{min-height:48px;gap:15px;background:linear-gradient(110deg,#0c213b,#0d293b);border:1px solid #335167;border-top:none;padding-right:9px;border-radius:0 0 12px 12px}
+#hold{border:0;border-right:1px solid var(--line);border-radius:0;color:var(--gold);background:none;white-space:nowrap;font-size:15px;gap:6px}
+#hold svg,.relicRow svg{height:25px;width:25px}
+#hold i{width:1px;height:16px;background:#577083;margin:0 4px}
+#coach{font-size:15px;color:#b5d2e4;text-align:left;line-height:1.4;padding-block:3px}
+#coach.active,.held{color:var(--gold)}
+.relicRow svg{color:#76a1ba}
+.relicRow.held svg{color:var(--gold)}
+.relicRow b{font-size:13px;color:#9bb9ce}
+.relicRow.held b{color:var(--mint)}
+.row button{margin-left:auto;padding:6px 14px;font-size:14px}
+.card.lit{box-shadow:0 0 0 2px #ffe292,0 0 17px #ed984766}
+.cue{background:#ffd574;color:#172133;position:absolute;right:0;top:0;padding:3px 8px;font-size:13px;border-radius:0 6px 0 6px}
+.eliteLabel{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:14px;font-weight:bold;color:#fff0bc;border:1px solid #e39585;background:#52213eef;border-radius:6px;padding:5px 10px;white-space:nowrap}
+#intent.danger{border-color:#ff9871;background:#6a2037}
+.picks{margin-top:12px;max-width:720px}
+.charm{flex-direction:column;justify-content:center;padding:5px 9px 11px;gap:2px}
+.charm svg{width:42px;height:42px;color:var(--gold)}
+.charm strong{color:var(--gold);font-size:18px}
+.charm small{font-size:14px;line-height:1.4;text-wrap:balance;min-height:2.8em}
+.kit .art{height:64px}
+.kit .gem{top:3px;left:3px}
+.mapBar,.shopBar{justify-content:center;gap:22px;margin:16px 0}
+#play.center .mapBar h2,#play.center .shopBar h2{margin:0}
+.choices button.stop{display:flex;flex-direction:column;gap:12px;flex:1 1 220px;max-width:360px;padding:16px 10px;background:linear-gradient(150deg,#183653,#0a253a);border:1px solid #588399}
+.stop .mini{width:120px;height:84px;flex:none}
+.stop span{flex-direction:column;gap:6px;text-wrap:balance}
+.stop small{max-width:100%}
+.kit.conch{--rim:#61e5d2;--sky:#176579;--glint:#8ff9ed}
+.kit.drum{--rim:#c69cf5;--sky:#65509e;--glint:#edc9ff}
+.kit .charm :is(svg,strong){color:var(--glint)}
+.choices .loot{color:#83ecd3}
+.choices button.stop.elite{background:linear-gradient(150deg,#4d2344,#1e203e);border-color:#da8293}
+.elite .loot{color:#ffcf8d}
+.shopBar{justify-content:space-between}
+#goods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.good{display:flex;flex-direction:column;padding:4px 4px 10px;gap:4px;background:linear-gradient(145deg,#163552,#0c233b);border-color:#568099}
+.good .art{height:84px;width:100%;color:#84edd7;--sky:#1b6779}
+.good.stock-relic .art{color:var(--gold);--sky:#8e4337}
+.good.stock-repair .art{color:#d0b6f9;--sky:#513d89}
+.good>span:not(.art){flex:1;flex-direction:column;gap:3px;text-wrap:balance}
+.good strong{font-size:18px;color:var(--words)}
+.good small{color:#c4deeb;padding-inline:4px}
+.good b{color:#ffdd92;padding:6px 10px;background:#263d4f;border-radius:6px;font-size:14px;margin-top:4px}
+.good:disabled{opacity:.68}
+@media(min-width:741px) and (orientation:portrait){
+  #stage{height:min(46vw,40svh)}
+  main:not([data-phase=battle]) #stage{height:min(39vw,40svh)}
+}
+@media(max-width:930px){
+  #ledger{gap:8px}
+  #coach{font-size:14px}
+  #hold{font-size:14px;padding-inline:10px}
+  #hold span{display:none}
+  #goods{gap:8px}
+  .choices button.stop{min-width:0;flex:1}
+  .eliteLabel{font-size:12px;top:28%;padding-block:2px}
+}
+@media(max-width:740px){
+  #hold{gap:4px;padding-inline:6px;font-size:13px}
+  #hold svg{width:20px;height:20px}
+  #coach{font-size:13px}
+  #ledger{min-height:44px}
+  #goods{display:flex;flex-direction:column}
+  .good{flex-direction:row;gap:8px;padding:6px;text-align:left}
+  .good .art{width:66px;height:58px;flex:none}
+  .good>span:not(.art){align-items:start;gap:1px}
+  .good strong{font-size:16px}
+  .good b{font-size:13px;padding:5px 7px;flex:none}
+  .good small{font-size:12px;padding-inline:0}
+  .good .art svg{overflow:hidden}
+  .charm{padding:4px 2px 8px}
+  .charm svg{width:30px;height:30px}
+  .charm strong{font-size:16px}
+  .charm small{font-size:12px}
+  .eliteLabel{bottom:auto;top:27%;font-size:12px;padding:2px 6px}
+  .cue{font-size:11px;padding:1px 3px}
+}
+@media(max-width:620px){
+  #ledger{gap:6px;padding-right:6px}
+  #hold{font-size:13px}
+  #hold i{display:none}
+  #coach{font-size:12px}
+  .object{bottom:9%}
+  #armor{top:43%;font-size:12px}
+  #shield,#intent{max-width:47%;text-wrap:balance}
+  .mapBar,.shopBar{gap:8px;justify-content:space-between;margin:11px 0}
+  #play.center .mapBar h2,#play.center .shopBar h2{font-size:18px;letter-spacing:0}
+  .mapBar button,.shopBar button{font-size:14px;padding:5px 10px}
+  .choices button.stop{width:100%;max-width:none;flex-direction:row;flex:1 1 100%;padding:10px;justify-content:start}
+  .stop .mini{width:82px;height:64px}
+  .stop span{align-items:start;text-align:left;gap:2px}
+  .stop small{font-size:12px}
+  .kit .art{height:48px}
+  .charm small{min-height:4.2em}
+  .row button{margin-left:0}
+}
+@media(max-width:375px){
+  #hold{font-size:12px}
+  #hold svg{width:17px;height:17px}
+  .stats.enemy{width:48%}
+  .good{gap:5px}
+  .good .art{width:46px}
+  .good b{font-size:12px;padding:5px}
+  .shopBar button{font-size:13px;padding:5px 8px}
+  .line b{font-size:12px}
+  .stop .mini{width:64px;height:48px}
+  .mapBar button{padding-inline:7px}
+  #play.center .mapBar h2,#play.center .shopBar h2{font-size:16px}
+}
+/* The navigable chart replaces the horizon while the crew is choosing a lane. */
+main.plot #stage{height:auto;container-type:normal}
+.plot #hero,.plot #foe,.plot #signal{display:none}
+.plot #hud{position:relative;pointer-events:auto;background:linear-gradient(115deg,#07182cfc,#092a3cce,#0b1c32ef)}
+.plot #sky{opacity:.58}
+main[data-chapter="2"] #ledger{background:linear-gradient(105deg,#361d38,#152337)}
+main[data-chapter="3"] #ledger{background:linear-gradient(105deg,#171f45,#10253d)}
+.atlas{position:relative;padding:12px 20px 8px;color:#c9e4ec;font-weight:700;font-size:15px}
+.chartTitle,.distances,.shopTools,.chapterTabs{display:flex;align-items:center;gap:10px}
+.chartTitle{justify-content:space-between;color:#b8d5e4}
+.chartTitle strong{color:var(--gold);letter-spacing:.08em;font-size:18px}
+.chartTitle b{color:var(--mint)}
+.chartTitle span{color:#ffcb9c}
+.distances{padding-top:8px;gap:0;color:#96b5c9;font-size:13px}
+.distances span{width:12.5%;text-align:center}
+.distances .current{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.ocean{height:clamp(186px,23svh,232px);position:relative;margin:5px 0 12px}
+.ocean>svg{position:absolute;inset:0}
+.node{--key:#8de2ee;position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:0;width:12.5%;min-width:36px;height:58px;padding:0;border:0;background:none;color:var(--key);border-radius:50%}
+.node i{display:grid;place-items:center;border-radius:50%;background:#10223b;border:2px solid var(--key);width:36px;height:36px;box-shadow:0 1px 8px #081b31}
+.node svg{width:23px;height:23px}
+.node span,.node small{position:absolute;top:calc(50% + 18px);padding:1px 3px;line-height:1.26;background:#0c2338e8;border-radius:4px;white-space:nowrap;color:inherit;font-size:12px}
+.node small{display:none}
+.node.monarch{--key:#ffb066}
+.node.camp{--key:#8df5ac}
+.node.tale{--key:#c9b1ff}
+.node.elite{--key:#ff94aa}
+.node.available i{outline:2px solid #ffe692;outline-offset:2px;background:#1f3c54;box-shadow:0 0 18px #ffda7388}
+.node.available :is(span,small){color:var(--gold);top:calc(50% + 22px)}
+.node.visited{--key:#68e9cb}
+.node.visited i{background:#153b44}
+.node.blocked{color:#8196a7;--key:#546e83;opacity:.58}
+.node.inspected i,.node:hover i{background:#374361;border-color:#fff5ba}
+.chartHint{border-top:1px solid #5e879342;padding:6px 0 0;text-align:center;min-height:28px;color:#ffeabb;font-size:14px}
+.routeDialog{width:min(92vw,940px)}
+.chapterTabs{justify-content:center;padding:5px 0}
+.chapterTabs .selected{background:#2a4451;color:var(--gold);border-color:var(--gold)}
+.atlas.compact{padding-inline:6px}
+.choices button.stop.marked{outline:2px solid var(--gold);outline-offset:2px}
+.choices button.stop.rest{background:linear-gradient(135deg,#1a4848,#11283b);border-color:#72dfb2}
+.choices button.stop.story{background:linear-gradient(135deg,#312a55,#132640);border-color:#a194d8}
+.choices .trail{font-size:13px;color:#bdd6e5;font-weight:500}
+.choices.night button{justify-items:center;min-width:26%;padding:16px 24px;background:linear-gradient(145deg,#1a3d57,#112339)}
+.night button svg{width:48px;height:48px;color:var(--mint)}
+.night button:nth-child(2) svg{color:var(--gold)}
+.night button:nth-child(3) svg{color:#c9b1ff}
+.improve{width:100%;margin:4px 0;gap:13px;text-align:left;justify-content:space-between}
+.improve svg{width:32px;height:32px;color:var(--gold);flex:none}
+.improve>span{margin-right:auto}
+.improve>span>*{display:block}
+.improve small{font-size:13px;color:#c6dce9}
+.improve span span{font-size:14px;color:#ffdf9c}
+.improve strong{font-size:14px;color:#ffeabb;flex:none}
+.card.upgraded{border-color:#ffe892;box-shadow:inset 0 0 0 2px #ffea7d44}
+.label sup{font:600 10px/1.15 system-ui;padding:2px;border:1px solid currentColor;border-radius:3px;margin-left:3px}
+#hand .detail small,.picks .detail small{line-height:1.18}
+#hand .card .detail,.picks .card .detail{height:auto;min-height:3.4em}
+#hand .card.lit{box-shadow:0 0 0 2px #ffe292,0 0 17px #ed984766}
+#play.center p.boon{color:#9cf8dc}
+.bossLabel{background:#4a2e28ee;border-color:var(--gold)}
+#shield,#intent{word-break:keep-all}
+#hold{flex:none}
+#deck{white-space:nowrap}
+@media(min-width:621px){
+  #hand.fullHand{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  .node span{display:none}
+  .node small{display:block}
+  .choices button.stop{padding:10px}
+  .choices .trail{font-size:12px}
+  .shopTools{gap:6px}
+  .shopTools button,.shopBar>button{font-size:14px;padding:6px 9px}
+  .atlas{padding-inline:10px}
+  .night button{padding:14px}
+  #route{gap:5px}
+  .track{gap:9px}
+}
+@media(max-width:740px){
+  .shopBar:has(.shopTools button+button) h2{display:none}
+  .node i{height:30px;width:30px}
+  .node svg{width:20px;height:20px}
+  .node small{top:calc(50% + 16px)}
+  .node.available small{top:calc(50% + 20px)}
+  .chartTitle strong{font-size:16px}
+  .chartTitle b,.chartTitle span{font-size:13px}
+  .atlas{padding:8px 3px 6px}
+  .chartTitle{padding-inline:6px}
+  .chapterTabs{gap:4px}
+  .chapterTabs button{font-size:14px;padding:5px 10px}
+  .choices.night button{padding:14px 8px}
+  #hand.fullHand .label{font-size:14px}
+}
+@media(max-width:620px){
+  .chartTitle strong{font-size:14px;letter-spacing:0}
+  .chartTitle{gap:4px}
+  .chartTitle span,.chartTitle b{font-size:12px}
+  .ocean{height:176px}
+  .node{height:48px}
+  .node small{font-size:11px}
+  .chartHint{font-size:12px;padding:6px 7px 0}
+  .distances{font-size:12px}
+  .node i{width:28px;height:28px}
+  .node svg{width:18px;height:18px}
+  .choices.night button{grid-template-columns:48px auto 1fr;justify-items:start;text-align:left;gap:8px;padding:8px 12px}
+  .night button svg{width:36px;height:36px}
+  .choices.night button small{justify-self:end}
+  .choices button.stop{gap:7px}
+  .eliteLabel{font-size:11px}
+  .label sup{font-size:9px}
+  .track{display:none}
+  .routeDialog{width:97vw;padding-inline:8px}
+  .routeDialog .ocean{height:185px}
+  .atlas.compact{padding-inline:1px}
+  #play.center .mapBar h2{font-size:17px}
+  .shopTools,.shopBar{gap:4px}
+  #hand #note{font-size:12px}
+  .card .label{letter-spacing:0}
+  .picks .label{font-size:15px}
+  .mapBar .primary{flex:none}
+}
+@media(max-width:395px){
+  .chartTitle strong{font-size:13px}
+  .chartTitle b,.chartTitle span{font-size:11px}
+  .shopTools button,.shopBar>button{font-size:13px;padding-inline:7px}
+  .chapterTabs button{padding-inline:6px;font-size:13px}
+  .routeDialog .chartTitle span{display:block}
+  .choices.night button{grid-template-columns:34px auto 1fr;gap:4px;padding:7px}
+  .choices.night button small{font-size:12px}
+  #deck{font-size:12px;gap:4px}
+  #route{font-size:12px;white-space:nowrap}
+}
+@media(max-width:350px){
+  .plot .chartTitle span{display:none}
+  .node i{width:25px;height:25px}
+  .node{min-width:30px}
+  .atlas .distances{font-size:11px}
+  #deck svg{display:none}
+  .improve{gap:6px;padding-inline:6px}
+  .improve svg{width:22px}
+  .improve span span{font-size:12px}
+  .chapterTabs button{font-size:12px}
+  .card .label,.picks .label{font-size:14px}
+}
+.routeCode strong,#voyageCode{letter-spacing:.08em;font-size:17px;color:var(--gold);user-select:text;-webkit-user-select:text}
+#voyageCode{width:100%;background:#07172c;border:1px solid #588899;padding:11px;border-radius:6px}
+.inputTitle{display:block;margin:18px 0 8px}
+#codeHint{font-size:14px}
+#codeHint.invalid{color:#ffbcab}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -219,6 +483,12 @@ dialog .row{padding:10px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(-
 <link rel="home" href="../index.html">
 <meta name="apple-mobile-web-app-title" content="遊戲大廳">
 <meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
 </head>
 <body>
 <main>
@@ -232,6 +502,10 @@ dialog .row{padding:10px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(-
   <div id="hero" class="object"></div><div id="foe" class="object"></div>
   <div id="hud"></div>
   <div id="signal"></div>
+</div>
+<div id="ledger">
+  <button id="hold" data-panel="hold" aria-label="查看金幣與遺物"></button>
+  <div id="coach" role="status"></div>
 </div>
 <section id="play"></section>
 <noscript>請啟用 JavaScript 以啟航。</noscript>
@@ -259,21 +533,164 @@ function tidebound(){
     kite:{name:'燕鷗',cost:1,block:5,draw:1,art:'bird'},
     flame:{name:'流星雨',cost:2,hit:8,hits:2,art:'comet'},
     sun:{name:'焰心',cost:1,hit:11,burn:2,art:'sun'},
-    pearl:{name:'月光珠',cost:1,block:5,repair:6,once:true,art:'shell'}
+    pearl:{name:'月光珠',cost:1,block:5,repair:6,once:true,art:'shell'},
+    weather:{name:'翻帆',cost:0,block:3,flip:1,art:'sail'},
+    twin:{name:'雙月輪',cost:1,hit:4,hits:2,afterFlip:3,art:'moon'},
+    eddy:{name:'暗礁盾',cost:1,block:5,flipGuard:6,art:'reef'},
+    hammer:{name:'撞角槌',cost:1,hit:3,byBlock:true,art:'hammer'},
+    glass:{name:'鏡面帆',cost:1,block:3,mirror:true,art:'mirror'},
+    brace:{name:'刺藤網',cost:0,block:2,thorn:3,art:'net'},
+    bolt:{name:'三星弩',cost:1,hit:3,hits:3,pierce:1,art:'bow'},
+    follow:{name:'追風銃',cost:1,hit:5,follow:4,art:'gun'},
+    spark:{name:'鳴雷火藥',cost:0,charge:2,art:'powder'},
+    medic:{name:'救援艇',cost:1,repair:5,draw:1,once:true,art:'raft'},
+    shadow:{name:'影鰭矛',cost:0,hit:4,draw:1,burn:2,art:'harpoon'},
+    forge:{name:'熔金弩',cost:2,hit:7,hits:2,pierce:1,art:'ember'},
+    // Found on the extended voyage. Drawing and spending wind allow
+    // defensive, low-cost and high-burst decks to develop differently.
+    glaive:{name:'回潮斬',cost:1,hit:9,afterFlip:8,pierce:1,art:'glaive'},
+    current:{name:'潮門',cost:0,flip:1,block:4,draw:1,once:true,art:'gate'},
+    rain:{name:'霜星箭',cost:1,hit:3,hits:3,afterFlip:2,art:'rain'},
+    fortress:{name:'磐石陣',cost:2,block:11,mirror:true,art:'wall'},
+    buckler:{name:'盾刃',cost:1,block:7,hit:4,byBlock:true,art:'buckler'},
+    thorn:{name:'荊棘錨',cost:1,block:5,thorn:9,art:'bramble'},
+    comet:{name:'四星炮',cost:2,hit:3,hits:4,art:'salvo'},
+    ripple:{name:'迴旋槍',cost:1,hit:6,follow:6,draw:1,art:'ripple'},
+    fuse:{name:'星火瓶',cost:0,charge:3,energy:1,once:true,art:'fuse'},
+    hush:{name:'潛航',cost:0,block:6,draw:1,once:true,art:'diving'},
+    solar:{name:'日冕刃',cost:2,hit:22,pierce:1,burn:3,art:'corona'},
+    quick:{name:'鷹翼擊',cost:0,hit:6,draw:1,once:true,art:'wing'}
   }
+  const relics={
+    conch:{name:'潮音螺',art:'conch',theme:'轉潮',text:'每回合首次用牌轉潮，風力 +1。',pool:['twin','cut','eddy','weather','surge','current','rain','glaive']},
+    buckle:{name:'棘甲扣',art:'buckle',theme:'盾反',text:'每回合首張護甲牌追加 4 反擊。',pool:['hammer','tree','brace','glass','anchor','vortex','fortress','buckler','thorn']},
+    drum:{name:'逐浪鼓',art:'drum',theme:'連射',text:'每回合第 2 張攻擊牌每擊 +3。',pool:['bolt','flame','follow','spark','forge','shadow','comet','ripple','fuse']},
+    gear:{name:'潮輪',art:'gear',text:'每次用牌轉潮，額外造成 4 點穿甲傷害。'},
+    shell:{name:'玄龜印',art:'turtle',text:'每次抵擋後最多保留 6 點剩餘護甲。'},
+    coal:{name:'爐心',art:'coal',text:'開戰時火力 +1，持續整場戰鬥。'},
+    vane:{name:'風向針',art:'compass',text:'每場戰鬥首回合風力 +1。'},
+    lens:{name:'晶透鏡',art:'crystal',text:'每張連擊牌的每一擊傷害 +1。'},
+    oar:{name:'流木槳',art:'oar',text:'每回合打出第 3 張牌時，護甲 +4。'},
+    moss:{name:'潮苔石',art:'leaf',text:'每場戰鬥勝利後修復 5 點船體。'},
+    fin:{name:'棘鰭刃',art:'fin',text:'有反擊時，結束回合額外反擊 5 點。'},
+    crown:{name:'月后冠',art:'crown',text:'每場戰鬥開戰時護甲 +9。'},
+    astrolabe:{name:'星盤',art:'astrolabe',text:'每回合第一張零費牌額外抽 1 張。'},
+    pearl:{name:'白螺珠',art:'bead',text:'每場首度失去船體時，修復 7 點。致命傷無效。'},
+    horn:{name:'海角號',art:'horn',text:'每回合第一張 2 費牌，退還 1 風力。'},
+    coin:{name:'舊王印',art:'seal',text:'戰鬥勝利多得 5 金，進營地時修復 4 點。'},
+    flag:{name:'風暴旗',art:'flag',text:'若回合結束時還有風力，下一回合風力 +1。'},
+    compass:{name:'晨星儀',art:'sextant',text:'每回合首次攻擊額外造成 5 點穿甲傷害。'},
+    tower:{name:'黑曜塔',art:'tower',text:'每回合第一次取得牌面護甲時，護甲 +3。'},
+    snow:{name:'霜紋羽',art:'feather',text:'開戰後每個奇數回合，風力 +1。'},
+    thunder:{name:'雷核',art:'thunder',text:'連擊牌每擊 +2，2 費攻擊改為每擊 +3。'},
+    anchor:{name:'不沉錨',art:'deep',text:'每回合開始取得 5 護甲。'},
+    light:{name:'輝光石',art:'light',text:'每場開戰時火力 +2。'}
+  }
+  const schools=['conch','buckle','drum']
+  const trinkets=Object.keys(relics).slice(3,12)
+  const advanced=['astrolabe','pearl','horn','coin','flag']
+  const laurels=[['compass','tower','snow'],['thunder','anchor','light']]
+  const spoils=[['glaive','buckler','fuse'],['comet','fortress','rain']]
   const enemies={
     ink:{name:'墨燈章魚',hp:33,cycle:[[7,0],[5,4],[11,0]]},
     ray:{name:'電弧魟',hp:38,cycle:[[5,3],[13,0],[8,0]]},
     crab:{name:'銅甲巨蟹',hp:42,cycle:[[6,6],[10,4],[12,0]]},
-    snake:{name:'蝕月海皇',hp:103,cycle:[[9,5],[15,0],[7,8],[18,0]]}
+    saw:{name:'鐮鰭鯊',hp:74,cycle:[[13,0],[12,4],[18,0]],elite:true,trait:'上回合咬傷船體，這回合攻擊 +4'},
+    jelly:{name:'雷冠水母',hp:68,cycle:[[11,6],[15,0],[11,7]],elite:true,trait:'漲潮時攻擊 +4，可轉潮削弱'},
+    snake:{name:'蝕月海皇',hp:155,cycle:[[10,5],[16,0],[8,8],[19,0]],boss:true,trait:'偶數回合未用牌轉潮，攻擊 +8'},
+    puffer:{name:'毒棘河豚',hp:36,cycle:[[8,0],[6,6],[12,0]]},
+    fish:{name:'焰翅飛魚',hp:41,cycle:[[9,2],[5,5],[13,0]]},
+    ghost:{name:'幽靈船',hp:45,cycle:[[6,4],[11,0],[10,3]]},
+    eel:{name:'嗜電海鰻',hp:70,cycle:[[11,2],[15,0],[10,5]],elite:true,trait:'退潮時攻擊 +5，轉潮能削弱'},
+    marlin:{name:'碎帆旗魚',hp:73,cycle:[[12,0],[13,6],[14,0]],elite:true,trait:'本回合沒打護甲牌，攻擊 +5'},
+    roc:{name:'馭風海鵰',hp:110,cycle:[[10,2],[15,0],[8,7],[17,0]],boss:true,trait:'本回合沒打攻擊牌，俯衝 +6'},
+    turtle:{name:'巨礁玄龜',hp:115,cycle:[[9,0],[12,0],[16,0]],boss:true,trait:'打出護甲牌，阻止牠築甲 9'},
+    angler:{name:'熔燈魚王',hp:181,cycle:[[14,3],[11,7],[20,0],[13,0]],boss:true,trait:'這回合若沒留 1 風力，爆燃 +6'},
+    horse:{name:'鏡潮海馬',hp:177,cycle:[[12,5],[16,0],[10,8],[20,0]],boss:true,trait:'本回合打出第 4 張牌後，反撲 +7'},
+    whale:{name:'星冕巨鯨',hp:290,cycle:[[16,6],[21,0],[12,10],[24,0]],boss:true,trait:'打出 2 張攻擊牌可打斷鯨鳴，否則 +7'}
   }
   const events={
     dock:{name:'白帆船塢',story:'岸邊有座舊船塢，潮水只夠你停留一次。'},
     shrine:{name:'月影祭壇',story:'一顆珍珠浮出海面，守島人伸出掌心。'},
-    wreck:{name:'漂流船骸',story:'半沉的甲板下，傳來船員的呼救聲。'}
+    wreck:{name:'漂流船骸',story:'半沉的甲板下，傳來船員的呼救聲。',art:'wreck'},
+    lantern:{name:'千燈夜市',story:'沒有標價的攤位，攤主只收一件東西。',art:'market'},
+    chart:{name:'失落海圖',story:'銅管裡有兩張海圖。分開捲軸就會碎裂，你要抄下哪一張？',art:'treasure'},
+    mutiny:{name:'海盜勒索',story:'黑帆船橫在礁口。趁霧還沒散，選一條出路。',art:'wreck'},
+    forge:{name:'浮海鐵爐',story:'鍛匠準備收爐。火候剛好，還夠打一件東西。',art:'camp'},
+    echo:{name:'回聲洞窟',story:'岩縫裡藏著會唱歌的晶石。敲擊次數愈多，落石也愈多。',art:'treasure'},
+    feast:{name:'星火宴',story:'港邊的傳令官想替朋友找船。宴席之後，你要接下差事嗎？',art:'camp'},
+    dice:{name:'骰骨礁',story:'守礁人拋起一枚古幣。賭一面贏走他的錢袋，或直接換一袋食物。',art:'treasure'},
+    mist:{name:'白霧引水人',story:'無燈小舟自霧裡滑出。引水人願意護送你一場戰鬥。',art:'market'},
+    orchard:{name:'浮島果園',story:'樹上的果子會在離岸後腐壞。船醫鋪開砧板，等你開口。',art:'camp'},
+    courier:{name:'信天翁驛站',story:'一封信卡在信天翁腳上。送到另一艘船會耽擱修補的時間。',art:'port'},
+    pearl:{name:'沉珠淺灘',story:'潮水正在上漲，你只能潛下去一次。',art:'treasure'},
+    witch:{name:'潮汐藥鋪',story:'藥師遞來兩只小瓶，瓶底映著完全不同的明天。',art:'market'},
+    monsoon:{name:'風暴之眼',story:'兩道旋風之間閃過一道金光。船員等著你下令。',art:'wreck'},
+    frost:{name:'冰封方舟',story:'千年前的帆船困在冰裡，艙底還有最後一個火種。',art:'wreck'},
+    market:{name:'漂流拍賣場',story:'一只上鎖的寶箱和一張藏寶圖，只能挑一件。',art:'market'},
+    camp:{name:'星火營地',story:'風停了。入夜前只能做一件事。',art:'camp'}
   }
   const regions=['碎星灣','霧棲群島','礁石水道','暮色海溝','銀月港','無光海淵']
-  const offers=Object.keys(cards).slice(5)
+  const chapters=['霧光群島','熔潮海峽','星冕外洋']
+  const bosses=[['roc','turtle'],['angler','horse'],['snake','whale']]
+  const baseCards=Object.keys(cards),offers=baseCards.slice(5,29),rare=baseCards.slice(29)
+  // Keep a compact deck of IDs. One upgraded copy can coexist with other
+  // copies, and still belongs to its starting relic's family.
+  for(const [id,c] of Object.entries(cards)){
+    const plus={...c,name:c.name+'＋',base:id}
+    if(c.hit)plus.hit+=c.hits?(c.hits===2?2:1):4
+    else if(c.block)plus.block+=4
+    else if(c.power)plus.power++
+    else if(c.charge)plus.charge+=2
+    else if(c.energy)plus.energy++
+    else if(c.repair)plus.repair+=5
+    else plus.block=5
+    cards[id+'+']=plus
+  }
+  const extended=s=>s.mode==='long'
+  const chapter=(s,leg=s.leg)=>extended(s)?Math.floor((leg-1)/8):0
+  const step=(s,leg=s.leg)=>extended(s)?1+(leg-1)%8:leg
+  const port=(s,leg=s.leg)=>(extended(s)?[2,7]:[2,5]).includes(step(s,leg))
+  const region=s=>extended(s)?chapters[chapter(s)]:regions[s.leg-1]
+  const cardPool=s=>extended(s)?offers.concat(rare.slice(0,4+chapter(s)*4)):offers
+  const matches=(s,id)=>!!relics[school(s)]?.pool.includes(cards[id].base||id)
+  const relicPool=s=>(extended(s)?trinkets.concat(advanced):trinkets).filter(k=>!has(s,k))
+  const isBoss=(s,id=s.location)=>extended(s)&&enemies[id]?.boss
+  const trait=(s,id=s.location)=>!extended(s)&&id==='snake'?'':enemies[id]?.trait
+  function passage(seed,opening,firstElite){
+    const rng={seed:Math.imul(seed,2654435761)^0x6fa824b9}
+    const incidents=shuffle(rng,Object.keys(events).filter(id=>id!=='camp'&&id!==opening))
+    const route=[]
+    for(let i=0;i<3;i++){
+      const familiar=shuffle(rng,['ink','ray','crab'])
+      const outer=shuffle(rng,['puffer','fish','ghost'])
+      const foes=shuffle(rng,[...familiar,...outer.slice(0,i+1)])
+      const elites=shuffle(rng,['saw','jelly','eel','marlin'].filter(id=>i||id!==firstElite))
+      const section=[
+        [i?outer[i]: 'ink'],
+        [foes[0]==='ink'&&!i?foes[3]:foes[0],i?incidents.pop():opening],
+        [incidents.pop(),foes[1],i?elites[2]:firstElite],
+        [foes[2],'camp'],
+        [elites[0],foes[3],incidents.pop()],
+        [incidents.pop(),foes[4]||foes[0]],
+        [incidents.pop(),'camp',elites[1]],
+        [bosses[i][random(rng,2)]]
+      ]
+      // Mirror adjacent forks together, so a camp is still reachable after
+      // the first elite and no turn ever leads to a dead end.
+      if(i&&random(rng,2))for(const j of [1,2,3])section[j].reverse()
+      if(random(rng,2))for(const j of [4,5,6])section[j].reverse()
+      route.push(...section)
+    }
+    return route
+  }
+  function connected(s,leg,prev,index){
+    const here=s.route[leg-1],before=s.route[leg-2]
+    if(!Number.isInteger(index)||!here?.[index])return false
+    if(!extended(s)||!before||before.length===1||here.length===1)return true
+    return before.length===2?index===prev||index===prev+1:prev===index||prev===index+1
+  }
+  const openLanes=s=>s.route[s.leg-1].map((_,i)=>i).filter(i=>connected(s,s.leg,s.path[s.leg-2],i))
   function random(s,n){
     s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0
     return Math.floor(s.seed/4294967296*n)
@@ -285,13 +702,32 @@ function tidebound(){
     }
     return list
   }
-  function start(seed,clears=0){
-    const s={version:1,seed:seed>>>0,clears,hp:48,max:48,leg:1,deck:['dart','dart','dart','guard','guard','guard','cannon','turn','ram'],route:[],phase:'map',wins:0}
+  // The mutable draw stream cannot recreate the original archipelago.
+  // Store the starting seed separately, without guessing one for older saves.
+  function code(s){
+    return s.origin===undefined?'':(extended(s)?'L-':'S-')+s.origin.toString(36).toUpperCase().padStart(7,'0')
+  }
+  function parseCode(raw){
+    const match=/^([LS])-?([0-9A-Z]{7})$/.exec(String(raw).trim().toUpperCase())
+    if(!match)return
+    const seed=parseInt(match[2],36)
+    if(seed<=0xffffffff)return {seed,mode:match[1]==='L'?'long':'short'}
+  }
+  function start(seed,clears=0,collection=[],mode='long'){
+    const s={version:1,mode,path:[],boon:{},origin:seed>>>0,seed:seed>>>0,clears,hp:48,max:48,leg:1,deck:['dart','dart','dart','guard','guard','guard','cannon','turn','ram'],route:[],phase:'map',wins:0,gold:4,relics:[],elites:0,collection:[...collection],signals:[]}
     const [a,b,c]=shuffle(s,['ink','ray','crab'])
     const [first,second]=shuffle(s,['shrine','wreck'])
-    s.route=[['ink'],[a==='ink'?b:a,first],[b,c],[second,a],['dock','shrine'],['snake']]
+    const [e1,e2]=shuffle(s,['saw','jelly'])
+    s.route=[['ink'],[a==='ink'?b:a,first],[b,c,e1],[second,a,e2],['dock','shrine'],['snake']]
+    if(extended(s))s.route=passage(seed,first,e1)
     sail(s,0)
     return s
+  }
+  const has=(s,id)=>s.relics.includes(id)
+  const school=s=>s.relics.find(id=>schools.includes(id))
+  function collect(s,id){
+    if(!has(s,id))s.relics.push(id)
+    if(!s.collection.includes(id))s.collection.push(id)
   }
   function draw(s,n){
     const f=s.fight
@@ -300,107 +736,418 @@ function tidebound(){
       if(f.pile.length)f.hand.push(f.pile.pop())
     }
   }
+  // A separate seed makes route previews, stock and drops stable without
+  // consuming the draw stream or changing a saved hand.
+  function prize(s,id,leg=s.leg){
+    const e=enemies[id],ch=chapter(s,leg),level=step(s,leg)
+    let hp=e.hp,gold=e.elite?30:e.boss?0:16
+    if(extended(s)){
+      if(e.boss){
+        if(id==='snake')hp=288
+        gold=leg===s.route.length?0:18
+      }else if(e.elite){
+        hp+=6+ch*39+(level-3)*2
+        gold=22+ch*2
+      }else{
+        hp+=ch*33+(level-1)*2
+        gold=leg===1?16:11+ch
+      }
+      if(has(s,'coin'))gold+=5
+    }else if(id==='snake'&&!school(s))hp=103
+    else if(!e.elite&&!e.boss)hp+=(level-1)*4
+    const gift=e.elite?shuffle({seed:s.seed^(id==='jelly'?0x53a76d:0x3b21de)},relicPool(s))[0]||null:null
+    if(e.elite&&!gift)gold+=16
+    return {hp,gift,gold}
+  }
+  function dawn(s){
+    const f=s.fight
+    if(has(s,'snow')&&f.turn%2){f.energy++;s.signals.push('霜紋羽 · 風力 +1')}
+    if(has(s,'anchor')){f.block+=5;s.signals.push('不沉錨 · 護甲 +5')}
+  }
   function sail(s,index){
-    if(s.phase!=='map'||!s.route[s.leg-1]?.[index])return
+    if(s.phase!=='map'||!openLanes(s).includes(index))return
+    s.path[s.leg-1]=index
     const id=s.route[s.leg-1][index]
     s.location=id
     s.note=''
+    s.signals=[]
+    delete s.market
     if(events[id]){
-      s.phase='event'
+      s.phase=id==='camp'?'camp':'event'
+      if(id==='camp'&&has(s,'coin'))s.signals.push('舊王印 · 修復 '+repair(s,4))
       return
     }
-    const hp=enemies[id].hp+(id==='snake'?0:(s.leg-1)*4)
+    const {hp,gold,gift}=prize(s,id)
     s.phase='battle'
-    const f=s.fight={hp,max:hp,energy:3,block:0,high:s.leg%2===1,turn:1,flips:0,thorn:0,power:0,armor:0,pile:shuffle(s,[...s.deck]),hand:[],discard:[],spent:[]}
+    const f=s.fight={hp,max:hp,energy:3,block:0,high:s.leg%2===1,turn:1,flips:0,thorn:0,power:0,charge:0,armor:0,attacks:0,plays:0,guarded:false,blood:false,zero:false,heavy:false,saved:false,gold,gift,pile:shuffle(s,[...s.deck]),hand:[],discard:[],spent:[]}
     if(s.leg===1){
       f.hand=['dart','guard','turn','cannon','ram']
       for(const key of f.hand)f.pile.splice(f.pile.indexOf(key),1)
-    }else draw(s,5)
+    }else{
+      if(has(s,'vane')){f.energy++;s.signals.push('風向針 · 風力 +1')}
+      if(has(s,'coal')){f.power++;s.signals.push('爐心 · 火力 +1')}
+      if(has(s,'crown')){f.block+=9;s.signals.push('月后冠 · 護甲 +9')}
+      if(has(s,'light')){f.power+=2;s.signals.push('輝光石 · 火力 +2')}
+      for(const [key,label] of [['energy','風力'],['block','護甲'],['power','火力']]){
+        const n=s.boon[key]||0
+        if(n){f[key]+=n;s.signals.push('奇遇 · '+label+' +'+n)}
+      }
+      s.boon={}
+      dawn(s)
+      draw(s,5)
+    }
   }
   function intent(s){
     const f=s.fight,pattern=enemies[s.location].cycle
-    const [damage,armor]=pattern[(f.turn-1)%pattern.length]
-    const fury=Math.floor((f.turn-1)/pattern.length)*(s.location==='snake'?3:2)
-    return {hit:damage+fury,armor}
+    const [attack,defense]=pattern[(f.turn-1)%pattern.length]
+    const id=s.location
+    let damage=attack-(id==='snake'&&f.max===103?1:0),armor=defense
+    const fury=Math.floor((f.turn-1)/pattern.length)*(enemies[id].boss?3:2)
+    if(extended(s)){
+      if(enemies[id].elite)damage+=2
+      damage+=chapter(s)*(enemies[id].boss?2:6)
+      if(id==='snake'){damage+=6;armor+=2}
+      if(id==='turtle'&&!f.guarded)armor=9
+    }
+    const bonus={
+      saw:f.blood?4:0,jelly:f.high?4:0,eel:!f.high?5:0,marlin:!f.guarded?5:0,
+      roc:!f.attacks?6:0,angler:!f.energy?6:0,horse:f.plays>=4?7:0,
+      snake:extended(s)&&f.turn%2===0&&!f.flips?8:0,whale:f.attacks<2?7:0
+    }[id]||0
+    return {hit:damage+fury+bonus,armor,enrage:bonus>0,bonus}
   }
+  function firstHit(s,id,leg=s.leg){
+    const {hp}=prize(s,id,leg)
+    return intent({...s,leg,location:id,fight:{max:hp,turn:1,attacks:0,high:leg%2===1,energy:3}}).hit
+  }
+  // Preview and resolution use the same calculation. Attack and defensive
+  // triggers belong to the card, not to each hit of a multi-hit attack.
   function effect(s,id){
-    const card=cards[id],f=s.fight
-    return {...card,
-      hit:card.hit?card.hit+f.power+(f.high?2:0)+(f.flips&&card.afterFlip||0)+(card.byBlock?f.block:0):0,
-      block:card.block?card.block+(f.high?0:2):0}
+    const c=cards[id],f=s.fight,signals=[]
+    let hit=c.hit?c.hit+f.power+f.charge+(f.high?2:0)+(c.byBlock?f.block:0):0
+    let block=c.block?c.block+(f.high?0:2)+(c.mirror?f.block:0):0
+    let thorn=c.thorn||0,energy=c.energy||0,wave=0,draw=c.draw||0
+    if(c.afterFlip&&f.flips){hit+=c.afterFlip;signals.push('追潮 · 每擊 +'+c.afterFlip)}
+    if(c.flipGuard&&f.flips){block+=c.flipGuard;signals.push('暗礁 · 護甲 +'+c.flipGuard)}
+    if(c.follow&&f.attacks){hit+=f.attacks*c.follow;signals.push('追風 · 攻擊 +'+f.attacks*c.follow)}
+    if(c.byBlock&&f.block)signals.push('盾擊 · 攻擊 +'+f.block)
+    if(c.mirror&&f.block)signals.push('鏡面 · 護甲 +'+f.block)
+    if(c.hit&&f.attacks===1&&has(s,'drum')){hit+=3;signals.push('逐浪鼓 · 每擊 +3')}
+    if(c.hits&&has(s,'lens')){hit++;signals.push('晶透鏡 · 每擊 +1')}
+    if(c.flip&&has(s,'conch')&&!f.flips){energy++;signals.push('潮音螺 · 風力 +1')}
+    if(c.flip&&has(s,'gear')){wave=4;signals.push('潮輪 · 穿甲 4')}
+    if(c.block&&has(s,'buckle')&&!f.guarded){thorn+=4;signals.push('棘甲扣 · 反擊 +4')}
+    if(f.plays===2&&has(s,'oar')){block+=4;signals.push('流木槳 · 護甲 +4')}
+    if(c.cost===0&&!f.zero&&has(s,'astrolabe')){draw++;signals.push('星盤 · 抽 1')}
+    if(c.cost===2&&!f.heavy&&has(s,'horn')){energy++;signals.push('海角號 · 風力 +1')}
+    if(c.hit&&!f.attacks&&has(s,'compass')){wave+=5;signals.push('晨星儀 · 穿甲 5')}
+    if(c.hit&&(c.hits||c.cost===2)&&has(s,'thunder')){
+      const surge=c.cost===2?3:2
+      hit+=surge;signals.push('雷核 · 每擊 +'+surge)
+    }
+    if(c.block&&!f.guarded&&has(s,'tower')){block+=3;signals.push('黑曜塔 · 護甲 +3')}
+    return {...c,hit,block,thorn,energy,wave,draw,signals}
   }
-  function repair(s,n){s.hp=Math.min(s.max,s.hp+n)}
+  function repair(s,n){
+    const healed=Math.min(s.max-s.hp,n)
+    s.hp+=healed
+    return healed
+  }
   function next(s){
     s.leg++
     s.phase='map'
+    s.signals=[]
+    s.note=s.phaseNote||''
+    delete s.phaseNote
     delete s.reward
+    delete s.kits
+    delete s.loot
   }
   function outcome(s){
     if(s.hp<=0){s.hp=0;s.phase='loss';return}
     if(s.fight.hp>0)return
     s.wins++
+    const {gold,gift}=s.fight
+    const healed=has(s,'moss')?repair(s,5):0
+    if(healed)s.signals.push('潮苔石 · 修復 '+healed)
     delete s.fight
-    if(s.leg===6){
+    s.gold+=gold
+    if(s.leg===s.route.length){
       s.clears++
       s.phase='win'
     }else{
       s.phase='reward'
-      s.reward=shuffle(s,[...offers]).slice(0,3)
+      if(enemies[s.location].elite)s.elites++
+      if(gift)collect(s,gift)
+      s.loot={gold,gift,healed}
+      if(s.leg===1){
+        s.kits=[...schools]
+        s.reward=['cut','hammer','bolt']
+      }else if(isBoss(s)){
+        const i=chapter(s)
+        s.kits=[...laurels[i]]
+        s.reward=[...spoils[i]]
+        s.max+=4
+        s.loot.healed+=repair(s,18)
+        s.loot.chapter=i+1
+      }else{
+        const pool=shuffle(s,[...cardPool(s)])
+        const synergy=relics[school(s)]?.pool
+        if(synergy){
+          const match=pool.findIndex(id=>synergy.includes(id))
+          pool.unshift(...pool.splice(match,1))
+        }
+        s.reward=pool.slice(0,3)
+      }
     }
   }
   function play(s,i){
-    if(s.phase!=='battle')return
+    if(s.phase!=='battle'||!Number.isInteger(i))return
     const f=s.fight,id=f.hand[i]
     if(!id||cards[id].cost>f.energy)return
     const c=effect(s,id)
     if(c.burn&&s.hp<=c.burn)return
     f.hand.splice(i,1)
-    f.energy+= (c.energy||0)-c.cost
+    f.energy+=c.energy-c.cost
     f.block+=c.block
-    f.thorn+=c.thorn||0
+    f.thorn+=c.thorn
     f.power+=c.power||0
+    f.charge+=c.charge||0
     if(c.burn)s.hp-=c.burn
-    if(c.repair)repair(s,c.repair)
+    const healed=c.repair?repair(s,c.repair):0
     const damage=c.hit*(c.hits||1),soak=c.pierce?0:Math.min(f.armor,damage)
-    f.hp-=damage-soak
+    f.hp-=damage-soak+c.wave
     f.armor-=soak
     if(c.flip){f.flips++;f.high=!f.high}
     if(c.draw)draw(s,c.draw)
+    f.plays++
+    if(!c.cost)f.zero=true
+    if(c.cost===2)f.heavy=true
+    if(c.hit)f.attacks++
+    if(cards[id].block)f.guarded=true
     ;(c.once?f.spent:f.discard).push(id)
-    s.note=c.name+' · '+[damage?'命中 '+(damage-soak):'',soak?'抵擋 '+soak:'',c.block?'護甲 +'+c.block:'',c.flip?'潮向逆轉':'',c.power?'火力 +'+c.power:'',c.energy?'風力 +1':'',c.repair?'修船 +6':''].filter(Boolean).join('，')
+    s.signals=c.signals
+    if(c.burn)lifeline(s)
+    s.note=c.name+' · '+[damage?'命中 '+(damage-soak):'',soak?'抵擋 '+soak:'',c.block?'護甲 +'+c.block:'',c.flip?'潮向逆轉':'',c.power?'火力 +'+c.power:'',c.charge?'本回合火力 +'+c.charge:'',c.energy?'風力 +'+c.energy:'',c.repair?'修船 +'+healed:'',c.burn?'船體 −'+c.burn:''].filter(Boolean).join('，')
     outcome(s)
-    return {damage:damage-soak,soak,guard:c.block,flip:c.flip}
+    return {damage:damage-soak+c.wave,soak,guard:c.block,flip:c.flip}
+  }
+  function retaliation(s){
+    return s.fight.thorn+(s.fight.thorn&&has(s,'fin')?5:0)
+  }
+  function lifeline(s){
+    if(s.hp>0&&!s.fight.saved&&has(s,'pearl')){
+      s.fight.saved=true
+      s.signals.push('白螺珠 · 修復 '+repair(s,7))
+    }
   }
   function end(s){
     if(s.phase!=='battle')return
-    const f=s.fight,enemy=intent(s),damage=Math.max(0,enemy.hit-f.block),thorn=f.thorn
+    const f=s.fight,enemy=intent(s),damage=Math.max(0,enemy.hit-f.block),thorn=retaliation(s)
     s.hp-=damage
-    f.hp-=f.thorn
-    s.note='敵襲 · '+(damage?'船體 −'+damage:'全部擋下')+(f.thorn?'，反擊 '+f.thorn:'')
+    s.signals=[]
+    if(damage)lifeline(s)
+    if(s.hp>0){
+      f.hp-=thorn
+      if(thorn>f.thorn)s.signals.push('棘鰭刃 · 反擊 +5')
+    }
+    s.note='敵襲 · '+(damage?'船體 −'+damage:'全部擋下')+(thorn&&s.hp>0?'，反擊 '+thorn:'')
     outcome(s)
     if(s.phase==='battle'){
       f.discard.push(...f.hand.splice(0))
-      f.energy=3;f.turn++;f.flips=0;f.block=0;f.thorn=0
+      f.block=has(s,'shell')?Math.min(6,Math.max(0,f.block-enemy.hit)):0
+      if(f.block)s.signals.push('玄龜印 · 保留 '+f.block+' 護甲')
+      const reserve=f.energy>0&&has(s,'flag')
+      f.energy=reserve?4:3;f.turn++;f.flips=0;f.thorn=0
+      if(reserve)s.signals.push('風暴旗 · 風力 +1')
+      f.zero=false;f.heavy=false
+      dawn(s)
+      f.plays=0;f.attacks=0;f.guarded=false;f.charge=0;f.blood=damage>0
       f.high=!f.high
       f.armor=enemy.armor
       draw(s,5)
     }
-    return {damage,thorn}
+    return {damage,thorn:s.hp>0?thorn:0}
   }
   function choose(s,index){
-    if(s.phase!=='reward')return
-    if(index===-1)repair(s,6)
-    else if(s.reward[index])s.deck.push(s.reward[index])
-    else return
+    if(s.phase!=='reward'||!Number.isInteger(index))return
+    if(index===-1&&!s.kits)repair(s,6)
+    else if(s.reward[index]){
+      if(s.kits)collect(s,s.kits[index])
+      s.deck.push(s.reward[index])
+    }else return
+    next(s)
+  }
+  function shop(s){
+    if(s.phase!=='map'||!port(s))return
+    if(!s.market){
+      const rng={seed:s.seed^0x0b3cdfea}
+      const rank=chapter(s)
+      const good=relics[school(s)]?.pool||offers
+      const pool=shuffle(rng,[...extended(s)&&s.leg>2?cardPool(s):offers])
+      const match=pool.find(id=>good.includes(id)&&!s.deck.includes(id))||pool.find(id=>good.includes(id))
+      const slots=[match,...pool.filter(id=>id!==match).slice(0,2)]
+      const id=shuffle(rng,relicPool(s))[0]
+      const artifact=id?{type:'relic',id,price:20+rank*8}:{type:'card',id:pool[4]+'+',price:20}
+      s.market={items:[...slots.map((id,i)=>({type:'card',id,price:12+i*2+rank*3})),artifact,{type:'repair',price:8+rank*4}],sold:false}
+    }
+    s.phase='shop'
+    s.note=''
+  }
+  function leave(s){
+    if(s.phase==='shop'){s.phase='map';s.note=''}
+  }
+  function affordable(s,item){
+    return !!item&&!item.gone&&s.gold>=item.price&&(item.type!=='repair'||s.hp<s.max)
+  }
+  function buy(s,i){
+    if(s.phase!=='shop'||!Number.isInteger(i))return
+    const item=s.market.items[i]
+    if(!affordable(s,item))return
+    if(item.type==='card'){
+      s.deck.push(item.id)
+      s.note='已加入「'+cards[item.id].name+'」'
+    }else if(item.type==='relic'){
+      if(has(s,item.id))return
+      collect(s,item.id)
+      s.note='已裝備「'+relics[item.id].name+'」'
+    }else s.note='船體修復 '+repair(s,12+chapter(s)*4)+' 點'
+    s.gold-=item.price
+    item.gone=true
+  }
+  function salable(s,i){
+    return s.phase==='shop'&&!s.market.sold&&removable(s,i)
+  }
+  function sell(s,i){
+    if(!salable(s,i))return
+    const [id]=s.deck.splice(i,1)
+    s.note='賣出「'+cards[id].name+'」 · 金幣 +6'
+    s.gold+=6
+    s.market.sold=true
+  }
+  const smithFee=s=>28+chapter(s)*10
+  function smith(s,i){
+    if(!extended(s)||s.phase!=='shop'||s.market.forged||s.gold<smithFee(s)||!Number.isInteger(i)||!cards[s.deck[i]+'+'])return
+    s.market.forged=true
+    s.deck[i]+='+'
+    s.gold-=smithFee(s)
+    s.note='已強化為「'+cards[s.deck[i]].name+'」'
+  }
+  function removable(s,i){
+    return s.deck.length>7&&Number.isInteger(i)&&!!s.deck[i]&&s.deck.some((id,j)=>i!==j&&cards[id].hit)
+  }
+  const restValue=s=>18+chapter(s)*5
+  function camp(s,action,index){
+    if(s.phase!=='camp')return
+    const id=s.deck[index]
+    if(action==='rest'){
+      s.phaseNote='星火營地 · 修復 '+repair(s,restValue(s))+' 點'
+    }else if(action==='upgrade'&&Number.isInteger(index)&&cards[id+'+']){
+      s.deck[index]=id+'+'
+      s.phaseNote='已強化為「'+cards[id+'+'].name+'」'
+    }else if(action==='purge'&&removable(s,index)){
+      s.deck.splice(index,1)
+      s.phaseNote='移除「'+cards[id].name+'」 · 修復 '+repair(s,6)+' 點'
+    }else return
     next(s)
   }
   function options(s){
     const trim=s.deck.includes('dart')?'dart':'guard'
+    const fuel=(key,n)=>s.boon[key]=(s.boon[key]||0)+n
+    const bargain=(name,text,change,cost=0,hurt=0)=>[
+      name,[cost?'付 '+cost+' 金':'',hurt?'船體 −'+hurt:'',text].filter(Boolean).join('，'),
+      ()=>{s.gold-=cost;s.hp-=hurt;change()},s.gold<cost||s.hp<=hurt
+    ]
+    const heal=n=>bargain('修整船體','修復 '+n+' 點船體',()=>repair(s,n))
+    const add=id=>()=>s.deck.push(id)
+    const relic=shuffle({seed:s.seed^123941},relicPool(s))[0]
+    const prize=relic?'取得遺物「'+relics[relic].name+'」':'取得 32 金'
+    const take=()=>relic?collect(s,relic):s.gold+=32
+    const trinket=bargain('打開寶箱',prize,take,18)
     return {
+      lantern:[
+        bargain('向燈販買風','下場首回合風力 +2',()=>fuel('energy',2),6),
+        bargain('換一罈藥酒','修復 18 點',()=>repair(s,18),9),
+        bargain('替攤主搬貨','取得 11 金',()=>s.gold+=11)
+      ],
+      chart:[
+        bargain('龍骨航線','下場開戰護甲 +16',()=>fuel('block',16)),
+        bargain('熾焰航線','下場整場火力 +2',()=>fuel('power',2),0,3),
+        bargain('賣給測量師','取得 14 金',()=>s.gold+=14)
+      ],
+      mutiny:[
+        bargain('假扮補給船','獲得「潛航」，零費護甲並抽牌',add('hush')),
+        bargain('衝過封鎖','搶到 25 金',()=>s.gold+=25,0,7),
+        bargain('雇用海盜','下場整場火力 +3',()=>fuel('power',3),11)
+      ],
+      forge:[
+        bargain('鍛造大炮','獲得「四星炮」，攻擊四次',add('comet'),8),
+        bargain('鍛造盾刃','獲得「盾刃」，依護甲增傷',add('buckler'),8),
+        bargain('自己敲打','船體上限 +4 並修復 4 點',()=>{s.max+=4;repair(s,4)})
+      ],
+      echo:[
+        bargain('輕敲一下','獲得「霜星箭」，轉潮後三連擊',add('rain')),
+        bargain('劈開石壁',prize,take,0,10),
+        heal(9)
+      ],
+      feast:[
+        bargain('護送旅客','加入「救援艇」並取得 10 金',()=>{s.deck.push('medic');s.gold+=10}),
+        bargain('結交砲手','下場整場火力 +2',()=>fuel('power',2)),
+        heal(12)
+      ],
+      dice:[
+        bargain('猜正面','一半機會領回 30 金，另一半全輸',()=>{
+          const win=random(s,2)===0
+          if(win)s.gold+=30
+          s.phaseNote=win?'正面！扣除賭注，淨賺 20 金。':'背面，失去 10 金賭注。'
+        },10),
+        bargain('換乾糧','修復 16 點',()=>repair(s,16),6),
+        bargain('替他記帳','取得 7 金',()=>s.gold+=7)
+      ],
+      mist:[
+        bargain('借他的風帆','下場首回合風力 +1',()=>fuel('energy',1)),
+        bargain('請他領航','下場首回合風力 +1、護甲 +12',()=>{fuel('energy',1);fuel('block',12)},8),
+        bargain('穿霧練劍','獲得「回潮斬」，轉潮增傷並穿甲',add('glaive'),0,4)
+      ],
+      orchard:[
+        bargain('熬成果露','船體上限 +6 並修復 6 點',()=>{s.max+=6;repair(s,6)},5),
+        bargain('帶回船上','取得 6 金，獲得「月光珠」',()=>{s.gold+=6;s.deck.push('pearl')}),
+        heal(13)
+      ],
+      courier:[
+        bargain('送急件','獲得「鷹翼擊」，零費攻擊並抽牌',add('quick')),
+        bargain('趕夜船','取得 20 金',()=>s.gold+=20,0,4),
+        heal(10)
+      ],
+      pearl:[
+        bargain('撈出珠串','取得 15 金',()=>s.gold+=15),
+        bargain('搬出沉箱',prize,take,6,5),
+        bargain('拾回漁網','獲得「荊棘錨」，護甲與反擊',add('thorn'))
+      ],
+      witch:[
+        bargain('試喝紅藥','船體上限 +8 並修復 8 點',()=>{s.max+=8;repair(s,8)},12),
+        bargain('試喝藍藥','獲得「潮門」，零費轉潮並抽牌',add('current')),
+        bargain('賣出藥材','取得 11 金',()=>s.gold+=11)
+      ],
+      monsoon:[
+        bargain('順風而行','下場首回合風力 +1，修復 6 點',()=>{fuel('energy',1);repair(s,6)}),
+        bargain('闖進風眼','獲得「日冕刃＋」，強力穿甲',add('solar+'),0,5),
+        bargain('捕捉雷電','獲得「星火瓶」，補風力與本回合火力',add('fuse'),7)
+      ],
+      frost:[
+        bargain('分出火種','獲得「迴旋槍」，連攻增傷',add('ripple')),
+        bargain('拖走方舟','取得 22 金，下場開戰護甲 +8',()=>{s.gold+=22;fuel('block',8)},0,6),
+        heal(12)
+      ],
+      market:[
+        trinket,
+        bargain('保留藏寶圖','下場整場火力 +1，取得 7 金',()=>{fuel('power',1);s.gold+=7}),
+        bargain('搬走附贈的錨','獲得「深海錨＋」，護甲與反擊',add('anchor+'))
+      ],
       dock:[
         ['船匠修補','修復 20 點船體',()=>repair(s,20)],
         ['翻修船舷','船體上限 +8，修復 8 點',()=>{s.max+=8;repair(s,8)}],
-        ['卸下舊物','移除 1 張'+cards[trim].name+'，修復 10 點',()=>{s.deck.splice(s.deck.indexOf(trim),1);repair(s,10)}]
+        ['卸下舊物','移除 1 張'+cards[trim].name+'，修復 10 點',()=>{s.deck.splice(s.deck.indexOf(trim),1);repair(s,10)},!s.deck.includes(trim)||s.deck.length<=7||!s.deck.some((id,i)=>i!==s.deck.indexOf(trim)&&cards[id].hit)]
       ],
       shrine:[
         ['許下心願','獲得「月光珠」，護甲與修復',()=>s.deck.push('pearl')],
@@ -417,9 +1164,62 @@ function tidebound(){
   function visit(s,i){
     if(s.phase!=='event')return
     const option=options(s)[i]
-    if(option&&!option[3]){option[2]();next(s)}
+    if(option&&!option[3]){
+      option[2]()
+      if(!s.phaseNote)s.phaseNote=option[0]+' · '+option[1]
+      next(s)
+    }
   }
-  return {cards,enemies,regions,events,start,sail,intent,effect,play,end,choose,options,visit}
+  function restore(data){
+    const ids=(list,catalog)=>Array.isArray(list)&&list.every(id=>typeof id==='string'&&Object.hasOwn(catalog,id))
+    const nat=x=>Number.isSafeInteger(x)&&x>=0
+    const valid=ok=>{if(!ok)throw new Error('無法辨識航行紀錄')}
+    const s=data
+    valid(s?.version===1&&ids(s.deck,cards)&&s.deck.length&&nat(s.seed)&&nat(s.clears)&&nat(s.wins)&&nat(s.hp)&&nat(s.max)&&s.hp<=s.max)
+    valid(s.origin===undefined||nat(s.origin)&&s.origin<=0xffffffff)
+    if(s.mode===undefined)s.mode='short'
+    if(s.path===undefined)s.path=[]
+    if(s.boon===undefined)s.boon={}
+    valid(['short','long'].includes(s.mode)&&Array.isArray(s.route)&&s.route.length===(extended(s)?24:6))
+    valid(nat(s.leg)&&s.leg>0&&s.leg<=s.route.length&&s.route.every(r=>r.length&&ids(r,{...enemies,...events})))
+    valid(Array.isArray(s.path)&&s.boon&&Object.values(s.boon).every(nat))
+    if(extended(s)){
+      const underway=s.phase==='shop'||s.phase==='map'?s.leg-1:s.leg
+      valid(s.path.length===underway&&s.path.every((lane,i)=>connected(s,i+1,s.path[i-1],lane)))
+      if(underway===s.leg)valid(s.route[s.leg-1][s.path.at(-1)]===s.location)
+    }
+    valid(['map','battle','event','reward','win','loss','shop','camp'].includes(s.phase))
+    if(s.phase==='battle'||s.phase==='loss'){
+      const f=s.fight
+      if(s.phase==='loss'&&s.gold===undefined&&f?.hp<0)f.hp=0
+      valid(f&&Object.hasOwn(enemies,s.location)&&[f.hp,f.max,f.energy,f.block,f.turn,f.flips,f.thorn,f.power,f.armor].every(nat))
+      valid([f.hand,f.pile,f.spent,f.discard].every(list=>ids(list,cards)))
+    }
+    if(s.phase==='event')valid(s.location!=='camp'&&Object.hasOwn(events,s.location))
+    if(s.phase==='camp')valid(s.location==='camp')
+    if(s.phase==='reward')valid(ids(s.reward,cards)&&s.reward.length===3)
+    if(s.kits)valid(ids(s.kits,relics))
+    // Only the original release lacks a purse. Keep its exact hand, RNG,
+    // rewards and routes, then add the optional encounters ahead of the ship.
+    if(s.gold===undefined){
+      Object.assign(s,{gold:4+16*s.wins,relics:[],elites:0,collection:[],signals:[]})
+      if(s.fight)Object.assign(s.fight,{blood:false,guarded:false,attacks:0,charge:0,plays:0,gold:16,gift:null})
+      if(s.phase==='reward'){
+        s.loot={gold:16,gift:null,healed:0}
+        if(s.leg===1)s.kits=[...schools]
+      }
+      for(const [leg,id] of [[3,'saw'],[4,'jelly']]){
+        if(s.leg<leg||s.leg===leg&&s.phase==='map')s.route[leg-1].push(id)
+      }
+    }
+    valid(nat(s.gold)&&nat(s.elites)&&ids(s.relics,relics)&&ids(s.collection,relics)&&Array.isArray(s.signals))
+    if(s.phase==='shop'||s.market){
+      valid(s.market?.items?.length===5&&s.market.items.every(item=>item&&nat(item.price)&&(
+        item.type==='card'&&Object.hasOwn(cards,item.id)||item.type==='relic'&&Object.hasOwn(relics,item.id)||item.type==='repair')))
+    }
+    return s
+  }
+  return {cards,relics,enemies,regions,events,start,restore,sail,intent,effect,play,end,choose,options,visit,prize,school,retaliation,shop,leave,buy,sell,affordable,salable,extended,chapter,step,port,region,matches,isBoss,trait,firstHit,chapters,bosses,connected,openLanes,camp,removable,restValue,baseCards,smith,smithFee,code,parseCode}
 }
 
 // Original paper-cut seascape. All geometry and colors are drawn here.
@@ -427,7 +1227,7 @@ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const svg=(vb,body,attr='')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${attr}>${body}</svg>`
 const star=(x,y,r,c='#ffecad')=>`<path d="M${x} ${y-r}q1 ${r} ${r} ${r}q-${r} 1 -${r} ${r}q-1 -${r} -${r} -${r}q${r} -1 ${r} -${r}" fill="${c}"/>`
 const grad=(id,stops,line='x1="0" y1="0" x2="0" y2="1"')=>`<linearGradient id="${id}" ${line}>${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
-function seascape(){
+function seascape(chapter=0){
   let seed=531
   const roll=n=>Math.floor(n*((seed=seed*16807%2147483647)/2147483647))
   const stars=repeat(170,()=>{const x=roll(1200),y=roll(240);return roll(10)?`<circle cx="${x}" cy="${y}" r="${0.5+roll(18)/10}" fill="#fff0c8" opacity="${0.3+roll(7)/10}"/>`:star(x,y,4+roll(5))})
@@ -435,13 +1235,13 @@ function seascape(){
     return `<path d="M-80 ${y}${repeat(Math.ceil(1300/w),i=>`q${w*.4} ${-roll(w/3)-2} ${w} ${roll(10)-5}`)}V400H-80Z" fill="${color}"/>`
   }
   return svg('0 0 1200 380',`<defs>
-    ${grad('sky',['#111733','#253364','#23557e','#4096a3','#fac588'])}
-    ${grad('sea',['#3cb3b2','#137587','#0c425f','#071c39'])}
-    ${grad('orb',['#fff8cc','#ffdd91','#f2aa57'])}
+    ${grad('zenith',[['#111733','#253364','#23557e','#4096a3','#fac588'],['#27173d','#672d5a','#ad4054','#f08b53','#fff0aa'],['#090c2a','#20245c','#493f86','#2f73a1','#8de0db']][chapter])}
+    ${grad('sea',[['#3cb3b2','#137587','#0c425f','#071c39'],['#e87d69','#933f59','#552a54','#21183a'],['#539cc9','#425fa6','#203975','#140f40']][chapter])}
+    ${grad('orb',chapter===2?['#d4ffff','#9ce2fc','#dd9fff']:['#fff8cc','#ffdd91','#f2aa57'])}
     <radialGradient id="glow"><stop offset="0" stop-color="#ffd476" stop-opacity=".85"/><stop offset="1" stop-color="#ffd476" stop-opacity="0"/></radialGradient>
     <linearGradient id="veil" x2="0" y2="1"><stop stop-color="#010e29" stop-opacity=".8"/><stop offset="1" stop-color="#011129" stop-opacity="0"/></linearGradient>
   </defs>
-  <rect width="1200" height="270" fill="url(#sky)"/>
+  <rect width="1200" height="270" fill="url(#zenith)"/>
   <path d="M0 10Q240 178 583 104T1200 42V0Q830 0 640 61T0 0" fill="#59eecc" opacity=".12"/>
   <path d="M0 61Q240 151 622 119T1200 0Q980 145 640 141T0 96" fill="#58f6d7" opacity=".09"/>
   <circle cx="600" cy="153" r="211" fill="url(#glow)"/>
@@ -452,6 +1252,7 @@ function seascape(){
   <g fill="#fff2c0" opacity=".55">
   <path d="M270 135h206l44-11 25 5 11 10 52 7-201 6-24-8zM685 105h167l-58-8-19-14-16 2-18 10zM643 178l100-16h28l21-13h43l41 22 57 4-80 9z"/>
   </g>
+  ${ridge(chapter)}
   <path fill="#476989" opacity=".67" d="M0 208l104-35 44 4 23-22 52 32 17-15 72 36 25-9 40 11 35-28 28 3 42-35 39 42 22-4 69 47 40-9 50-24 43 12 57-59 29 4 63-39 37 47 28-17 51 54 72-24 80 44v47H0z"/>
   <path fill="#274b69" d="M0 195l102-44 30 19 46 2 85 36 47-7 77-25 64 57 33-6 45 27 61 6 77-9 52-43 62 8 36-19 88-57 34 7 11 13 85 11 64-19 101 22v95H0z"/>
   <path fill="#132f4a" d="M0 132l50 10 21 19 46 6 33 30 51-4 34 6 20 23 18-10 83 28 25-18 33 14 69 17 39-12 26-12 32 13 31 13 88-5 51-20 43 7 39-31 54 19 95-15 37-22 33-41 59-10 38-25 37-7v180H0z"/>
@@ -509,10 +1310,45 @@ function vessel(){
   ${foam()}</g>`)
 }
 function creature(id){
-  const pal={ink:['#ff8796','#ae506d','#44264b','#3b213e'],crab:['#ffe381','#e47542','#85363f','#331d3b'],ray:['#aaa1ff','#5877db','#303b96','#101d47'],snake:['#76ffdc','#1bbaae','#0d5a76','#101c3d']}[id]
+  if(deepPalette[id])return encounter(id)
+  const pal={saw:['#94eafe','#399ac7','#252965','#141838'],jelly:['#ffed9a','#ee78b4','#6a52bb','#311e57'],ink:['#ff8796','#ae506d','#44264b','#3b213e'],crab:['#ffe381','#e47542','#85363f','#331d3b'],ray:['#aaa1ff','#5877db','#303b96','#101d47'],snake:['#76ffdc','#1bbaae','#0d5a76','#101c3d']}[id]
   const [light,med,dark,rim]=pal
   const eye=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r+4}" fill="${rim}"/><circle r="${r}" fill="#ffda67"/><circle cx="-${r/3}" r="${r*.6}" fill="#1c1431"/><circle cx="-${r*.55}" cy="-${r/3}" r="${r*.22}" fill="#fffadc"/></g>`
   let art=''
+  if(id==='saw'){
+    art=`<path fill="${dark}" d="M163 112q4-80 100-98-47 38-32 111zM184 167l115 80-78-117zm94-54 69-50-15 58 52 60-62-4z"/>
+      <path fill="url(#beast)" d="M295 119q54 1 80-75 13 89-29 109l35 78-82-39q-75 16-129 53Q42 296 24 162L6 143q40-7 80-33 82-58 209 9z"/>
+      <path fill="${light}" stroke="none" d="M30 146l93-13-66-2q82-70 211-16l-71 6-54 36z"/>
+      <path fill="#fbe8c2" d="M43 208q95-42 132-39l76 29-101 55q-60 29-107-45z"/>
+      <path fill="#521943" d="M24 163l143-13-47 83Q51 222 24 163Z"/>
+      <path stroke="none" fill="#fff7d5" d="M39 165l21 14 2-16 16 22 8-24 14 17 10-19 17 21 12-23 20-3-14 23-25 49-24-7-13-27 24 12 9-16 14 8 15-24-21 15-18-8-10 16-16-9-4 11-13-16z"/>
+      <path fill="${med}" d="M192 182q41 37 136 23l-68-43-39-9"/>
+      <path fill="#9ef5ea" d="M169 85q15-46 61-55l-22 17 3 27zM305 118l41-29-1 23z"/>
+      <path fill="#fff2a1" stroke="#79324e" stroke-width="3" d="M167 107l98 19-61 5 37 16-51-8 18 19-48-23z"/>
+      <path fill="none" d="M194 111l-12 40m24-31-9 27m21-22-6 19"/>
+      ${eye(133,122,15)}
+      <path fill="#f6ad5b" d="M84 91l58 23 17-20-2 29-18 3z"/>
+      ${repeat(4,i=>star(226+i*22,100+i*8,6,'#fff5c9'))}`
+  }
+  if(id==='jelly'){
+    const tassels=repeat(7,i=>{
+      const x=i*38+70,length=110+i%3*13,curve=i%2?64:-40
+      return `<path d="M${x} 125q${curve} 64 0 89t0 ${length-89}" stroke="${rim}" stroke-width="20" fill="none"/>
+        <path d="M${x} 125q${curve} 64 0 89t0 ${length-89}" stroke="${i%2?'#fa8adb':'#a887fa'}" stroke-width="11" fill="none"/>
+        ${star(x,length+125,11,'#ffe6a6')}`
+    })
+    art=`<ellipse cx="186" cy="123" rx="156" ry="77" fill="none" stroke="#ffdf83" stroke-dasharray="8 7"/>
+      ${tassels}
+      <path fill="#382565" d="M50 147q38 30 93 8 32 42 84 1 67 31 97-6z"/>
+      <path fill="url(#beast)" d="M34 140q27-25 35-55 11-46 72-51 32-24 81-5 74 0 100 69l39 39-10 18q-46 33-79-14-20 41-72 4-32 52-80 3-39 44-86-8z"/>
+      <path stroke="none" fill="#fff9af" opacity=".72" d="M87 90q1-34 73-49L99 95zM175 36l25-3 30 22zm65 4q69 18 73 57l-14 8z"/>
+      <path fill="#f6bb5a" d="M78 29l50 13 37-36 29 33 65-31-19 52-113 9z"/>
+      <path fill="#fc4e9a" d="M149 40l15-20 16 17-14 21z"/>
+      ${eye(120,107,14)}${eye(197,98,17)}
+      <path fill="#522752" d="M145 121l24-5-6 16z"/>
+      <path fill="#ffeb9b" d="M52 104l10 24-30 39 19-4-27 48 48-47-19 1 24-28zM313 86l-56 39 20 4-37 40 75-49-29-7z"/>
+      ${repeat(7,i=>star(85+i*32,75+Math.sin(i*1.4)*9,7,'#fff8cd'))}`
+  }
   if(id==='ink'){
     const arm=`<path d="M149 217Q98 279 59 200T23 156Q32 179 43 155Q53 155 42 144Q53 127 67 163T137 175Z" fill="url(#beast)"/><path d="M137 221Q101 259 60 186Q26 119 30 153Q28 119 53 150Q90 232 119 203" fill="${light}" stroke="none"/>`
     art=`${arm}<g transform="translate(404 -17) scale(-1 1.08)">${arm}</g>
@@ -558,12 +1394,272 @@ function creature(id){
     <path fill="#e8df85" d="M75 59l43 23 99-70-84 32-7-31-18 43z"/>
     ${repeat(7,i=>star(220+18*Math.sin(i*.8),77+i*14,5,'#b8ffcf'))}`
   }
-  return svg('0 0 400 300',`<defs>${grad('beast',[light,med,dark])}</defs><g stroke="${rim}" stroke-width="4" stroke-linejoin="round">${art}</g>${foam()}`)
+  return svg('0 0 400 300',`<defs>${grad('beast'+id,[light,med,dark])}</defs><g stroke="${rim}" stroke-width="4" stroke-linejoin="round">${art.replaceAll('url(#beast)','url(#beast'+id+')')}</g>${foam()}`)
+}
+// The merchant moors a lantern barge. Lanterns stay on the deck as the hull rocks.
+function lanternBarge(){
+  const lights=repeat(7,i=>`<path d="M${86+i*38} 123v24" stroke="#ffd791" stroke-width="2"/>
+    <ellipse cx="${86+i*38}" cy="142" rx="10" ry="16" fill="#ff7c44" stroke="#762a44" stroke-width="3"/>
+    <ellipse cx="${86+i*38}" cy="142" rx="5" ry="12" fill="#ffce71"/>`)
+  return svg('0 0 400 300',`<g stroke="#201839" stroke-width="5" stroke-linejoin="round">
+    <path fill="#96413b" d="M34 188l39 16 259 5 47-46q-21 101-89 102H91z"/>
+    <path fill="#ffb955" d="M36 186l52 9h216l63-34-8 28-38 22-240 5z"/>
+    <path fill="#315365" d="M65 223h274l-31 23-218 4z"/>
+    <path fill="#ce885a" d="M91 200V86h216v106z"/>
+    <path fill="#ffde87" d="M105 191v-63h52v63zm68-2v-61h58v61zm73 0v-61h47v61z"/>
+    <path fill="#312144" d="M109 174l16-24 25 14v28h-41zm73-6 10-28 31 21v25h-43zm67 11 20-16 19 7v19h-36z"/>
+    <path fill="#1d747b" d="M45 83q44 20 99-27l54-36 45 31q62 56 111 26l-32 49H77z"/>
+    <path fill="#3db7a5" d="M107 105l62-45-25 43zm64-2 26-59 27 57zm83-1-21-40 60 39z"/>
+    <path fill="#f6b95d" d="M51 104l295 1-13 19H68zm146-99 13 19-14 20-12-18z"/>
+    ${lights}${repeat(6,i=>`<circle cx="${115+i*34}" cy="232" r="6" stroke-width="2" fill="#ffdfa2"/>`)}
+    </g>${star(196,19,17)}${foam()}`)
+}
+
+// Foreground cut-outs and distant landmarks in the two outer seas.
+function ridge(ch){
+  if(ch===1)return `<path fill="#692341" d="M-30 234L141 157 235 84 273 92 312 140 470 197 547 251H0M700 260L918 112 947 115 994 153 1200 108V260Z"/>
+    <path fill="#ff9c53" d="M235 84l19 5 19 3 21 35-35-26-10 21-14 12 5-28-36 23ZM918 112l29 3 22 16-28-8-10 33-4-31-42 33z"/>
+    <path fill="#a14248" d="M393 238l67-74 59-59 18 1 23 39 58 59 33 34Z"/>
+    <path fill="#ffc65b" d="M515 99l22 3 22 43-23-14-6 38-13-45-16 32-39 7 40-39z"/>
+    <path fill="#fc7f36" d="M515 98q-23-29 3-65q0 30 9 26l18-46q15 28-8 89z"/>
+    ${repeat(18,i=>star(473+((i*43)%126),20+(i*37)%85,2+i%4,'#ffd48d'))}`
+  if(ch===2)return `<circle cx="620" cy="140" r="94" fill="#191c48"/>
+    <g transform="rotate(-13 600 150)" fill="none" stroke="#9bffe4">
+    <ellipse cx="600" cy="150" rx="240" ry="36" stroke-width="2" opacity=".64"/>
+    <ellipse cx="600" cy="150" rx="216" ry="30" stroke-dasharray="3 17" stroke-width="7" opacity=".65"/></g>
+    <path fill="#80fae5" opacity=".22" d="M0 96Q160-10 300 36T554 2Q451 159 228 94T0 205ZM702 20Q895 148 1200 18V86Q939 200 702 20Z"/>
+    ${repeat(6,i=>`<g transform="translate(${i<3?186+i*88:774+(i-3)*110} ${121+i%3*33}) scale(${.9-i%3*.15})">
+    <path fill="#1e2958" d="M-63 0l20-18 62-9 51 23-41 15-9 25-23-7-9 16-11-27z"/><path fill="#74f4e5" d="M-63 0l20-18 62-9 51 23-57-9-31 12z"/><path fill="#d9ffff" d="M-6-11L0-62l13 51Z"/></g>`)}`
+  return ''
+}
+const deepPalette={
+  roc:['#fff4ac','#e28637','#7f3348','#261d36'],
+  turtle:['#95ffd7','#2bab97','#1e5364','#121d34'],
+  angler:['#ffc75d','#ec5746','#8f284d','#261532'],
+  horse:['#fbe9fc','#dc8af9','#7948af','#291e52'],
+  whale:['#a4f2ff','#5395f2','#403281','#121b46'],
+  puffer:['#f9ffaf','#b8c442','#58864e','#122844'],
+  fish:['#fff47a','#ea7842','#c23651','#381737'],
+  ghost:['#b7fff7','#5991be','#384178','#16193c'],
+  eel:['#cef688','#439ec2','#364888','#121637'],
+  marlin:['#e6dfff','#9077ee','#41368d','#161536']
+}
+function encounter(id){
+  const [lit,mid,low,ink]=deepPalette[id]
+  const shine='url(#deep'+id+')'
+  const eye=(x,y,r=14)=>`<g transform="translate(${x} ${y})">
+    <circle r="${r+3}" fill="${ink}"/><circle r="${r}" fill="#ffdc74" stroke="none"/>
+    <circle cx="${-r*.3}" r="${r*.65}" fill="#161330" stroke="none"/>
+    <circle cx="${-r*.6}" cy="${-r*.35}" r="${r*.22}" fill="#fffbd0" stroke="none"/></g>`
+  const teeth=(n,x,y,w,dir)=>`<path fill="#fff4cc" stroke-width="2" d="M${x} ${y}${repeat(n,i=>`l${w/2} ${dir*(12+i%3*4)} ${w/2} ${-dir*(12+i%3*4)}`)}z"/>`
+  let parts=''
+  if(id==='roc'){
+    const wing=`<path fill="${low}" d="M150 177Q206 50 368 9l-23 63 41-18-43 62 33-10Q333 180 238 218Z"/>
+      <path fill="${shine}" d="M184 176Q206 50 368 9L316 90l-78 59 105-63-39 58-76 31 100-23-60 44-35 12Z"/>
+      <path fill="${lit}" stroke="none" d="M206 119Q242 50 355 20L279 67l-16 26 8-27Z"/>`
+    parts=`<g transform="translate(175 41) scale(-.43 .82)">${wing}</g>
+      <path fill="${low}" d="M201 126l139 116-55-1 16 24-119-29Z"/>
+      <path fill="${shine}" d="M87 123Q105 72 169 77Q224 89 280 223l-44 23-4-13-27 22-34-22-18 15-32-76Z"/>
+      ${wing}
+      <path fill="#fff5d6" d="M102 79l49-33-6 20 62-24-25 31 42 2-34 25 15 26-24 2 31 35-39-9 8 30-32-22-6 25-37-42-39-18Z"/>
+      <path fill="#ffd44e" d="M99 114Q38 115 44 163l33-20 47-8Z"/>
+      ${eye(112,103,15)}
+      <path fill="#dc7531" d="M73 77l36 14 63-12-38 28-35-10z"/>
+      <path fill="#ffcf66" d="M141 224q-34 5-42 33l20-11-3 16 31-13 23-20Z"/>
+      <path fill="#fff5c6" stroke="none" d="M272 88l21-23-6 21 18-4-23 25 6-21Z"/>`
+  }
+  if(id==='turtle'){
+    parts=`<path fill="${low}" d="M311 208l78-37-22 44-55 31M138 206Q117 229 58 229l-32 34 147-6Z"/>
+      <path fill="${shine}" d="M80 212Q107 61 231 66Q325 77 367 207L236 244Z"/>
+      <path fill="#15706c" d="M111 154l27-45 52-33 52-6 45 15 38 37-13 35 31 20-44 24-111 12-78-32Z"/>
+      <path fill="#4dd6ae" d="M153 111l32-18 32 19-11 37-51 4-11-18Zm67-2 51-17 39 38-15 32-50 5-31-19Zm-32 49 22-6 28 20-17 33-53-8Z"/>
+      <path fill="#8cc586" d="M152 112l-27-51 32 20 19-31 25 36 23-67 45 65 19-34 41 71-67-30-41 18-37-18Z"/>
+      <path fill="#fcdb91" d="M205 81l19-62 45 65-38-16Z"/>
+      <path fill="#e8bc69" d="M108 187q144 46 239-10l16 31q-66 66-212 33Z"/>
+      <path fill="${shine}" d="M36 138l66-18 44 20 24 50 63 17-36 35-87-17-66-26-18-27z"/>
+      <path fill="#e8f8bb" stroke="none" d="M34 177l91 24 70 22-5 15-87-19-55-21Z"/>
+      <path fill="none" d="M33 179l32 9 42-10"/>
+      ${eye(91,157,17)}
+      <path fill="${mid}" d="M203 204q31 64 99 48l-20-16 10-12-46-35z"/>
+      ${star(222,52,10,'#fff9bc')}`
+  }
+  if(id==='angler'){
+    parts=`<path fill="${mid}" d="M252 160l101-91 33 14-18 61 17 67-30 9-93-48Z"/>
+      <path fill="${low}" d="M155 90l39-46 9 26 38-47 14 46 24-13 43 72Z"/>
+      <path d="M183 98Q140-5 66 47L51 91" stroke-width="10" fill="none"/>
+      <circle cx="51" cy="91" r="33" fill="#ffad3d" opacity=".4" stroke="none"/>
+      <circle cx="51" cy="91" r="21" fill="#fff08c" stroke="#ff8331" stroke-width="5"/>${star(50,85,12,'#fff')}
+      <path fill="${shine}" d="M70 147Q147 20 274 87l46 46-14 91-70 44-157-4-46-56 50-16Z"/>
+      <path fill="#391535" d="M43 207l44-12-8-45 139-12 38 68-50 35-110 1Z"/>
+      <path fill="#bc3f52" d="M73 219q88-55 153 2l-32 14H98Z"/>
+      ${teeth(8,89,149,15,1)}${teeth(8,85,233,16,-1)}
+      ${eye(168,109,22)}
+      <path fill="#fccc52" d="M119 74l40 9 79-8-50 28-34-6ZM248 156l78-14-21 48-49 15Z"/>
+      <path fill="#ffcc61" stroke="none" d="M233 99l24 5 24 19-32-8zm12 25l29 5-20 6Z"/>`
+  }
+  if(id==='horse'){
+    parts=`<path fill="${low}" d="M194 99l64-54-1 39 76-21-31 56 39 16-43 43 12 19-76 23Z"/>
+      <path fill="#73e1fb" d="M251 118l82-47-70 79 75-16-52 49-63 2z"/>
+      <path fill="${shine}" d="M63 125l42-15q15-52 84-60l39 17q81 39 39 110l-24 34q-5 19 26 26 70 7 61-31-6-16-23-11l-4 22-18-9q-2-45 46-39 57 10 25 65-20 45-104 31-66-12-69-52l-49-63-56 12-20 2Z"/>
+      <path fill="#fff1bc" d="M142 148l37-6 47 34-2 55 31 33-45-5-44-40-29-51Z"/>
+      <path d="M154 172l64 6m-42 26 41 3m-22 24 29 4" fill="none" stroke="#b8897f"/>
+      <path fill="#ffcf68" d="M131 69l-23-44 48 15 17-33 21 32 46-18-27 47Z"/>
+      <path fill="#fc94f9" d="M165 47l10-11 13 11-11 13Z"/>
+      <path fill="${mid}" d="M174 88Q248 47 266 67l-44 18 23 13-55 13ZM39 122l29-6 12 44-29 7Z"/>
+      ${eye(147,108,19)}${star(261,117,12)}${star(301,96,8,'#fff')}
+      <path fill="none" d="M73 149l38-12"/>`
+  }
+  if(id==='whale'){
+    parts=`<g transform="rotate(-12 163 142)" stroke="#ffe28c" fill="none">
+        <ellipse cx="151" cy="76" rx="125" ry="35"/><ellipse cx="151" cy="76" rx="110" ry="27" stroke-dasharray="2 8" stroke-width="2"/>
+        <path fill="#fdcb56" d="M109 82L95 27l36 18 25-39 25 39 38-13-19 50Z"/>
+      </g>
+      <path fill="${shine}" d="M19 159Q49 59 141 66Q237 61 270 148q54 59 67-27l-30-33-29-45 56 18 18 25 31-49-1 62-24 35q-8 103-91 110l-126 26-101-45-25-42Z"/>
+      <path fill="#d9fff3" d="M21 200q77 28 132-7l59 17 48 30-97 28-112-27Z"/>
+      <path d="M61 216l22 35m9-34 29 44m-1-48 37 49m-10-57 39 54" stroke="#72bdcc" stroke-width="4" fill="none"/>
+      <path fill="${low}" d="M168 199q119 6 129 46l-56-1 7 23-37-6Z"/>
+      <path fill="none" d="M17 193q82 30 146-9"/>
+      ${eye(111,159,17)}
+      <path d="M50 132l51-11 56 12" stroke="#ffeb92" stroke-width="5" fill="none"/>
+      <path fill="#265fa8" stroke="#ffd687" stroke-width="3" d="M181 97l35 43-29 40-28-47Z"/>
+      ${star(185,135,20,'#ffeda2')}
+      ${repeat(6,i=>star(234+i*17,168+(i%3)*11,4+i%3,'#bbfcff'))}`
+  }
+  if(id==='fish'||id==='marlin'){
+    const blade=id==='marlin'
+    parts=`<path fill="${mid}" d="M234 177l128-84-17 76 24 80Z"/>
+      <path fill="${shine}" d="M88 178L203 77 303 18l-4 47 31-9-74 96Z"/>
+      <path fill="${lit}" d="M132 150L294 38l-79 83 77-44-56 65Z"/>
+      <path fill="${shine}" d="M59 167q81-83 192-41l61 44-82 40-90 19-74-22Z"/>
+      ${blade?`<path fill="${lit}" d="M100 171L5 236l104-34 32-14Z"/>`:`<path fill="#ffde83" d="M103 175l-58-9-17 18 72 11Zm-6 20-59-5 16 17 49-2z"/>`}
+      <path fill="${low}" d="M163 174l141 15 25 49-49-13 11 30-86-30Z"/>
+      <path fill="${lit}" d="M187 188l99 14 19 22-47-12 18 26Z"/>
+      ${eye(121,162,19)}
+      <path fill="${mid}" d="M83 128l31 15 82-10-61 31Z"/>`
+  }
+  if(id==='puffer'){
+    parts=`<path fill="${mid}" d="M265 183l92-56-21 63 11 31-91-20Z"/>
+      <g transform="translate(184 160)">${repeat(14,i=>`<path transform="rotate(${i*360/14})" fill="${lit}" d="M-17-86 0-147 19-83z"/>`)}</g>
+      <circle cx="184" cy="160" r="110" fill="${shine}"/>
+      <path fill="#fff8c2" d="M93 208q42-31 106 1l70-12q-26 68-92 68-49-4-84-57Z"/>
+      <path fill="${low}" d="M198 163l75-37-23 34 25 19-69 13Z"/>
+      <path fill="#ffb77f" d="M99 178q-62-26-37 8-39 23 27 20l14-8Z"/>
+      ${eye(137,139,22)}
+      ${repeat(7,i=>`<circle cx="${160+i*15}" cy="${98+i%3*13}" r="5" fill="${low}" stroke="none"/>`)}`
+  }
+  if(id==='eel'){
+    parts=`<path fill="${shine}" d="M104 234l80-49q60-71 101-15l4-41-30-60 34 28 23-47 26 47-14 73q36 45-29 78l-185 15Z"/>
+      <path fill="${shine}" d="M189 251l-80-51-57-32-17-62 39-63 62-10 79 40 9 78-38 23 42 48Z"/>
+      <path fill="#d7f967" d="M180 170l-41 14-50-12 83 63 6-33Zm31 30 43-30-7 31 32-12-56 55 14-31-49 17Z"/>
+      <path fill="#16203f" d="M43 119l138-3-32 43-84 2Z"/>
+      ${teeth(6,55,119,17,1)}${eye(101,87,16)}
+      <path fill="${lit}" d="M59 47l50 16 53-38-9 34 36 5-65 24Z"/>`
+  }
+  if(id==='ghost'){
+    parts=`<path d="M204 21v206M112 56v179" stroke-width="11"/>
+      <path fill="${mid}" d="M200 18l-67 6 24 13-34 15 77-8Z"/>
+      <path fill="${shine}" d="M119 65l145-20q-4 103 66 134l-45-11-12 20-19-49 4 44-54-4-7-24-12 28-81-22q60-47 15-96Z"/>
+      <path fill="${ink}" d="M182 110q-8-39 32-34 29 6 28 29l-11 18-9 15-26-2-3-12Z"/>
+      <path fill="#abffdf" d="M189 98l20 11-17 7Zm40-1-13 11 12 8Z" stroke="none"/>
+      <path fill="${shine}" d="M25 179q114 52 273 13l41-46 34 67-95 46-183 7Z"/>
+      ${repeat(5,i=>`<circle cx="${109+i*42}" cy="227" r="10" fill="#a5fff3"/>`)}
+      <path fill="${mid}" d="M37 161L75 59l35 29-4 80Z"/>
+      <path fill="#9affd8" d="M322 149q-11-23 13-44 1 22 14 32l-7 29Z"/>`
+  }
+  return svg('0 0 400 300',`<defs>${grad('deep'+id,[lit,mid,low])}</defs>
+    <g stroke="${ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${parts}</g>${foam()}`)
+}
+function shore(id){
+  if(id==='market')return lanternBarge()
+  if(id==='port')return lightHouse()
+  const tent=`<path fill="#198879" d="M57 167l21-29-16 4 22-41-7 6 23-52 25 53-13-3 17 30-11-2 22 33Z"/>
+    <path fill="#eba354" d="M94 185l83-134 96 74 23 59Z"/>
+    <path fill="#fce5a2" d="M94 185l83-134 32 135z"/>
+    <path fill="#47384c" d="M125 182l47-80 6 80Z"/>
+    <path fill="none" d="M158 84l24-47M188 90l-16-51M174 45L320 180"/>
+    <circle cx="252" cy="187" r="56" fill="#ffae4c" opacity=".22" stroke="none"/>
+    <path fill="#ec5330" d="M232 210q-20-42 8-62l4 19q20-10 8-55 57 85 12 100Z"/>
+    <path fill="#ffdc62" d="M234 206l17-35 8 11 6-15 2 38Z" stroke="none"/>
+    <path d="M219 199l69 18m-67 0 65-22" stroke="#573042" stroke-width="14" stroke-linecap="round"/>
+    ${repeat(7,i=>star(239+i%3*18,124-i*10,3+i%4))}`
+  const chest=`<path fill="#b7573e" d="M112 115h185l-10 98-151 5Z"/>
+    <path fill="#ffcc68" d="M119 139l178-4v21l-173 8zm16 76 146-4-2-17-145 2Z"/>
+    <path fill="#964243" d="M115 111L96 47l178-9 29 86Z"/>
+    <path fill="#ffbe5b" d="M98 49l13 60 17-1-5-61zm149-7l20 77 32 3-25-84Z"/>
+    <path fill="#fff4aa" d="M120 132l-27-50 60 20L174 18l32 69 37-41 7 49 65-13-18 52Z" stroke="#ffde7d"/>
+    <path fill="#ffcb5d" d="M181 124h47l-3 51h-37Z"/><circle cx="205" cy="145" r="7" fill="#2f213d"/>
+    ${star(86,104,16)}${star(235,35,14)}${star(302,42,8)}`
+  const wreck=`<path fill="#713b47" d="M57 152l94 15 53-35-2 42 52-50 62 32-37 76-139-26Z"/>
+    <path d="M164 184l-45-134m61 42-84 33m112 56 57-115" stroke="#8d4f48" stroke-width="11"/>
+    <path fill="#e7d1a9" d="M183 85l-89 26-38-47 71 18-8-29Z"/>
+    <path fill="#d48a59" d="M48 151l107 15 25 14-115-10zm163 13 64-30 21 13-57 29Z"/>
+    ${repeat(4,i=>`<circle fill="#191a33" cx="${109+i*47}" cy="${184+i*4}" r="11"/>`)}`
+  const temple=`<path d="M115 201H285M135 178H267M148 178V72M254 178V72M104 63H303" fill="none" stroke="#d2965c" stroke-width="17"/>
+    <path d="M82 55L201 8l111 46-122 9Z" fill="#fcdb86"/>
+    <circle cx="201" cy="124" r="28" fill="#b2f5fc"/>${star(195,118,18,'#fff')}`
+  return svg('0 0 400 300',`<g stroke="#291e39" stroke-width="5" stroke-linejoin="round">
+    <path fill="#184253" d="M16 268l27-39 43-23 14-37 134-14 42 8 42 23 48 59 15 21Z"/>
+    <path fill="#459a8b" d="M51 212l47-39 134-21 84 31 27 36-67-9-93 22-96-21Z"/>
+    ${id==='camp'?tent:id==='treasure'?chest:id==='wreck'?wreck:temple}</g>${foam()}`)
 }
 
 // Hand-carved emblems set in a small celestial chart.
-function emblem(id){
-  const drawings={
+const drawings={
+    glaive:'M-28 34-9 5-7-8 10-29Q22-37 32-34L12-11 2 8H-7ZM-17-6 5 15M-24 11-12 23',
+    gate:'M-29 29V-24H29V29H15V-12H-15V29ZM-34-19 0-33 34-19M-34 19Q-16 3-9 17T13 19 34 14',
+    rain:'M-27 28-14 4-10 11 11-15M-5 30 7 7l4 6L31-9M-31 8-21-13l3 6L3-31M9-31l4 5 7 2-7 2-3 7-3-7-7-2 7-1Z',
+    wall:'M-33-28h13v11h12v-12H8v12h12v-11h13v28l-8 3v26H-25V3L-33 0ZM-25 3H25M-10 28V13Q0 0 10 13V28M-10-12v7m20-7v7',
+    buckler:'M-20-23 7-32 29-14 15 15-9 31-31 16-20 4ZM-14-5 5-16 11-12 5 3-11 16-21 9ZM16 9 32 29 11 13',
+    bramble:'M0-21V30M-18-10H18M-30 0Q-29 22 0 32Q28 19 30 0L18 9M0-34a7 7 0 1 1-.1 0M-3-10-15-25-15-17-27-22M-3 7 17-7 16 3 30-10',
+    salvo:'M-32-13 0-29 33-13 29 17 0 30-29 17ZM-22-6a7 7 0 1 0 14 0 7 7 0 1 0-14 0M8-6a7 7 0 1 0 14 0 7 7 0 1 0-14 0M-18 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M8 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
+    ripple:'M-28 33 13-18 7-24 34-35 23-8 18-13-21 32ZM-26 1Q-42-25-13-18T16 16 29 3M-20 9Q-8 1 7 11T31 13',
+    fuse:'M-6-25h12v15Q35 14 21 29H-21Q-36 10-6-10ZM-21 15-6 9 0 17 5-3 13 14 21 11M0-26l8-7 4 5 14-6',
+    diving:'M-25 16Q-36-20 0-25Q36-21 25 16L17 24H-17ZM-16 0a16 16 0 1 0 32 0 16 16 0 1 0-32 0M-8-9V9M0-13V13M8-9V9M-10 0H10M-16 27 16 27M-9-26v-7H9v7',
+    corona:'M-32 32-12 2 20-29 32-33 28-14-5 9ZM-24-5-1 17M-3-9a17 17 0 1 0 13 14M-24-30-18-20M-7-32l1 8M15 15l12 6M22-1l10 1',
+    wing:'M-32 31-13-12 32-33 24-11 7-4 16-1 5 9-6 9-8 21ZM-17 11-4-3 24-26',
+    astrolabe:'M-25 2a25 25 0 1 0 50 0 25 25 0 1 0-50 0M-13 24-24 32H24L14 24M-26 3H26M0-25V24M-8-6 18-16-3 19ZM-5-27V-33H5v6',
+    bead:'M-29 3Q-18 26 0 28Q19 26 31 3L19-9 13 2-12 0-20-9ZM-17-6a17 17 0 1 0 34 0 17 17 0 1 0-34 0M-9-8l4-6 4-1M-25 24 0 30 25 24',
+    horn:'M-29-8Q-16 27 16 6L6-10 26-29 34 18Q-8 48-34-3ZM9-12 27 7M-9 12 4 29M-16 11-4 31',
+    seal:'M-25-29H25L21 13 0 31-21 13ZM-12-11 0-18 13-11 10 4 0 15-10 5ZM0-14V9M-9-5H9',
+    flag:'M-19 32V-32L-16-25Q-4-31 10-18L31-19 22-7 32 2Q18 8 2 1T-17 5M-25 30H-12',
+    sextant:'M-31 21 1-33 32 21Q0 41-31 21ZM-23 7Q0 20 22 8M-10-16 10-27 17-18-3-7ZM0-6V31',
+    tower:'M-17 31-13-14H-23L-25-30H25L23-14H13L17 31ZM-21-14H21M-28 31H28M-4 7V-4H4V7ZM-10-31V-20M10-31V-20',
+    feather:'M-30 34 25-29Q-4-31-14-9L-16 7-25 10-21 25Q11 20 17 5L6 3 24-6 29-30Z',
+    thunder:'M0-34 29-18 31 18 0 33-31 18-29-18ZM9-23-15 1H-2L-8 20 15-5H2Z',
+    deep:'M-29 2Q-24 26 0 32 25 26 29 2L14 8 20 11 5 20V-8H20V-16H6L10-26 0-34-10-26-6-16H-20V-8H-5V20L-20 11-14 8Z',
+    light:'M0-35 12-14 33-7 19 10 19 27 0 22-19 27-19 10-33-7-12-14ZM0-18 10 2 0 15-10 2Z',
+    camp:'M-33 25 0-22 34 25ZM-10 23 0 4 10 23M10-32-22 14M-9-32 22 14',
+    clash:'M-31-31-15-28 22 12 13 21-27-15ZM3 28 29 3M17 19 30 32M27-32 17-30 4-14 15-3 29-17ZM-3 16-20 31-29 23-13 5ZM-30 5-6 27',
+    tale:'M-17-16Q-14-31 1-31Q24-32 21-13Q20-4 4 2L1 11H-7Q-8-4 5-9Q12-14 7-19Q0-25-5-13ZM-9 25a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+    monarch:'M-32-20-12-4 0-30 12-4 32-20 23 23H-23ZM-24 12H24M-6 0 0-7 6 0 0 7Z',
+    elite:'M-26-12L-32-32-9-21 0-26 9-21 32-32 26-12 20 15 10 16 5 29H-5L-10 16-20 15ZM-17-8-6-3-12 4ZM17-8 6-3 12 4ZM0 9V21',
+    tick:'M-29 2-17-7-5 5 19-26 31-19-4 26Z',
+    sail:'M-26 26 0-32 5 28zM7-18 30 18 12 26zm-36 46 63 2M-19 8l21 3m14-8 4 15',
+    moon:'M-4-32Q-42-22-29 11Q-22 29 4 22Q-34 10-4-32ZM14-22Q45 8 9 32Q29 6 14-22ZM-2-15 8-5-2 9-9-3Z',
+    reef:'M0-33 29-20Q27 16 1 35Q-28 16-29-20ZM-20-9-7 14-4-18 7 7 19-16M-13 18 5 22 16 11',
+    hammer:'M-21 32 3 0l9 4-22 30ZM-13-23 12-32 33-7 15 9zM-21-17l17 17-9 10-17-16Z',
+    mirror:'M-13-25 0-33 13-25 21-3 12 19H5V33H-5V19H-12L-22-3ZM-6 5 9-14M1 10 13-6M-8-6-1-15',
+    net:'M-32-17 0-32 31-14 23 20-1 33-25 20ZM-30-15 21 17M-14-25 25 4M-26-2 10 26M-26 12 11-23M-10 26 26-9M0 0 26-15M-25-18-32-31M22 20 32 27',
+    bow:'M-29-24Q-33 7 0 22Q33 7 29-24ZM-20 1v-32l-6 8m6-8 6 7M0 32v-66l-6 8m6-8 6 8M20 1v-32l-6 8m6-8 6 7',
+    gun:'M-33-3 23-29 34-11 1 4-4 18-12 21-14 9-9 32-23 34-24 10zM15-24l8 13m-43 6 3 9',
+    powder:'M-22-23H21L27 8 18 29H-18L-26 4ZM-22-13H22M-23 18H23M-4-5-13 6H1L-2 15 11 1H-2L6-5ZM0-23q12-19 22-5',
+    raft:'M-34 2Q-11 8 34-3L17 20H-22ZM0-34v36M1-31l22 7L1-14ZM-30 28q14-6 20 0t20 0 20 0M-17-21v12m-6-6h12',
+    harpoon:'M-22 34 19-22 13-29 34-34 28-8 24-13-16 32ZM-25 12-4 25M-18 5 2 17M-29-3l16-21m-4 25L6-30',
+    ember:'M-21 22Q-42-5-16-31L-13-3Q9-6 4-34Q39-6 22 23L2 7V33L-4 32-6 7Z',
+    conch:'M-31 13Q-43-15-11-28Q21-41 29-9Q40 20 5 29Q-22 35-19 4Q-16-12 0-11Q19-10 11 5L2 8M-30 12-21 28-8 30M-18-21l9 8m10-16 1 10m16-6-7 12',
+    buckle:'M-31-26-12-18 0-34 12-18 31-25 26 12 0 33-27 12ZM0-18 15 1 0 17-15 1Z',
+    drum:'M-30-12Q-31-26 0-26T30-12L26 20Q0 38-26 20ZM-30-12Q1 5 30-12M-26-7-9 20 0-2 10 20 26-7M-18-34 9-15M16-31-8-14',
+    gear:'M-6-33H6L8-21 17-17 28-23 34-7 22 0 24 10 31 17 21 29 10 22 4 32-11 30-13 20-24 24-33 7-24 2-23-7-31-14-22-27-11-22ZM0-12a12 12 0 1 0 .1 0Z',
+    turtle:'M0-33 24-15 24 16 0 34-24 16-24-15ZM0-16 13-6 10 11-9 12-14-8ZM0-15V-29M-13-8-23-14M13-6 23-13M10 11 19 19M-7 11-15 22',
+    coal:'M-29 3-10-28 21-25 31 3 12 30-18 22ZM-9-28-2 2 18-24M-2 2l12 25M-2 2l-24 2',
+    compass:'M0-30a30 30 0 1 0 .1 0ZM-15 13-4-6 14-17 5 6ZM-4-6 5 6M0-35V-25M0 25V35M-35 0H-25M24 0H35',
+    crystal:'M-30-12-13-31H14L30-12 0 33ZM-30-12H30M-13-31l2 19 11 45 11-45 3-19M-11-12 0-28 11-12',
+    oar:'M-26 33-11 7 2 4 26-32 31-29 8 8 7 23ZM-27 30 7 8',
+    leaf:'M-24 19Q-39-25 29-32Q27 27-24 19ZM-33 34 15-18M-11-9-9 9 10 5',
+    fin:'M-32 24Q2-4-16-33Q23-24 32 18L-1 32ZM0 18 8-9M11 15 18 2',
+    crown:'M-32-19-10-4 0-30 11-4 31-19 21 24H-22ZM-22 13H21M0-7 6 2 0 10-6 2Z',
+    coin:'M0-32a32 32 0 1 0 .1 0ZM0-18 14 0 0 18-14 0Z',
+    tools:'M-24 32 1-4Q-8-25 12-29L10-16 18-8 30-15Q31 3 12 4L-16 32ZM-16-8-31-18-13-31 1-20ZM5 13 19 28 25 22 12 7',
     spear:'M-29 29 9-16l-2-7 28-11-12 28-7-2-39 42-7-4zm39-45 17-11-12 18m-35 18 10 10m-3-17 10 10',
     shield:'M0-36Q15-22 30-23L24 8Q18 29 0 36Q-18 29-24 8L-30-23Q-13-23 0-36ZM0-25V25M0-10l10 10L0 12-11 0zM-16-9l3 14M16-9l-3 14',
     cannon:'M-31 9-28-8 18-31 32-6-5 16ZM15-24l9 17M-29 22l55-1-11-9M-2 16a15 15 0 1 1-30 0 15 15 0 1 1 30 0M-11 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
@@ -582,6 +1678,10 @@ function emblem(id){
     sun:'M-2-33C3-1 17-20 15-25Q45 19 0 34Q-43 19-19-15Q-18-1-9-3ZM1 27Q-14 14-3 3Q0 15 8 9Q18 22 1 27Z',
     shell:'M-31 4Q-35-16-21-14Q-24-28-9-22Q2-40 10-21Q25-27 23-12Q40-8 30 7L11 28H-11ZM-23-10-9 15M22-11 9 15M-11-21-4 7M10-21 4 7M0 5a11 11 0 1 0 .1 0'
   }
+function mark(id){
+  return svg('-40 -40 80 80',`<path fill="#111f33" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="${drawings[id]}"/>`)
+}
+function emblem(id){
   return svg('-60 -42 120 84',`<g fill="none" stroke="currentColor" stroke-width="1" opacity=".33">
    ${repeat(26,i=>`<path transform="rotate(${i*360/26})" d="M0 21V83"/>`)}
    <circle r="35"/><circle r="39" stroke-dasharray="2 4"/></g>
@@ -601,62 +1701,149 @@ function lightHouse(){
     ${star(184,62,17)}${foam()}`)
 }
 
-const rules=tidebound(),{cards,events,enemies,regions}=rules
+// Logical edges are shared by navigation, chart highlights and rule checks.
+// The same chart works inside the voyage and in the chapter preview.
+function kind(id){
+  const e=enemies[id]
+  return id==='camp'?'camp':!e?'tale':e.boss?'monarch':e.elite?'elite':'clash'
+}
+const typeName={camp:'營地',tale:'奇遇',monarch:'關主',elite:'精英',clash:'交戰'}
+const place=id=>(enemies[id]||events[id]).name
+function exits(s,leg,i){
+  return (s.route[leg]||[]).filter((_,j)=>rules.connected(s,leg+1,i,j))
+}
+function atlas(s,ch,dialog=false){
+  const rows=s.route.slice(ch*8,ch*8+8)
+  const point=(i,j)=>[(i+.5)*100,100+(j-(rows[i].length-1)/2)*70]
+  let branches='',nodes='',reachable=[0]
+  for(let i=0;i<rows.length;i++){
+    const leg=ch*8+i+1,taken=s.path[leg-1]
+    const next=[]
+    rows[i].forEach((id,j)=>{
+      const available=reachable.includes(j),went=taken===j,now=s.leg===leg&&taken===undefined&&available
+      const live=taken===undefined?available:went
+      const [x,y]=point(i,j),k=kind(id)
+      if(i<7)rows[i+1].forEach((_,v)=>{
+        if(!rules.connected(s,leg+1,j,v))return
+        if(live)next.push(v)
+        const [a,b]=point(i+1,v),sailed=went&&s.path[leg]===v
+        const color=sailed?'#7df8de':!live||s.path[leg]!==undefined?'#294357':now||went?'#ffdc88':'#6c99b2'
+        const path=`M${x} ${y}C${x+47} ${y} ${a-47} ${b} ${a} ${b}`
+        branches+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="${sailed||went||now?3:2}" ${sailed?'':'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`
+      })
+      nodes+=`<button class="node ${k} ${now?'available':went?'visited':!live?'blocked':''}" aria-label="第 ${leg} 段 ${typeName[k]} ${place(id)}" style="left:${x/8}%;top:${y/2}%" data-node="${leg}-${j}"><i>${mark(went&&leg!==s.leg?'tick':k)}</i><span>${place(id)}</span><small>${typeName[k]}</small></button>`
+    })
+    reachable=next
+  }
+  const heading=dialog?`<strong>第 ${ch+1} 章 · ${rules.chapters[ch]}</strong>`:`<strong>第 ${ch+1} 章 · ${rules.chapters[ch]}</strong><b>船體 ${s.hp} / ${s.max}</b>`
+  const foot=dialog?'點航點查看敵人、奇遇或營地。':'金圈是可去的航點，點圖示看詳情，再從下方選路。'
+  const numerals=rows.map((_,i)=>`<span class="${s.leg===ch*8+i+1?'current':''}">${ch*8+i+1}${i===1||i===6?' ⚓':''}</span>`).join('')
+  return `<div class="atlas ${dialog?'compact':''}">
+    <div class="chartTitle">${heading}<span>關主 · ${place(rows[7][0])}</span></div>
+    <div class="distances">${numerals}</div>
+    <div class="ocean"><svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">${branches}</svg>${nodes}</div>
+    <div class="chartHint" role="status">${foot}</div></div>`
+}
+function inspectNode(el,s){
+  const [leg,i]=el.dataset.node.split('-').map(Number)
+  const id=s.route[leg-1][i],k=kind(id)
+  const chart=el.closest('.atlas')
+  chart.querySelector('.inspected')?.classList.remove('inspected')
+  el.classList.add('inspected')
+  const label=leg+' · '+place(id)+(el.classList.contains('blocked')?'（此路未開）':'')
+  const information=enemies[id]?rules.prize(s,id,leg).hp+' 血 · '+(rules.trait(s,id)||'首擊 '+rules.firstHit(s,id,leg)+' 點'):id==='camp'?'可休息、強化一張牌或移除一張牌。':events[id].story
+  chart.querySelector('.chartHint').textContent=label+' · '+information
+  if(!chart.classList.contains('compact')){
+    document.querySelectorAll('.stop').forEach(n=>n.classList.toggle('marked',leg===s.leg&&Number(n.dataset.sail)===i))
+  }
+}
+function chartPanel(s,ch){
+  return `<div class="chapterTabs">${rules.chapters.map((v,i)=>`<button data-page="${i}" ${ch===i?'class="selected"':''}>${v}</button>`).join('')}</div>`+
+    atlas(s,ch,true)+`<p>由左向右航行。金圈是現在能去的地方，暗色表示其他航線。商店只在錨記號的航段開放，要在選路前進港。</p>`
+}
+
+const rules=tidebound(),{cards,events,enemies,regions,relics}=rules
 const $=id=>document.getElementById(id)
-const key='tidebound.run.v1'
-const fresh=clears=>rules.start((Math.random()*4294967296)>>>0,clears)
-let state,saved=true,portrait=''
+const key='tidebound.run.v1'+(typeof location!=='undefined'&&new URLSearchParams(location.search).get('slot')==='2'?'.2':'')
+const fresh=(clears,collection,mode)=>rules.start((Math.random()*4294967296)>>>0,clears,collection,mode)
+let state,saved=true,portrait='',unreadable=false,water=-1
 try{
   const raw=localStorage.getItem(key)
-  if(raw){
-    const data=JSON.parse(raw)
-    if(data.version===1&&Array.isArray(data.deck)&&data.deck.every(id=>Object.hasOwn(cards,id))&&
-      data.leg>=1&&data.leg<=6&&['map','battle','event','reward','win','loss'].includes(data.phase))state=data
-  }
-}catch{saved=false}
+  if(raw)state=rules.restore(JSON.parse(raw))
+}catch{saved=false;unreadable=true}
 if(!state)state=fresh(0)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function save(){
+  if(unreadable)return
   try{localStorage.setItem(key,JSON.stringify(state));saved=true}
   catch{saved=false}
 }
 function text(c){
   const parts=[]
-  if(c.hit)parts.push('攻擊 '+c.hit+(c.hits?' ×2':''))
+  if(c.hit)parts.push('攻擊 '+c.hit+(c.hits?' ×'+c.hits:''))
   if(c.block)parts.push('護甲 +'+c.block)
-  if(c.energy)parts.push('風力 +1')
-  if(c.power)parts.push('本戰火力 +2')
+  if(c.energy)parts.push('風力 +'+c.energy)
+  if(c.power)parts.push('本戰火力 +'+c.power)
+  if(c.charge)parts.push('本回合火力 +'+c.charge)
   if(c.thorn)parts.push('反擊 '+c.thorn)
   if(c.repair)parts.push('修復 '+c.repair)
   if(c.burn)parts.push('船體 −'+c.burn)
   if(c.flip)parts.push('轉潮')
-  if(c.draw)parts.push('抽 1')
+  if(c.draw)parts.push('抽 '+c.draw)
   if(c.pierce)parts.push('穿甲')
+  if(c.wave)parts.push('穿甲 '+c.wave)
   return parts
 }
 function extra(c,dynamic=false){
-  return c.afterFlip?(dynamic&&state.fight.flips?'轉潮加成已計入':'本回合轉潮後 +6'):c.byBlock?(dynamic?'已加上自身護甲':'再加自身護甲'):c.once?'每戰限用一次':''
+  if(c.afterFlip||c.flipGuard)return dynamic&&state.fight.flips?'含轉潮加成':'轉潮後 +'+(c.afterFlip||c.flipGuard)
+  if(c.follow)return dynamic&&state.fight.attacks?'含連攻加成':'每先攻一次 +4'
+  if(c.byBlock||c.mirror)return dynamic?'已加自身護甲':'再加自身護甲'
+  if(c.once)return '每戰限用一次'
+  return ''
 }
-function card(id,i,reward){
-  const c=reward?cards[id]:rules.effect(state,id)
+const desc=c=>text(c).concat(extra(c)).filter(Boolean).join('，')
+function card(id,i,reward,guide){
+  const base=cards[id],c=reward?base:rules.effect(state,id)
   const disabled=!reward&&(state.fight.energy<c.cost||c.burn>=state.hp)
-  const style=c.hit?'fire':c.block?'sea':'wind'
-  const parts=text(c)
-  const caption=parts.length>1?parts.slice(1).join('・'):extra(c,!reward)
-  return `<button type="button" class="card ${style}" data-${reward?'pick':'card'}="${i}" data-id="${id}" ${disabled?'disabled':''}>
-    <span class="art">${emblem(c.art)}</span><span class="gem">${c.cost}</span>
-    <span class="label">${c.name}</span>
+  const style=c.hit?'fire':base.block?'sea':'wind'
+  // Show the exact numbers after synergy. Extra relic effects are displayed
+  // in the live message bar so they cannot crowd the two-line card caption.
+  const parts=text({...c,block:base.block?c.block:0,thorn:base.thorn?c.thorn:0,energy:base.energy,wave:0})
+  const tag=extra(c,!reward)
+  let caption=parts.length>1?parts.slice(1).join('・'):tag
+  if(tag&&!c.once&&parts.length>1)caption+='・'+tag
+  const kit=reward&&relics[state.kits?.[i]]
+  const tagged=c.signals?.length&&!disabled
+
+  const cue=guide===id&&!disabled?'試試看':tagged?'連攜':reward&&rules.matches(state,id)?'契合':''
+  return `<button type="button" aria-label="${c.name}，${c.cost} 風，${desc(c)}${kit?'，'+kit.name+'，'+kit.text:''}" class="card ${style} ${c.base?'upgraded':''} ${cue?'lit':''} ${kit?'kit '+state.kits[i]:''}" data-${reward?'pick':'card'}="${i}" data-id="${id}" ${disabled?'disabled':''}>
+    ${kit?`<span class="charm">${mark(kit.art)}<strong>${kit.name}</strong><small>${kit.text}</small></span>`:''}
+    <span class="art">${emblem(c.art)}<span class="gem">${c.cost}</span>${cue?`<b class="cue">${cue}</b>`:''}</span>
+    <span class="label">${c.name}${c.once?'<sup>限</sup>':''}</span>
     <span class="detail">${esc(parts[0])}${caption?'<small>'+esc(caption)+'</small>':''}</span></button>`
 }
-function bar(name,hp,max,armor=0,enemy=false){
+function bar(name,hp,max,enemy=false){
   return `<div class="stats ${enemy?'enemy':''}"><div class="line"><b>${name}</b><strong>${esc(hp)} / ${esc(max)}</strong></div>
     <div class="bar"><i style="width:${Math.max(0,Math.min(100,100*hp/max))}%"></i></div></div>`
 }
 function scene(){
-  const s=state,f=s.fight,combat=s.phase==='battle',id=combat||s.phase==='loss'?s.location:'port'
+  const s=state,f=s.fight,combat=s.phase==='battle'
+  const ch=rules.chapter(s),plot=s.phase==='map'&&rules.extended(s)
+  const id=combat||s.phase==='loss'?s.location:s.phase==='shop'?'market':s.phase==='camp'?'camp':s.phase==='event'?(events[s.location].art||'shrine'):'port'
+  const board=document.querySelector('main')
+  board.classList.toggle('plot',plot)
+  board.dataset.chapter=ch+1
+  if(water!==ch){
+    $('sky').innerHTML=seascape(ch)
+    water=ch
+  }
+  if(plot){
+    $('hud').innerHTML=atlas(s,ch)
+    return
+  }
   $('hero').style.opacity=s.phase==='loss'?'.48':'1'
   if(id!==portrait){
-    $('foe').innerHTML=id==='port'?lightHouse():creature(id)
+    $('foe').innerHTML=enemies[id]?creature(id):shore(id)
     portrait=id
   }
   const info=bar('金翎號',s.hp,s.max)
@@ -664,81 +1851,198 @@ function scene(){
     $('hud').innerHTML=info
     return
   }
-  const enemy=rules.intent(s)
-  const damage=`<div class="tag" id="intent">敵將攻擊 ${enemy.hit}${enemy.armor?'・築甲 '+enemy.armor:''}</div>`
-  $('hud').innerHTML=info+bar(enemies[id].name,f.hp,f.max,f.armor,true)+
-    `<div class="tag" id="shield">護甲 ${esc(f.block)}${f.thorn?' · 反擊 '+esc(f.thorn):''}${f.power?' · 火力 +'+esc(f.power):''}</div>`+
-    (f.armor?`<div id="armor">敵甲 ${esc(f.armor)}</div>`:'')+damage
+  const enemy=rules.intent(s),power=f.power+f.charge,trait=rules.trait(s)
+  const damage=`<div class="tag ${enemy.enrage?'danger':''}" id="intent">敵將攻擊 ${enemy.hit}${enemy.armor?'・築甲 '+enemy.armor:''}</div>`
+  $('hud').innerHTML=info+bar(enemies[id].name,f.hp,f.max,true)+
+    `<div class="tag" id="shield">護甲 ${esc(f.block)}${f.thorn?' · 反擊 '+rules.retaliation(s):''}${power?' · 火力 +'+power:''}</div>`+
+    (f.armor?`<div id="armor">敵甲 ${esc(f.armor)}</div>`:'')+damage+
+    (trait?`<div class="eliteLabel ${enemies[id].boss?'bossLabel':''}">${enemies[id].boss?'關主':'精英'} · ${trait}</div>`:'')
 }
-function fightView(){
+function advice(){
+  const s=state,f=s.fight
+  if(s.phase!=='battle')return []
+  if(s.leg===1&&f.turn===1){
+    if(!f.plays&&f.high&&f.energy===3&&!f.flips&&f.hand.includes('cannon'))return ['cannon','先點日輪砲，趁漲潮打出 15 點傷害。']
+    if(f.energy===1&&f.flips===0&&f.hand.includes('turn'))return ['turn','再點逆流，轉為退潮，護甲牌都 +2。']
+    if(!f.high&&f.energy>=1&&f.hand.includes('guard')&&f.block<7)return ['guard','點橡木盾取得 8 護甲，擋下敵人 7 點攻擊。']
+    if(!f.energy&&f.block>=7)return ['','防住了！點「結束回合」再抽 5 張。']
+  }
+  if(s.signals.length)return ['',s.signals.join('　✦　')]
+  if(!f.hand.some(id=>cards[id].cost<=f.energy&&!(cards[id].burn>=s.hp)))return ['','已無可出的牌，點「結束回合」。']
+  const id=rules.school(s)
+  if(rules.intent(s).enrage&&rules.isBoss(s))return ['','關主招式已生效，紅色數字已包含加成。']
+  if(id==='drum'&&f.attacks===1)return ['','逐浪鼓就緒 · 下一張攻擊牌每擊 +3，試試連擊牌。']
+  if(id==='conch'&&!f.flips&&f.hand.some(k=>cards[k].flip))return ['','潮音螺就緒 · 本回合首次用牌轉潮，風力 +1。']
+  if(id==='buckle'&&!f.guarded)return ['','棘甲扣就緒 · 打出護甲牌，反擊 +4。']
+  if(f.block>=rules.intent(s).hit)return ['','這回合能擋下所有傷害，趁機反攻。']
+  return ['',f.high?'漲潮利於攻擊。敵人出手前，可用逆流改變潮向。':'退潮利於防守。牌面已含潮汐加成。']
+}
+function cargo(){
+  const s=state
+  $('hold').innerHTML=mark('coin')+esc(s.gold)+'<span>金幣</span><i></i>'+mark(s.relics.length?relics[s.relics.at(-1)].art:'crystal')+'遺物 '+s.relics.length
+  const prize=s.loot
+  const gift=prize?.gift&&relics[prize.gift]
+  const season=prize?.chapter
+  const summary={
+    map:s.note||(rules.port(s)?'可先進燈舟商店，返回後再選航線。':'點上方航段查看完整航線。'),
+    event:'只能停留一次，選一種方式離開。',
+    camp:s.signals.length?s.signals.join('，'):'強化永久保留到本趟結束。每張牌可強化一次。',
+    shop:s.note||(rules.extended(s)?'每港可賣牌、付費強化各一次。':'每港可賣 1 張牌，商品各限購一次。'),
+    win:'遺物圖鑑已保留，再啟航時重抽航路和商品。',
+    loss:'遺物圖鑑已保留，下次試試不同的組合。',
+    reward:prize?(season?'第 '+season+' 章通過 · 船體上限 +4':'勝利')+' · 金幣 +'+prize.gold+(gift?'　'+gift.name+' · '+gift.text:'')+(prize.healed?'　'+(season?'':'潮苔石 · ')+'修復 '+prize.healed:''):'勝利 · 選擇補給'
+  }
+  const [guide,tip]=advice()
+  $('coach').className=s.signals.length||guide?'active':''
+  $('coach').textContent=!saved?'無法儲存進度，請查看選單。':tip||summary[s.phase]
+  return guide
+}
+function fightView(guide){
   const s=state,f=s.fight,damage=Math.max(0,rules.intent(s).hit-f.block)
-  const hint=f.energy>0?'點卡牌出招，左上角是風力消耗':'風力用完，仍可打出零費牌'
   return `<div class="rail">
     <div class="energy" aria-label="剩餘風力"><strong class="gem">${esc(f.energy)}</strong><b>風力</b><small>第 ${esc(f.turn)} 回合</small></div>
     <div class="tide ${f.high?'':'low'}"><b>${f.high?'漲潮 · 攻擊 +2':'退潮 · 護甲 +2'}</b><small>牌面已加成</small></div>
     <button class="primary" id="end" data-action="end">結束回合<small>${damage?'將受 '+damage+' 傷':'可擋下本擊'}</small></button>
     </div>
-    <div id="hand">${f.hand.map((id,i)=>card(id,i,false)).join('')}</div>
-    <div class="piles"><button data-panel="pile">抽牌堆 ${f.pile.length}</button><div id="note" aria-live="polite">${esc(s.note||hint)}</div><button data-panel="discard">棄牌堆 ${f.discard.length}</button></div>`
+    <div id="hand" class="${f.hand.length>5?'fullHand':''}">${f.hand.map((id,i)=>card(id,i,false,guide)).join('')}</div>
+    <div class="piles"><button data-panel="pile">抽牌堆 ${f.pile.length}</button><div id="note" aria-live="polite">${esc(s.note||'點卡牌出招，左上角是風力消耗')}</div><button data-panel="discard">棄牌堆 ${f.discard.length}</button></div>`
+}
+function shopView(){
+  const s=state
+  const goods=s.market.items.map((item,i)=>{
+    const {id,type,price,gone}=item
+    const c=type==='card'?cards[id]:type==='relic'?relics[id]:{art:'tools',name:'修復船體'}
+    const label=type==='card'?c.cost+' 風 · '+desc(c):type==='relic'?c.text:'補回 '+(12+rules.chapter(s)*4)+' 點船體'
+    const status=gone?'售完':type==='repair'&&s.hp===s.max?'已滿':s.gold<price?'缺 '+(price-s.gold)+' 金':'購買'
+    return `<button data-buy="${i}" class="good stock-${type}" ${rules.affordable(s,item)?'':'disabled'}>
+       <span class="art">${emblem(c.art)}</span>
+       <span><small>${type==='card'?(i===0&&rules.school(s)?'契合牌':'卡牌'):type==='relic'?'遺物':'補給'}</small>
+       <strong>${c.name}</strong><small>${label}</small></span>
+       <b>${price} 金 · ${status}</b>
+     </button>`
+  }).join('')
+  const cost=rules.smithFee(s)
+  const forge=rules.extended(s)?`<button data-panel="smith" ${s.market.forged||s.gold<cost?'disabled':''}>${s.market.forged?'已強化一張':'強化 '+cost+' 金'}</button>`:''
+  return `<div class="shopBar"><div class="shopTools"><button data-panel="sell" ${s.market.sold||s.deck.length<=7?'disabled':''}>${s.market.sold?'已售一張':'賣牌 +6 金'}</button>${forge}</div>
+     <h2>燈舟商店</h2><button class="primary" data-action="leave">返回航線</button></div><div id="goods">${goods}</div>`
+}
+function stop(id,i){
+  const s=state,e=enemies[id]
+  const after=rules.extended(s)&&rules.step(s)<8?'接往 '+exits(s,s.leg,i).map(place).join('、'):''
+  const trail=after?`<small class="trail">${after}</small>`:''
+  if(!e){
+    const location=events[id],isCamp=id==='camp'
+    return `<button data-sail="${i}" class="stop ${isCamp?'rest':'story'}"><span class="mini">${shore(location.art||'shrine')}</span>
+      <span><strong>${location.name}</strong><small>${isCamp?'休息、強化或精簡牌組':id==='dock'?'修補或精簡牌組':'奇遇 · 可避戰'}</small>${trail}</span></button>`
+  }
+  const {hp,gold,gift}=rules.prize(s,id),trait=rules.trait(s,id)
+  const more=e.elite?'精英 · '+(gift?relics[gift].name+' ＋ ':'')+gold+' 金':e.boss?s.leg===s.route.length?'最終決戰':'關主 · 遺物、卡牌與修復':'新牌 ＋ '+gold+' 金'
+  const first=rules.firstHit(s,id)
+  return `<button data-sail="${i}" class="stop ${e.elite||e.boss?'elite':''}">
+    <span class="mini">${creature(id)}</span>
+    <span><strong>${e.name} · ${hp} 血</strong><small>首擊 ${first} 點${trait?' · '+trait:''}</small>
+    <small class="loot">${more}</small>${gift?'<small>'+relics[gift].text+'</small>':''}${trail}</span></button>`
 }
 function otherView(){
   const s=state
-  const title=(h,p)=>`<h2>${h}</h2><p>${p}</p>`
+  const title=(h,p='')=>`<h2>${h}</h2>${p?'<p>'+p+'</p>':''}`
+  if(s.phase==='shop')return shopView()
   if(s.phase==='reward'){
-    return title('勝利 · 選一張加入牌組','卡牌顯示基礎數值，也可以放棄選牌修復船體。')+
-    `<div class="picks">${s.reward.map((id,i)=>card(id,i,true)).join('')}</div>
-    <button id="skip" data-pick="-1">略過選牌 · 修復 6 點</button>`
+    return title(s.loot?.chapter?'遠海獎賞 · 選一組帶往下一章':s.kits?'選一組遺物與卡牌':'選一張加入牌組')+
+      `<div class="picks">${s.reward.map((id,i)=>card(id,i,true)).join('')}</div>`+
+      (s.kits?'':'<button id="skip" data-pick="-1">略過選牌 · 修復 6 點</button>')
+  }
+  if(s.phase==='camp'){
+    const hasPlain=s.deck.some(id=>!cards[id].base)
+    return title('星火營地','點起篝火。入夜前只能做一件事。')+`<div class="choices night">
+      <button data-camp="rest">${mark('camp')}休息<small>修復 ${rules.restValue(s)} 點船體</small></button>
+      <button data-panel="upgrade" ${hasPlain?'':'disabled'}>${mark('hammer')}強化一張牌<small>先預覽，再選牌</small></button>
+      <button data-panel="purge" ${s.deck.length>7?'':'disabled'}>${mark('wing')}精簡牌組<small>移除一張牌，修復 6 點</small></button>
+    </div>`
   }
   if(s.phase==='event'){
     const e=events[s.location]
     return title(e.name,e.story)+`<div class="choices">${rules.options(s).map(([label,help,,disabled],i)=>`<button data-event="${i}" ${disabled?'disabled':''}>${label}<small>${help}</small></button>`).join('')}</div>`
   }
   if(s.phase==='map'){
-    return title(regions[s.leg-1],s.leg===6?'海皇甦醒，守住金翎號，穿越最後一段海域。':'選一條航線，下一個泊點決定你的際遇。')+
-      `<div class="choices">${s.route[s.leg-1].map((id,i)=>{
-        const e=enemies[id],place=events[id]
-        return `<button data-sail="${i}" class="stop ${i===0?'primary':''}">${e?e.name:place.name}
-          <small>${e?(s.leg===6?'最終決戰':'交戰 · 勝利可選新牌'):(id==='dock'?'船塢 · 修補或精簡牌組':'奇遇 · 可選擇避戰')}</small></button>`
-      }).join('')}</div>`
+    const long=rules.extended(s),lanes=rules.openLanes(s)
+    const decision=s.leg===s.route.length?'迎戰'+place(s.route.at(-1)[0]):long?lanes.length>1?'選擇支線':'繼續前行':'選擇航線'
+    const prep=Object.entries(s.boon).map(([k,n])=>({block:'護甲',energy:'風力',power:'火力'})[k]+' +'+n).join(' · ')
+    return `<div class="mapBar"><h2>${long?'第 '+s.leg+' 段':rules.region(s)} · ${decision}</h2>
+      ${rules.port(s)?'<button class="primary" data-action="shop">燈舟商店 →</button>':''}</div>
+      ${prep?'<p class="boon">下場開戰 · '+esc(prep)+'</p>':''}
+      <div class="choices">${lanes.map(i=>stop(s.route[s.leg-1][i],i)).join('')}</div>`
   }
   const won=s.phase==='win'
-  return title(won?'破曉 · 航行成功':'沉沒 · 航行結束',won?'海皇沉入深淵，金翎號帶著晨光重返港口。':'在'+regions[s.leg-1]+'遇上'+enemies[s.location].name+'，金翎號沒能撐到天明。')+
-    `<p>共贏得 ${esc(s.wins)} 戰　·　牌組 ${s.deck.length} 張　·　累計通關 ${esc(s.clears)} 次</p><div class="choices"><button class="primary" data-action="new">再航一次</button><button data-panel="deck">回看牌組</button></div>`
+  return title(won?'破曉 · 航行成功':'沉沒 · 航行結束',won?place(s.location)+'沉入深淵，金翎號帶著晨光重返港口。':'在'+rules.region(s)+'遇上'+enemies[s.location].name+'，金翎號沒能撐到天明。')+
+    `<p>共贏得 ${s.wins} 戰（精英 ${s.elites}）　·　牌組 ${s.deck.length} 張　·　累計通關 ${s.clears} 次</p><div class="choices"><button class="primary" data-action="new" data-mode="${s.mode}">再航一次</button><button data-panel="deck">回看牌組</button><button data-panel="hold">遺物圖鑑</button></div>`
 }
 function render(){
   const s=state
-  $('route').innerHTML=`<b>${regions[s.leg-1]}</b><span class="track">${repeat(6,i=>`<i class="${i+1===s.leg?'now':i<s.leg?'done':''}"></i>`)}</span><span>航段 ${esc(s.leg)}/6</span>`
+  document.querySelector('main').dataset.phase=s.phase
+  const leg=rules.step(s),length=s.route.length
+  $('route').innerHTML=`<b>${rules.region(s)}</b><span class="track">${repeat(rules.extended(s)?8:6,i=>`<i class="${i+1===leg?'now':i<leg?'done':''}"></i>`)}</span><span>航段 ${esc(s.leg)}/${length}</span>`
   $('deck').innerHTML=symbols.deck+'牌組 '+s.deck.length
   scene()
-  $('play').className=s.phase==='battle'?'':'center'
-  $('play').innerHTML=s.phase==='battle'?fightView():otherView()
   save()
+  const guide=cargo()
+  $('play').className=s.phase==='battle'?'':'center'
+  $('play').innerHTML=s.phase==='battle'?fightView(guide):otherView()
 }
 const panel=$('panel')
-function openPanel(id){
-  const s=state
-  const headings={menu:'航海指南',deck:'船上牌組',discard:'棄牌堆',pile:'抽牌堆',route:'六段航線',confirm:'重新啟航？'}
+panel.addEventListener('close',()=>{if(!panel.open)panel.replaceChildren()})
+function openPanel(id,page=rules.chapter(state)){
+  const s=state,long=rules.extended(s),code=rules.code(s)
+  const headings={menu:'航海指南',deck:'船上牌組',discard:'棄牌堆',pile:'抽牌堆',route:long?'三章航線圖':'六段航線',upgrade:'強化一張牌',purge:'精簡牌組',smith:'港口鐵匠',confirm:'重新啟航？',hold:'遺物圖鑑',sell:'賣一張牌 · 換 6 金'}
   let content=''
   if(id==='menu'){
     const home=document.querySelector('link[rel=home]')
-    content=`<p>駕駛金翎號穿越六段海域，擊敗蝕月海皇。船體歸零便會沉沒。</p>
+    content=`<div class="links">${home?`<a href="${esc(home.href)}" id="home">回遊戲大廳</a>`:''}<button data-panel="confirm">重新啟航</button></div>
+      ${code?'<p class="routeCode">航線碼 <strong>'+code+'</strong></p>':''}
+      <p>${long?'長航 · 三章共 24 段。每章末段隨機遇上兩位關主之一。':'短航 · 六段海域，迎戰蝕月海皇。'}船體歸零便會沉沒。想換航程長度，點「重新啟航」。</p>
       <p><b>出牌</b>　每回合有 3 點風力，點牌即打出。先看敵人將造成的傷害，再決定攻守。結束回合才會受到攻擊，護甲抵消傷害，剩餘護甲和手牌隨回合清空。抽牌堆用完就重洗棄牌。</p>
-      <p><b>潮汐</b>　漲潮每次攻擊 +2，退潮每次獲得護甲 +2。手牌數字已含加成。回合結束時自動換潮，也可以用「逆流」提早改變潮向。</p>
-      <p><b>戰技</b>　火力增加本場每擊傷害。反擊在敵人出手後生效。敵人築甲會抵擋下回合的攻擊，穿甲可略過敵甲。敵人的招式每循環一次就會變強。</p>
-      <p>${saved?'已自動儲存到這個裝置。':'無法保存，關閉後會失去進度。'}累計通關 ${esc(s.clears)} 次。</p>
-      <div class="links">${home?`<a href="${esc(home.href)}" id="home">回遊戲大廳</a>`:''}<button data-panel="confirm">重新啟航</button></div>`
+      <p><b>潮汐</b>　漲潮每次攻擊 +2，退潮每張護甲牌 +2。手牌數字已含加成。回合結束時自動換潮，也可以用「逆流」提早改變潮向。帶「限」的牌每戰限用一次。</p>
+      <p><b>連攜</b>　首勝後選擇遺物與專屬牌。帶有「連攜」的手牌已有額外效果。點左邊的金幣可查看遺物。本回合用牌轉潮才觸發轉潮效果。</p>
+      <p><b>航線</b>　${long?'由左向右沿著連線航行。金圈表示這一段可抵達的航點，暗色表示已錯過。點上方航段能查看三章路線與關主技能。':'第 2、5 段可先逛商店再選路。第 3、4 段可挑戰精英，贏得 30 金及一件遺物。'}</p>
+      ${long?'<p><b>補給</b>　每章第 2、7 段可先進港，再選路。每港可賣牌或付費強化各一次。營地能免費強化、補血或移除一張牌。打倒前兩章關主會修復 18 點，船體上限增加 4，還能選一組專屬獎賞。</p>':''}
+      <p><b>戰技</b>　火力增加每擊傷害。反擊在敵人出手後生效。敵人築甲會抵擋下回合的攻擊，穿甲可略過敵甲。敵人的招式每循環一次就會變強。</p>
+      <p>${saved?'已自動儲存到這個裝置。':unreadable?'無法讀取舊存檔，已保留原始資料。選擇「重新啟航」會取代舊存檔。':'無法保存，關閉後會失去進度。'}累計通關 ${s.clears} 次。</p>`
   }else if(id==='confirm'){
-    content='<p>新航程會取代目前進度。累計通關次數會保留。</p><div class="links"><button data-action="close">繼續遊戲</button><button class="primary" data-action="new">開始新航程</button></div>'
+    content=`<p>新航程會取代目前進度。累計通關次數及遺物圖鑑會保留。</p>
+      ${code?'<button data-action="same">同一航線再玩　'+code+'</button>':''}
+      <label class="inputTitle" for="voyageCode">航線碼（選填）</label>
+      <input id="voyageCode" type="text" placeholder="留空隨機，或輸入 L-0000023" spellcheck="false" autocapitalize="characters" autocomplete="off">
+      <p id="codeHint" role="alert">L 開頭選長航，S 開頭選短航。相同碼會有相同航線和起手牌。</p>
+      <div class="links"><button class="primary" data-action="new" data-mode="long">長航 · 24 段</button><button data-action="new" data-mode="short">短航 · 6 段</button></div><div class="links"><button data-action="close">繼續目前航程</button></div>`
   }else if(id==='route'){
-    content=s.route.map((r,i)=>`<div class="row"><b>${i+1===s.leg?'➤':i+1<s.leg?'✓':i+1}</b><strong>${regions[i]}</strong><span>${r.map(x=>(events[x]||enemies[x]).name).join(' 或 ')}</span></div>`).join('')
+    content=long?chartPanel(s,page):s.route.map((r,i)=>`<div class="row"><b>${i+1===s.leg?'➤':i+1<s.leg?'✓':i+1}</b><strong>${regions[i]}</strong><span>${[1,4].includes(i)?'商店 · ':''}${r.map(x=>(enemies[x]?.elite?'精英 ':'')+(events[x]||enemies[x]).name).join(' 或 ')}</span></div>`).join('')
+  }else if(['upgrade','purge','smith'].includes(id)){
+    const upgrade=id!=='purge',smith=id==='smith'
+    content=`<p>${upgrade?'只強化一張，保留到本次航行結束。'+(smith?'費用 '+rules.smithFee(s)+' 金。':'本次免費。'):'移除一張牌並修復 6 點，至少留下 7 張牌與一張攻擊牌。'}</p>`+
+      [...new Set(s.deck)].filter(k=>!upgrade||!cards[k].base).map(k=>{
+        const c=cards[k],i=s.deck.indexOf(k)
+        const allowed=upgrade||rules.removable(s,i)
+        const summary=upgrade?`<small>${desc(c)}</small><span>→ ${desc(cards[k+'+'])}</span>`:`<small>${desc(c)}</small>`
+        return `<button class="improve" data-${id}="${i}" ${allowed?'':'disabled'}>
+          ${mark(c.art)}<span><b>${c.name} · ${c.cost} 風</b>${summary}</span><strong>${upgrade?'強化':'移除'}</strong></button>`
+      }).join('')
+  }else if(id==='hold'){
+    const sorted=[...s.relics,...Object.keys(relics).filter(k=>!s.relics.includes(k))]
+    content=`<p>金幣 ${s.gold} · 已發現 ${s.collection.length} / ${sorted.length} 件。遺物效果持續到本趟航程結束，圖鑑會保留。</p>`+
+      sorted.map(k=>{
+        const r=relics[k],active=s.relics.includes(k)
+        return `<div class="row relicRow ${active?'held':''}">${mark(r.art)}<strong>${r.name}</strong><b>${active?'已裝備':s.collection.includes(k)?'已發現':'未收集'}</b><span>${r.text}</span></div>`
+      }).join('')
   }else{
-    const list=id==='deck'?s.deck:s.fight[id]
-    content=`<p>${list.length} 張牌 · 顯示基礎效果，戰鬥時會依潮汐變化。</p>`+
+    const list=id==='deck'||id==='sell'?s.deck:s.fight[id]
+    content=`<p>${id==='sell'?'每個港口只買一張，船上須保留至少 7 張牌與一張攻擊牌。':list.length+' 張牌 · 顯示基礎效果，戰鬥時會依潮汐變化。'}</p>`+
       [...new Set(list)].sort().map(k=>{
-        const c=cards[k]
-        return `<div class="row"><b>${c.cost} 風</b><strong>${c.name} ×${list.filter(n=>n===k).length}</strong><span>${text(c).concat(extra(c)).filter(Boolean).join('，')}</span></div>`
+        const c=cards[k],index=list.indexOf(k)
+        const action=id==='sell'?`<button data-sell="${index}" ${rules.salable(s,index)?'':'disabled'}>賣出 1 張</button>`:''
+        return `<div class="row"><b>${c.cost} 風</b><strong>${c.name} ×${list.filter(n=>n===k).length}</strong><span>${desc(c)}</span>${action}</div>`
       }).join('')
   }
+  panel.classList.toggle('routeDialog',id==='route'&&long)
   panel.innerHTML=`<header><h2 id="caption">${headings[id]}</h2><button aria-label="關閉" data-action="close">✕</button></header>${content}`
   if(!panel.open)panel.showModal()
   panel.scrollTop=0
@@ -758,12 +2062,38 @@ function impact(id,value,shield=false){
 document.addEventListener('click',event=>{
   const el=event.target.closest('button')
   if(!el||el.disabled)return
-  const p=el.dataset
+  const p=el.dataset,phase=state.phase
+  if(p.node)return inspectNode(el,state)
+  if('page' in p)return openPanel('route',Number(p.page))
   if(p.panel)return openPanel(p.panel)
   if(p.action==='close')return panel.close()
-  if(p.action==='new'){
+  if(p.action==='new'||p.action==='same'){
+    const repeat=p.action==='same'
+    const raw=repeat?rules.code(state):panel.open?($('voyageCode')?.value||'').trim():''
+    const route=raw&&rules.parseCode(raw)
+    if(raw&&(!route||!repeat&&route.mode!==p.mode)){
+      $('codeHint').textContent=route?'這組航線碼適用'+(route.mode==='long'?'長航':'短航')+'，請點相符的按鈕。':'無效的航線碼。請確認開頭為 L 或 S，連字號後有 7 個英數字元。'
+      $('codeHint').className='invalid'
+      return
+    }
     panel.close()
-    state=fresh(state.clears)
+    unreadable=false
+    state=route?rules.start(route.seed,state.clears,state.collection,route.mode):fresh(state.clears,state.collection,p.mode||'long')
+  }else if(p.camp){
+    rules.camp(state,p.camp)
+  }else if('upgrade' in p||'purge' in p||'smith' in p){
+    if('smith' in p)rules.smith(state,Number(p.smith))
+    else rules.camp(state,'upgrade' in p?'upgrade':'purge',Number(p.upgrade??p.purge))
+    panel.close()
+  }else if(p.action==='shop'){
+    rules.shop(state)
+  }else if(p.action==='leave'){
+    rules.leave(state)
+  }else if('buy' in p){
+    rules.buy(state,Number(p.buy))
+  }else if('sell' in p){
+    rules.sell(state,Number(p.sell))
+    panel.close()
   }else if(p.action==='end'){
     const result=rules.end(state)
     if(result?.damage)impact('hero',result.damage)
@@ -777,10 +2107,10 @@ document.addEventListener('click',event=>{
   else if('sail' in p)rules.sail(state,Number(p.sail))
   else return
   render()
+  if(phase!==state.phase&&scrollY>0)window.scrollTo(0,0)
 })
-$('sky').innerHTML=seascape()
 $('hero').innerHTML=vessel()
-try{render()}catch{state=fresh(0);render()}
+try{render()}catch{unreadable=true;saved=false;state=fresh(0);render()}
 try{
   const home=document.querySelector('link[rel=home]')
   if(home)window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
@@ -799,12 +2129,14 @@ try{
 (()=>{
   if(!/^https?:$/.test(location.protocol))return
   const home=document.querySelector('link[rel=home]')
-  home.href=new URL('./',home.href)
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
   // A tap on the installed lobby already showed the offline status.
   // Keep the game's action buttons free as it opens and resumes.
   const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
-    new URL(document.referrer).href.replace(/index\.html$/,'')===home.href
-  const version='16dd556a32b441d438'
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='57f448f682dec12056'
   const badge=document.getElementById('installState')
   let hide,timer
   badge.onclick=()=>{badge.hidden=true}
