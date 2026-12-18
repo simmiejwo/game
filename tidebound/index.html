@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09172a">
+<title>潮汐牌航</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--navy:#071729;--sea:#102b43;--gold:#ffd287;--mint:#71f4dc;--words:#fff4d9;--line:#335167;--serif:"Songti TC","Noto Serif TC","PMingLiU",serif}
+body{margin:0;min-height:100vh;min-height:100svh;color:var(--words);background:radial-gradient(ellipse at 40% 40%,#173954,transparent 75%),repeating-linear-gradient(45deg,#65bfe006 0 1px,transparent 1px 24px),var(--navy);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;padding:max(0px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+main{max-width:1200px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.label{font-family:var(--serif)}
+svg{display:block;width:100%;height:100%}
+button,a{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);background:#12304a;border-radius:8px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 15px;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.58}
+button:active:enabled,a:active{translate:0 2px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(hover:hover){button:hover:enabled,a:hover{border-color:var(--gold);filter:brightness(1.12)}}
+button.primary{background:linear-gradient(#ffe097,#eca951);border-color:#fff2b6;color:#2d231f;box-shadow:inset 0 0 0 3px #5f342835,0 3px 10px #030d22}
+small{font-size:13px;font-weight:500}
+header,h1,.tools,#route,.line,.rail,.energy,.row,.piles,dialog header{display:flex;align-items:center}
+header{justify-content:space-between;gap:8px;min-height:clamp(62px,9vh,86px)}
+h1{font-size:clamp(23px,2.3vw,30px);letter-spacing:.14em;line-height:1;gap:9px;color:#ffdf9f}
+h1 svg{width:40px}
+.tools{gap:10px}
+#deck svg{width:22px;height:22px}
+#menu{font-size:20px;padding:0;width:44px}
+#route{border:0;background:transparent;gap:15px}
+#route b{color:var(--gold);letter-spacing:.05em}
+.track{display:flex;gap:14px;align-items:center}
+.track i{width:9px;height:9px;rotate:45deg;border:1px solid #87acb9;background:#1b3e52;position:relative}
+.track i.done{background:var(--mint);border-color:var(--mint)}
+.track i.now{background:var(--gold);border-color:var(--gold);outline:1px solid var(--gold);outline-offset:3px}
+.track i:last-child{border-radius:50%}
+#stage{position:relative;height:clamp(240px,min(34vw,42svh),400px);isolation:isolate;overflow:hidden;border:1px solid #928366;border-radius:16px 16px 3px 3px;background:#21335b;container-type:size}
+#sky,#hud,#signal{position:absolute;inset:0;pointer-events:none}
+.object{position:absolute;width:min(35%,114cqh);bottom:6%;filter:drop-shadow(0 6px 3px #03102559)}
+#hero{left:4%}
+#foe{right:5%;width:min(32%,106cqh)}
+.object svg{animation:bob 5s ease-in-out infinite;transform-origin:50% 80%}
+#foe svg{animation-duration:4s;animation-delay:-1s}
+@keyframes bob{0%,100%{transform:rotate(1deg)}50%{transform:translateY(2.6%) rotate(-1.5deg)}}
+@keyframes stun{0%,40%{filter:brightness(1.8);transform:translateX(4%)}70%{transform:translateX(-3%)}}
+.object.stun{animation:stun .33s ease-out}
+.number{position:absolute;top:45%;left:76%;color:#ffdd90;font:900 clamp(24px,4vw,48px)/1 Georgia,serif;text-shadow:0 3px 5px #001023,2px 0 #5b2015;animation:rise .8s ease-out forwards}
+.number.boat{left:19%}
+.number.safe{color:var(--mint)}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+.stats{position:absolute;top:4%;left:1.4%;width:clamp(185px,24%,275px);padding:8px 13px 11px;background:#07172ce8;border:1px solid #6eaabe88;border-radius:9px;box-shadow:0 5px 14px #0003}
+.stats.enemy{left:auto;right:1.4%;border-color:#fe966c87}
+.line{justify-content:space-between;gap:4px}
+.line b{font-size:clamp(14px,1.45vw,18px);letter-spacing:.06em}
+.line strong{font:600 16px/1.4 Georgia,serif;white-space:nowrap;color:#a4fee6}
+.enemy .line strong{color:#ffb095}
+.bar{margin-top:5px;height:7px;background:#030d1b;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#13a4a1,#72ffd9);border-radius:6px}
+.enemy .bar i{background:linear-gradient(90deg,#d95750,#ffb674)}
+.tag{position:absolute;bottom:4%;background:#081935f5;box-shadow:0 3px 7px #0006;border:1px solid #498397;border-radius:7px;font-weight:800;color:#95f8e7;font-size:clamp(14px,1.4vw,17px);padding:5px 12px}
+#shield{left:2%}
+#armor{position:absolute;right:2%;top:30%;padding:3px 9px;background:#07182fdf;color:#b3e7ff;border:1px solid #6b93bb;border-radius:6px;font-size:13px;font-weight:bold}
+#intent{right:2%;color:#ffcb9c;border-color:#e78359}
+.rail{justify-content:space-between;gap:10px;margin:12px 0}
+.energy{gap:9px;min-width:21%}
+.energy b{font-size:17px;color:var(--mint)}
+.energy strong{font:700 23px/1 Georgia,serif}
+.energy .gem{width:43px;height:43px}
+.gem{display:grid;place-items:center;color:white;position:relative;isolation:isolate}
+.gem:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(150deg,#27a9ae,#0a425a);border:2px solid #9cf2eb;border-radius:16% 58% 50% 58%;transform:rotate(45deg)}
+.tide{display:flex;align-items:center;gap:12px}
+.tide b{color:var(--gold);font-size:18px}
+.tide.low b{color:var(--mint)}
+.tide small{color:#a5c4da;padding-left:12px;border-left:1px solid #517183}
+#end{min-width:180px;min-height:48px;gap:14px}
+#end small{font-weight:bold}
+#hand,.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);max-width:1070px;margin:0 auto}
+.card{--rim:#f6b873;--sky:#834539;--glint:#ffd886;padding:4px;display:block;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(130deg,var(--sky),#081c30 75%);border:1px solid var(--rim);box-shadow:0 7px 12px #0005;transition:transform .16s}
+.card.sea{--rim:#61e5d2;--sky:#176579;--glint:#8ff9ed}
+.card.wind{--rim:#c69cf5;--sky:#65509e;--glint:#edc9ff}
+.card:disabled{opacity:.73;filter:saturate(.45)}
+.card .gem{width:34px;height:34px;font:800 20px Georgia,serif;position:absolute;top:4px;left:4px}
+.art{display:block;position:relative;height:clamp(74px,min(9.4vw,14svh),120px);border-radius:9px 9px 2px 2px;overflow:hidden;color:var(--glint);background:radial-gradient(ellipse at 52% 70%,var(--sky),#0e1d35)}
+.art svg{overflow:visible}
+.card .label{display:block;color:var(--glint);padding:4px 0 2px;font-weight:800;font-size:clamp(18px,1.8vw,22px);line-height:1.4;letter-spacing:.045em}
+.card .detail{display:flex;align-items:center;justify-content:center;flex-direction:column;height:3.4em;line-height:1.45;color:#f4f4e8;font-size:clamp(14px,1.4vw,17px)}
+.detail small{font-size:.85em;color:#bfd7e2}
+.detail strong{color:var(--glint)}
+@media(hover:hover){.card:hover:enabled{transform:translateY(-5px)}}
+.piles{max-width:1070px;justify-content:space-between;gap:10px;margin:9px auto 0;text-align:center}
+.piles button{background:none;border-color:transparent;color:#acd6df;padding:5px;font-size:14px}
+#note{font-size:14px;color:#c1d3df}
+#play.center{text-align:center}
+#play.center h2{color:var(--gold);margin:13px auto 2px;font-size:clamp(21px,2.5vw,30px)}
+.center p{color:#c6d8e3;font-size:15px;margin:3px auto 12px}
+.choices{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.choices button{display:grid;gap:4px;align-content:center;min-width:180px;min-height:72px;padding:12px 24px;border-color:#849297;font-size:19px;color:#ffe2ab}
+.choices button.primary{color:#182b37}
+.choices small{font-size:14px;color:#d4e3ed}
+.choices button.primary small{color:#364552}
+.choices .stop{position:relative}
+.picks{grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px}
+.picks .art{height:72px}
+#skip{margin-top:12px}
+dialog{width:min(94vw,600px);max-width:96vw;max-height:86svh;color:var(--words);padding:0 clamp(16px,3vw,26px) 22px;background:#0b2035;border-radius:12px;border:1px solid #879485;box-shadow:0 14px 60px #0008}
+dialog::backdrop{background:#021024c4;backdrop-filter:blur(4px)}
+dialog header{min-height:66px;position:sticky;top:0;z-index:2;background:#0b2035;border-bottom:1px solid var(--line);margin-bottom:14px}
+dialog h2{color:var(--gold);font-size:23px}
+dialog p{margin:10px 0 14px;color:#cddfea;line-height:1.7}
+dialog b{color:var(--mint)}
+dialog .row{padding:10px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.row strong{min-width:74px}
+.row span{color:#cddfea;font-size:14px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.links>*{flex:1}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ body{font-size:15px}
+ .tools{gap:6px}
+ #route{gap:7px;padding:5px}
+ .track{gap:10px}
+ .track i{width:7px;height:7px}
+ .rail{margin:10px 0}
+ .tide{gap:7px}
+ .tide b{font-size:16px}
+ .energy{gap:6px}
+ #end{min-width:146px;padding:6px 12px;gap:7px}
+ .card .gem{width:30px;height:30px;font-size:17px}
+ .card .label{font-size:17px}
+ .card .detail{font-size:14px}
+ .choices button{font-size:17px}
+}
+@media(max-width:740px){
+ .track,#route b,.tide small{display:none}
+ .stats{width:38%;padding:5px 8px 8px}
+ #hero{left:1%}
+ #foe{right:1%}
+ .object{width:42%}
+ #foe{width:38%}
+ .energy .gem{width:34px;height:34px}
+ .energy strong{font-size:19px}
+ .energy b,.tide b{font-size:14px}
+ .card .detail{font-size:13px}
+ .card .label{font-size:16px}
+ .card .gem{width:26px;height:26px;font-size:16px}
+ .card .art{height:64px}
+ .tag{font-size:13px;padding:4px 7px}
+}
+@media(max-width:620px){
+ .energy small{display:none}
+ body{padding-inline:9px}
+ header{min-height:58px;gap:4px}
+ h1{font-size:20px;letter-spacing:.06em;gap:5px}
+ h1 svg{width:28px}
+ #deck{font-size:13px;padding:4px 8px}
+ #deck svg{width:18px}
+ #menu{width:38px}
+ .tools{gap:4px}
+ #route{font-size:13px;color:var(--gold);padding:3px}
+ #stage{height:clamp(208px,53vw,260px)}
+ #hero,#foe{bottom:10%}
+ #hero{width:47%}
+ #foe{width:44%}
+ .line b,.line strong{font-size:13px}
+ .line b{letter-spacing:0}
+ .stats{top:3%;width:43%}
+ .bar{height:5px;margin-top:3px}
+ .rail{display:grid;grid-template-columns:auto 1fr auto;gap:4px;margin:9px 0}
+ .energy{gap:4px}
+ .energy b{font-size:13px}
+ .tide{justify-content:center;text-align:center}
+ .tide b{font-size:14px}
+ #end{min-width:100px;display:grid;gap:0;padding:4px 10px;line-height:1.45}
+ #end small{font-size:12px}
+ #hand,.picks{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ #hand .card,.picks .card{grid-column:span 2}
+ #hand .card:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+ .card{padding:3px}
+ .card .art{height:clamp(45px,13vw,74px)}
+ .card .detail{font-size:13px}
+ .card .label{padding:2px 0 0;font-size:16px}
+ .piles{gap:4px;margin:4px auto}
+ .piles button{font-size:12px;white-space:nowrap}
+ #note{font-size:12px}
+ .choices{gap:8px}
+ .choices button{padding:7px 12px;font-size:16px;width:100%;min-height:57px}
+ .choices small{font-size:13px}
+ dialog .row{gap:8px}
+}
+@media(max-width:375px){
+ body{padding-inline:6px}
+ header h1{font-size:17px}
+ h1 svg{width:24px}
+ #deck{padding:4px}
+ #route{font-size:12px}
+ #hero,#foe{bottom:14%}
+ .stats{width:45%;padding-inline:5px}
+ .energy b{display:none}
+ .line b,.line strong,.tag{font-size:12px}
+ .card .detail{font-size:12px}
+ .card .label{font-size:15px}
+ .card .gem{width:23px;height:23px;font-size:14px}
+ #hand,.picks{gap:5px}
+}
+@media(min-width:741px) and (orientation:portrait){
+ header{min-height:10svh}
+ #stage{height:min(46vw,42svh)}
+ #hero{width:44%;left:1%}
+ #foe{width:40%;right:2%}
+ .rail{margin:2.2svh 0}
+ .art{height:min(14vw,13svh)}
+ .card .label{padding-top:11px}
+ .card .detail{height:4em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.number{display:none}}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffc565" d="m24 0 4 17 10-7-7 10 17 4-17 4 7 10-10-7-4 17-4-17-10 7 7-10-17-4 17-4-7-10 10 7z"/><circle cx="24" cy="24" r="17" fill="none" stroke="#ffc565"/><circle cx="24" cy="24" r="4" fill="#244866"/></svg>潮汐牌航</h1>
+  <button id="route" data-panel="route" aria-label="查看航線"></button>
+  <div class="tools"><button data-panel="deck" id="deck"></button><button id="menu" data-panel="menu" aria-label="選單與玩法">☰</button></div>
+</header>
+<div id="stage">
+  <div id="sky"></div>
+  <div id="hero" class="object"></div><div id="foe" class="object"></div>
+  <div id="hud"></div>
+  <div id="signal"></div>
+</div>
+<section id="play"></section>
+<noscript>請啟用 JavaScript 以啟航。</noscript>
+</main>
+<dialog aria-labelledby="caption" id="panel"></dialog>
+<script>
+(()=>{
+'use strict'
+// Deterministic combat, route choices and draw order are all stored in a voyage.
+function tidebound(){
+  const cards={
+    dart:{name:'飛矛',cost:1,hit:6,art:'spear'},
+    guard:{name:'橡木盾',cost:1,block:6,art:'shield'},
+    cannon:{name:'日輪砲',cost:2,hit:13,art:'cannon'},
+    turn:{name:'逆流',cost:0,flip:1,draw:1,art:'wave'},
+    ram:{name:'破浪衝鋒',cost:2,hit:8,block:6,art:'ram'},
+    cut:{name:'追潮刃',cost:1,hit:7,afterFlip:6,art:'sword'},
+    surge:{name:'暴風眼',cost:1,hit:6,flip:1,draw:1,art:'storm'},
+    anchor:{name:'深海錨',cost:2,block:13,thorn:5,art:'anchor'},
+    beam:{name:'南星燈',cost:0,power:2,once:true,art:'lamp'},
+    fang:{name:'鯊齒叉',cost:1,hit:4,pierce:1,draw:1,art:'fork'},
+    gourd:{name:'瓶中風',cost:0,energy:1,draw:1,once:true,art:'bottle'},
+    tree:{name:'珊瑚壁',cost:1,block:6,thorn:4,art:'coral'},
+    vortex:{name:'旋渦',cost:2,hit:11,byBlock:true,art:'swirl'},
+    kite:{name:'燕鷗',cost:1,block:5,draw:1,art:'bird'},
+    flame:{name:'流星雨',cost:2,hit:8,hits:2,art:'comet'},
+    sun:{name:'焰心',cost:1,hit:11,burn:2,art:'sun'},
+    pearl:{name:'月光珠',cost:1,block:5,repair:6,once:true,art:'shell'}
+  }
+  const enemies={
+    ink:{name:'墨燈章魚',hp:33,cycle:[[7,0],[5,4],[11,0]]},
+    ray:{name:'電弧魟',hp:38,cycle:[[5,3],[13,0],[8,0]]},
+    crab:{name:'銅甲巨蟹',hp:42,cycle:[[6,6],[10,4],[12,0]]},
+    snake:{name:'蝕月海皇',hp:103,cycle:[[9,5],[15,0],[7,8],[18,0]]}
+  }
+  const events={
+    dock:{name:'白帆船塢',story:'岸邊有座舊船塢，潮水只夠你停留一次。'},
+    shrine:{name:'月影祭壇',story:'一顆珍珠浮出海面，守島人伸出掌心。'},
+    wreck:{name:'漂流船骸',story:'半沉的甲板下，傳來船員的呼救聲。'}
+  }
+  const regions=['碎星灣','霧棲群島','礁石水道','暮色海溝','銀月港','無光海淵']
+  const offers=Object.keys(cards).slice(5)
+  function random(s,n){
+    s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0
+    return Math.floor(s.seed/4294967296*n)
+  }
+  function shuffle(s,list){
+    for(let i=list.length-1;i>0;i--){
+      const j=random(s,i+1)
+      ;[list[i],list[j]]=[list[j],list[i]]
+    }
+    return list
+  }
+  function start(seed,clears=0){
+    const s={version:1,seed:seed>>>0,clears,hp:48,max:48,leg:1,deck:['dart','dart','dart','guard','guard','guard','cannon','turn','ram'],route:[],phase:'map',wins:0}
+    const [a,b,c]=shuffle(s,['ink','ray','crab'])
+    const [first,second]=shuffle(s,['shrine','wreck'])
+    s.route=[['ink'],[a==='ink'?b:a,first],[b,c],[second,a],['dock','shrine'],['snake']]
+    sail(s,0)
+    return s
+  }
+  function draw(s,n){
+    const f=s.fight
+    while(n-->0){
+      if(!f.pile.length)f.pile=shuffle(s,f.discard.splice(0))
+      if(f.pile.length)f.hand.push(f.pile.pop())
+    }
+  }
+  function sail(s,index){
+    if(s.phase!=='map'||!s.route[s.leg-1]?.[index])return
+    const id=s.route[s.leg-1][index]
+    s.location=id
+    s.note=''
+    if(events[id]){
+      s.phase='event'
+      return
+    }
+    const hp=enemies[id].hp+(id==='snake'?0:(s.leg-1)*4)
+    s.phase='battle'
+    const f=s.fight={hp,max:hp,energy:3,block:0,high:s.leg%2===1,turn:1,flips:0,thorn:0,power:0,armor:0,pile:shuffle(s,[...s.deck]),hand:[],discard:[],spent:[]}
+    if(s.leg===1){
+      f.hand=['dart','guard','turn','cannon','ram']
+      for(const key of f.hand)f.pile.splice(f.pile.indexOf(key),1)
+    }else draw(s,5)
+  }
+  function intent(s){
+    const f=s.fight,pattern=enemies[s.location].cycle
+    const [damage,armor]=pattern[(f.turn-1)%pattern.length]
+    const fury=Math.floor((f.turn-1)/pattern.length)*(s.location==='snake'?3:2)
+    return {hit:damage+fury,armor}
+  }
+  function effect(s,id){
+    const card=cards[id],f=s.fight
+    return {...card,
+      hit:card.hit?card.hit+f.power+(f.high?2:0)+(f.flips&&card.afterFlip||0)+(card.byBlock?f.block:0):0,
+      block:card.block?card.block+(f.high?0:2):0}
+  }
+  function repair(s,n){s.hp=Math.min(s.max,s.hp+n)}
+  function next(s){
+    s.leg++
+    s.phase='map'
+    delete s.reward
+  }
+  function outcome(s){
+    if(s.hp<=0){s.hp=0;s.phase='loss';return}
+    if(s.fight.hp>0)return
+    s.wins++
+    delete s.fight
+    if(s.leg===6){
+      s.clears++
+      s.phase='win'
+    }else{
+      s.phase='reward'
+      s.reward=shuffle(s,[...offers]).slice(0,3)
+    }
+  }
+  function play(s,i){
+    if(s.phase!=='battle')return
+    const f=s.fight,id=f.hand[i]
+    if(!id||cards[id].cost>f.energy)return
+    const c=effect(s,id)
+    if(c.burn&&s.hp<=c.burn)return
+    f.hand.splice(i,1)
+    f.energy+= (c.energy||0)-c.cost
+    f.block+=c.block
+    f.thorn+=c.thorn||0
+    f.power+=c.power||0
+    if(c.burn)s.hp-=c.burn
+    if(c.repair)repair(s,c.repair)
+    const damage=c.hit*(c.hits||1),soak=c.pierce?0:Math.min(f.armor,damage)
+    f.hp-=damage-soak
+    f.armor-=soak
+    if(c.flip){f.flips++;f.high=!f.high}
+    if(c.draw)draw(s,c.draw)
+    ;(c.once?f.spent:f.discard).push(id)
+    s.note=c.name+' · '+[damage?'命中 '+(damage-soak):'',soak?'抵擋 '+soak:'',c.block?'護甲 +'+c.block:'',c.flip?'潮向逆轉':'',c.power?'火力 +'+c.power:'',c.energy?'風力 +1':'',c.repair?'修船 +6':''].filter(Boolean).join('，')
+    outcome(s)
+    return {damage:damage-soak,soak,guard:c.block,flip:c.flip}
+  }
+  function end(s){
+    if(s.phase!=='battle')return
+    const f=s.fight,enemy=intent(s),damage=Math.max(0,enemy.hit-f.block),thorn=f.thorn
+    s.hp-=damage
+    f.hp-=f.thorn
+    s.note='敵襲 · '+(damage?'船體 −'+damage:'全部擋下')+(f.thorn?'，反擊 '+f.thorn:'')
+    outcome(s)
+    if(s.phase==='battle'){
+      f.discard.push(...f.hand.splice(0))
+      f.energy=3;f.turn++;f.flips=0;f.block=0;f.thorn=0
+      f.high=!f.high
+      f.armor=enemy.armor
+      draw(s,5)
+    }
+    return {damage,thorn}
+  }
+  function choose(s,index){
+    if(s.phase!=='reward')return
+    if(index===-1)repair(s,6)
+    else if(s.reward[index])s.deck.push(s.reward[index])
+    else return
+    next(s)
+  }
+  function options(s){
+    const trim=s.deck.includes('dart')?'dart':'guard'
+    return {
+      dock:[
+        ['船匠修補','修復 20 點船體',()=>repair(s,20)],
+        ['翻修船舷','船體上限 +8，修復 8 點',()=>{s.max+=8;repair(s,8)}],
+        ['卸下舊物','移除 1 張'+cards[trim].name+'，修復 10 點',()=>{s.deck.splice(s.deck.indexOf(trim),1);repair(s,10)}]
+      ],
+      shrine:[
+        ['許下心願','獲得「月光珠」，護甲與修復',()=>s.deck.push('pearl')],
+        ['獻上船材','船體 −4，獲得「流星雨」，攻擊兩次',()=>{s.hp-=4;s.deck.push('flame')},s.hp<=4],
+        ['喝下月泉','修復 12 點船體',()=>repair(s,12)]
+      ],
+      wreck:[
+        ['破艙救人','船體 −3，獲得「南星燈」，增加火力',()=>{s.hp-=3;s.deck.push('beam')},s.hp<=3],
+        ['拋下繩索','獲得「深海錨」，抵擋與反擊',()=>s.deck.push('anchor')],
+        ['拆下浮木','修復 10 點船體',()=>repair(s,10)]
+      ]
+    }[s.location]
+  }
+  function visit(s,i){
+    if(s.phase!=='event')return
+    const option=options(s)[i]
+    if(option&&!option[3]){option[2]();next(s)}
+  }
+  return {cards,enemies,regions,events,start,sail,intent,effect,play,end,choose,options,visit}
+}
+
+// Original paper-cut seascape. All geometry and colors are drawn here.
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const svg=(vb,body,attr='')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${attr}>${body}</svg>`
+const star=(x,y,r,c='#ffecad')=>`<path d="M${x} ${y-r}q1 ${r} ${r} ${r}q-${r} 1 -${r} ${r}q-1 -${r} -${r} -${r}q${r} -1 ${r} -${r}" fill="${c}"/>`
+const grad=(id,stops,line='x1="0" y1="0" x2="0" y2="1"')=>`<linearGradient id="${id}" ${line}>${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+function seascape(){
+  let seed=531
+  const roll=n=>Math.floor(n*((seed=seed*16807%2147483647)/2147483647))
+  const stars=repeat(170,()=>{const x=roll(1200),y=roll(240);return roll(10)?`<circle cx="${x}" cy="${y}" r="${0.5+roll(18)/10}" fill="#fff0c8" opacity="${0.3+roll(7)/10}"/>`:star(x,y,4+roll(5))})
+  function waves(y,w,color){
+    return `<path d="M-80 ${y}${repeat(Math.ceil(1300/w),i=>`q${w*.4} ${-roll(w/3)-2} ${w} ${roll(10)-5}`)}V400H-80Z" fill="${color}"/>`
+  }
+  return svg('0 0 1200 380',`<defs>
+    ${grad('sky',['#111733','#253364','#23557e','#4096a3','#fac588'])}
+    ${grad('sea',['#3cb3b2','#137587','#0c425f','#071c39'])}
+    ${grad('orb',['#fff8cc','#ffdd91','#f2aa57'])}
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd476" stop-opacity=".85"/><stop offset="1" stop-color="#ffd476" stop-opacity="0"/></radialGradient>
+    <linearGradient id="veil" x2="0" y2="1"><stop stop-color="#010e29" stop-opacity=".8"/><stop offset="1" stop-color="#011129" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="270" fill="url(#sky)"/>
+  <path d="M0 10Q240 178 583 104T1200 42V0Q830 0 640 61T0 0" fill="#59eecc" opacity=".12"/>
+  <path d="M0 61Q240 151 622 119T1200 0Q980 145 640 141T0 96" fill="#58f6d7" opacity=".09"/>
+  <circle cx="600" cy="153" r="211" fill="url(#glow)"/>
+  <g opacity=".87">${stars}</g>
+  <g fill="none" stroke="#ffe2a6" opacity=".5"><circle cx="600" cy="157" r="120"/><circle cx="600" cy="157" r="114" stroke-dasharray="1 5"/><circle cx="600" cy="157" r="137" stroke-dasharray="2 9"/></g>
+  <circle cx="600" cy="157" r="97" fill="url(#orb)"/>
+  <path fill="#e98f53" opacity=".28" d="M541 90l22-9 12 11 22-5 2 14-14 9-32 3-21-7zm92-19 13 8-5 7 14 11-20 8-14-11-7-13zm22 65 17 6 8 16-12 11-16-2-11 12-5-12-17-4 8-14 15-1zm-90 18 5 5-5 11-15-1-3-10z"/>
+  <g fill="#fff2c0" opacity=".55">
+  <path d="M270 135h206l44-11 25 5 11 10 52 7-201 6-24-8zM685 105h167l-58-8-19-14-16 2-18 10zM643 178l100-16h28l21-13h43l41 22 57 4-80 9z"/>
+  </g>
+  <path fill="#476989" opacity=".67" d="M0 208l104-35 44 4 23-22 52 32 17-15 72 36 25-9 40 11 35-28 28 3 42-35 39 42 22-4 69 47 40-9 50-24 43 12 57-59 29 4 63-39 37 47 28-17 51 54 72-24 80 44v47H0z"/>
+  <path fill="#274b69" d="M0 195l102-44 30 19 46 2 85 36 47-7 77-25 64 57 33-6 45 27 61 6 77-9 52-43 62 8 36-19 88-57 34 7 11 13 85 11 64-19 101 22v95H0z"/>
+  <path fill="#132f4a" d="M0 132l50 10 21 19 46 6 33 30 51-4 34 6 20 23 18-10 83 28 25-18 33 14 69 17 39-12 26-12 32 13 31 13 88-5 51-20 43 7 39-31 54 19 95-15 37-22 33-41 59-10 38-25 37-7v180H0z"/>
+  <path fill="#081f38" d="M0 93l14 5 9 32 7 14 35 19 13 49 48 16 5 18 113 13-244 15zm1200 12-35 9-20 53-16 7-35 56-82 31h188z"/>
+  <g transform="translate(545 233)">
+   <path fill="#122e47" d="M-9 5l4-45h11l5 44zm0-51 9-9 10 9zM-7-45H8v8H-7Z"/>
+   <path fill="#ffefb6" d="M-4-44H5v5H-4zM-2-24h3v5h-3z"/>
+   <path fill="#ffefb6" opacity=".36" d="M-4-43l-166-27 30 37 136-7z"/>
+  </g>
+  <path stroke="#243650" stroke-width="2.3" fill="none" d="M591 121q13 0 17 9 4-13 16-14m-51 25q8 0 11 5 3-8 10-8m27-29q6-7 12-4 5-9 10-8"/>
+  <path fill="#b1f6e0" d="M0 264l375-10 166 5 55-4 40 5 205-3 359 6v7H0z"/>
+  <rect y="264" width="1200" height="116" fill="url(#sea)"/>
+  ${repeat(115,()=>{const y=roll(115),x=600+roll(135+y*1.8)-67-y*.9;return `<rect x="${x}" y="${y+264}" width="${roll(50)+7}" height="${roll(5)+1}" rx="2" fill="${roll(2)?'#ffce71':'#fff6af'}" opacity="${1-y/166}"/>`})}
+  ${repeat(170,()=>`<path fill="#6ffada" opacity="${0.15+roll(6)*.1}" d="M${roll(1200)} ${265+roll(100)}l${roll(42)+4} 1-9 2-14-1z"/>`)}
+  ${waves(325,80,'#13567788')}${waves(343,111,'#0b3a5499')}${waves(368,89,'#081936')}
+  <path fill="url(#veil)" d="M0 0h1200v100H0z"/>`,'preserveAspectRatio="xMidYMid slice"')
+}
+function foam(){
+  return `<path fill="#58dfd6" d="M7 269q19-17 38-9l40 7 44-9 50 5 37-6 56 5 30-10 31 6 48-31-16 28 25 5-56 17-93 2-39-4-86 9-42-11z"/>
+  <path fill="#e7fff0" d="M5 268l26-10 32 11 61-5-53 11-32-6-9-5zm178 0 41-6 73 4 38-6 24-20-7 17-48 16-65-6zm157-28 7-16 2 11zm22-9 16-23-5 21z"/>
+  <path fill="#2b97ad" d="M43 282l85-3 24 4 43-7 55 6 81-5-39 9-79-2-112 6z"/>`
+}
+function vessel(){
+  return svg('0 0 400 300',`<defs>
+  ${grad('hull',['#68362e','#352033','#111b33'])}
+  ${grad('cloth',['#fdf1ac','#ffd267','#c56b2f'],'x1="0" y1=".2" x2="1" y2=".4"')}
+  ${grad('wind',['#39f3cf','#12837e'])}
+  </defs>
+  <g stroke-linejoin="round">
+  <path fill="none" stroke="#543029" stroke-width="3" d="M36 206L117 66l86-34 77 59 82 109M119 78l78 129M203 28l129 186M115 78l-1 130M69 188L205 26l-55 183"/>
+  <g fill="#352133" stroke="#e6a448" stroke-width="2"><path d="M110 209l5-153h5l3 152zm86 12 4-197h6l5 193zm85-9-4-137h5l9 136zM15 179l108 23-2 6-106-24zm238 39 140-47-8 9-90 35z"/></g>
+  <path fill="url(#wind)" stroke="#91ffe4" stroke-width="1.5" d="M201 17C160 2 133 41 77 14l22 19-26 6c54 19 86-15 128-4zM116 55Q80 39 52 58l17 3-17 9 62-3zM279 77l-51-5 51 19z"/>
+  <path fill="#ffe082" d="M137 25l12-7 10 5-12 8z"/>
+  <g fill="url(#cloth)" stroke="#8a432c" stroke-width="2">
+   <path d="M110 83Q80 123 44 160l63 19zm10 2q40 19 58 96l-57-6z"/>
+   <path d="M273 99q-6 54-38 95l51 2zM286 102q39 51 73 76-39-2-66 14z"/>
+   <path d="M135 64Q215 61 257 46q-16 29-6 58-54-3-122 20 26-32 6-60z"/>
+   <path d="M121 128q87-23 147-18-19 37 0 81-68-13-153 5 35-35 6-68z"/>
+  </g>
+  <path fill="#ac532c" opacity=".5" d="M247 52l-19 9q-15 20-3 40l21-1q-8-29 1-48zM254 113l-28 1q-20 42-2 67l36 6q-18-32-6-74zM107 98l-22 73 18 4z"/>
+  <path fill="none" stroke="#fff6c6" stroke-width="3" d="M145 67q55 0 100-14M132 130q55-15 112-15M128 190q60-16 121-6M303 132l23 46"/>
+  <path d="M134 61l126-19M117 126l153-20M40 160l71 17" stroke="#3b2534" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(193 150) rotate(-9)" fill="#19636b">
+   <path d="M0-30Q4-6 26 0Q4 6 0 30Q-4 6-26 0Q-4-6 0-30"/><circle r="16" stroke="#19636b" stroke-width="3" fill="none"/>
+   <path d="M0-16l4 12 9 4-9 4-4 14-4-14-9-4 9-4z" fill="#ffe7a5"/>
+  </g>
+  <path fill="#602739" stroke="#ffcd65" stroke-width="3" d="M39 177l61 9 16 22 183-2 56-24q-4 48-64 82H101l-41-30z"/>
+  <path fill="url(#hull)" stroke="#261833" stroke-width="4" d="M38 201q133 53 309-5-14 34-54 68H88z"/>
+  <path fill="#1d7876" d="M53 210q142 46 283-6l-8 12q-116 49-265 7z"/>
+  <path fill="none" stroke="#f7bc4e" stroke-width="4" d="M38 200q142 54 315-9M64 228q143 42 260-10M95 256q141 21 218-20"/>
+  <path fill="#f5ac42" d="M333 201l4-27 15-16-10 17 18-5-9 20zM44 180l-10-17 8 3 11 13z"/>
+  ${repeat(9,i=>`<circle cx="${90+i*24}" cy="${232+12*Math.sin((i+0.3)*.4)}" r="4.5" fill="#ffda71" stroke="#9a482b" stroke-width="2"/>`)}
+  <path stroke="#c48646" stroke-width="3" fill="none" d="M55 183v19m14-18v21m12-18v22m12-21v23M90 87l-23 86M157 187l-14 26m10-30-15 31m10-31-15 31"/>
+  ${star(203,18,9)}${star(344,181,12)}
+  ${foam()}</g>`)
+}
+function creature(id){
+  const pal={ink:['#ff8796','#ae506d','#44264b','#3b213e'],crab:['#ffe381','#e47542','#85363f','#331d3b'],ray:['#aaa1ff','#5877db','#303b96','#101d47'],snake:['#76ffdc','#1bbaae','#0d5a76','#101c3d']}[id]
+  const [light,med,dark,rim]=pal
+  const eye=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r+4}" fill="${rim}"/><circle r="${r}" fill="#ffda67"/><circle cx="-${r/3}" r="${r*.6}" fill="#1c1431"/><circle cx="-${r*.55}" cy="-${r/3}" r="${r*.22}" fill="#fffadc"/></g>`
+  let art=''
+  if(id==='ink'){
+    const arm=`<path d="M149 217Q98 279 59 200T23 156Q32 179 43 155Q53 155 42 144Q53 127 67 163T137 175Z" fill="url(#beast)"/><path d="M137 221Q101 259 60 186Q26 119 30 153Q28 119 53 150Q90 232 119 203" fill="${light}" stroke="none"/>`
+    art=`${arm}<g transform="translate(404 -17) scale(-1 1.08)">${arm}</g>
+     <path fill="url(#beast)" d="M99 201Q67 154 112 97L82 64l75 12Q210 52 253 91l47-22-15 53Q310 172 259 214L273 258l-116 3z"/>
+     <path fill="${light}" stroke="none" d="M117 114Q161 49 234 87Q169 76 117 114M108 169l25 13-27 9zm164-18-19 32 24-8z"/>
+     <path d="M161 82Q151 14 97 55" stroke="${rim}" stroke-width="8" fill="none"/>
+     <circle cx="96" cy="56" r="16" fill="#ffcb5b"/><circle cx="96" cy="57" r="7" stroke="none" fill="#fff9bc"/>
+     ${eye(133,149,20)}${eye(208,145,25)}
+     <path fill="#ffb355" d="M153 183q18-15 35-2l-26 21z"/>
+     <path fill="url(#beast)" d="M125 198Q80 193 103 230T50 238Q41 261 79 266T149 223M198 211Q181 277 254 270T280 213Q264 208 275 226T237 234L224 202M176 209Q116 237 169 277L198 266Q145 242 198 227"/>
+     ${repeat(5,i=>`<circle cx="${227+i*9}" cy="${96+i*5}" r="${6-i/2}" fill="#ffdc8c" stroke="none"/>`)}`
+  }
+  if(id==='ray'){
+    art=`<path d="M247 184Q396 196 333 67L393 144Q395 209 289 219" fill="${med}"/>
+      <path fill="url(#beast)" d="M153 151Q264 88 327 24Q292 106 337 200L306 198L325 235Q227 195 182 211Q93 229 24 152L83 173L42 111Q80 150 153 151z"/>
+      <path fill="${dark}" d="M117 181Q97 95 52 77Q242 69 258 193z"/>
+      <path fill="${med}" d="M70 164Q135 96 218 172L172 224Q115 247 43 185z"/>
+      <path fill="#73f8dc" stroke="none" d="M177 144l118-92-49 68 25-8-32 62 6-45-38 13 33-47zM67 191l96 17-40 9-29-4z"/>
+      ${eye(126,166,15)}
+      <path fill="url(#beast)" d="M173 175Q206 246 110 271Q305 270 332 183"/>
+      ${repeat(5,i=>`<path fill="#69fbe5" stroke="none" d="M${187+i*12} 194l15 20-3 13z"/>`)}`
+  }
+  if(id==='crab'){
+    const claw=`<path fill="${med}" d="M125 246L78 213l-29 51 2-72 93 19-67-49 9-31 69 65z"/>
+    <path fill="url(#beast)" d="M70 181Q-18 120 54 38L52 121L106 54Q144 118 92 175Z"/>
+    <path stroke="none" fill="${light}" d="M32 85L45 59 39 123 64 160Q21 131 32 85M64 113l38-41-5 19z"/>`
+    art=`${claw}<g transform="translate(392 6) scale(-1 1)">${claw}</g>
+    <path fill="url(#beast)" d="M96 240L85 174l27-36-2-21 36 12 25-42 21 22 62-26 4 44 20-13 15 64-16 54-23 33-21-40-75 9-41 35z"/>
+    <path fill="${med}" d="M114 205L184 225 263 201l-37 53h-78z"/>
+    ${eye(139,162,16)}${eye(222,156,20)}
+    <path fill="#ffc063" d="M109 143l52 14-36-29zM188 159l74-41-8 26zM159 192l18-19 22 16-19 21z"/>
+    <path fill="none" d="M136 221q36 27 91-1"/>`
+  }
+  if(id==='snake'){
+    art=`<path fill="url(#beast)" d="M208 286Q365 229 345 149Q335 112 362 90Q352 130 385 142Q411 233 323 273Z"/>
+    <path fill="${med}" d="M260 263Q280 175 352 122L295 133L339 62L243 109L292 12L197 56L116 85Z"/>
+    <path fill="url(#beast)" d="M80 73Q186-13 255 78Q306 133 185 206Q168 235 285 254L230 291Q5 276 145 177Q191 141 183 113L92 152 24 122 48 86Z"/>
+    <path fill="#80f6c3" d="M174 119Q234 149 163 192Q87 235 213 273Q26 252 144 175Q180 151 174 119z"/>
+    <path stroke="none" fill="#08677f" d="M52 93l79-44 72 26-64 18-57 39-50-18z"/>
+    <path fill="#143253" d="M23 116l154-13-85 61z"/>
+    <path fill="#fff3c3" stroke="none" d="M44 116l16 18 5-21 11 15 3-15 15 16 4-18 12 11 4-12 22-1-9 22 19-12-56 37z"/>
+    ${eye(107,84,14)}
+    <path fill="#e8df85" d="M75 59l43 23 99-70-84 32-7-31-18 43z"/>
+    ${repeat(7,i=>star(220+18*Math.sin(i*.8),77+i*14,5,'#b8ffcf'))}`
+  }
+  return svg('0 0 400 300',`<defs>${grad('beast',[light,med,dark])}</defs><g stroke="${rim}" stroke-width="4" stroke-linejoin="round">${art}</g>${foam()}`)
+}
+
+// Hand-carved emblems set in a small celestial chart.
+function emblem(id){
+  const drawings={
+    spear:'M-29 29 9-16l-2-7 28-11-12 28-7-2-39 42-7-4zm39-45 17-11-12 18m-35 18 10 10m-3-17 10 10',
+    shield:'M0-36Q15-22 30-23L24 8Q18 29 0 36Q-18 29-24 8L-30-23Q-13-23 0-36ZM0-25V25M0-10l10 10L0 12-11 0zM-16-9l3 14M16-9l-3 14',
+    cannon:'M-31 9-28-8 18-31 32-6-5 16ZM15-24l9 17M-29 22l55-1-11-9M-2 16a15 15 0 1 1-30 0 15 15 0 1 1 30 0M-11 16a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
+    wave:'M-30 15Q-10 29-4 1Q5-31 27-18 14-21 17-4 20 8 31 4Q24 36-30 15ZM-29-4q2-17 19-23l-4 13m4-13-14-6',
+    ram:'M-34 6 34-3 14 22h-34zM-4-31V3M-4-26Q13-20 24-9L-4-5ZM-9-19-26 0-9-3M-30 28Q-15 33-3 29T31 27',
+    sword:'M-23 20Q-42-16 13-32-21-7 1 14ZM-32 19 6 10M-10 15l5 18m-12-1 17-4',
+    storm:'M-18-5Q-38-11-26-24Q-17-29-9-23Q0-40 13-27Q23-27 23-19Q46-6 20-3ZM0-14l-21 32L-2 13-8 34 18 1 3 7 10-14Z',
+    anchor:'M0-13a10 10 0 1 0 .1 0ZM0-13V32M-17-4H17M-30 5Q-26 22 0 32Q21 25 30 5L19 13M-31 5l13 8',
+    lamp:'M-22-16H22L15 24H-15ZM-27-16-4-30h8l22 14M-21 28h42M-13-15l5 39m20-39-5 39M0-7 5 6 0 14-6 6Z',
+    fork:'M-19 32 18-34l-9 7m10-7 2 11M-6 4Q-31 1-7-29L-4-16M-6 4Q17 20 34-9L20-6',
+    bottle:'M-7-34H7V-10C32-5 27 33 0 33S-31 1-7-10ZM-10-25H10M-20 7Q-14-3 4 6T21 7M-1 19q-8-6-8 2t13 0',
+    coral:'M-9 32Q6 8-15-1Q-35-11-26-22Q-24-9-13-12L-11-30Q-14-13-4-8Q-1-24 9-33Q-2-1 6 6Q25 1 16-21Q32-16 23 0L34-10Q34 8 11 16L14 31Z',
+    swirl:'M-35 4Q-27-29 10-21T20 12Q0 30-12 7Q9 23 12 4T-17-2Q-39 24 17 29Q-20 42-35 4Z',
+    bird:'M-34-30Q-11-28 0-4Q11-28 34-30L16-3 5 0 2 30-6 7-23 20-13-2Z',
+    comet:'M30-31 18 0C9 18-11 5 0-11ZM-24 21a9 9 0 1 1 17-2 9 9 0 1 1-17 2ZM-24 17l16-24M-9 20 3 10',
+    sun:'M-2-33C3-1 17-20 15-25Q45 19 0 34Q-43 19-19-15Q-18-1-9-3ZM1 27Q-14 14-3 3Q0 15 8 9Q18 22 1 27Z',
+    shell:'M-31 4Q-35-16-21-14Q-24-28-9-22Q2-40 10-21Q25-27 23-12Q40-8 30 7L11 28H-11ZM-23-10-9 15M22-11 9 15M-11-21-4 7M10-21 4 7M0 5a11 11 0 1 0 .1 0'
+  }
+  return svg('-60 -42 120 84',`<g fill="none" stroke="currentColor" stroke-width="1" opacity=".33">
+   ${repeat(26,i=>`<path transform="rotate(${i*360/26})" d="M0 21V83"/>`)}
+   <circle r="35"/><circle r="39" stroke-dasharray="2 4"/></g>
+   <g stroke-linecap="round" stroke-linejoin="round">
+   <path fill="#1a233c" stroke="#071321" stroke-width="7" d="${drawings[id]}"/>
+   <path fill="#101e3588" stroke="currentColor" stroke-width="3" d="${drawings[id]}"/></g>
+   ${star(-45,19,5)}${star(40,-22,6)}${star(49,-10,3)}${star(-33,-22,3)}`)
+}
+const symbols={deck:svg('0 0 24 24','<path stroke="#ffda8d" stroke-width="1.8" fill="none" d="M7 2h14v17H7zM4 6v16h13M14 6l3 4-3 4-3-4z"/>')}
+function lightHouse(){
+  return svg('0 0 400 300',`<path d="M21 277l40-45 23-3 26-38 60-19 85 6 61 50 22 4 47 49z" fill="#12263e" stroke="#426e89" stroke-width="4"/>
+    <path d="M137 205l20-125h58l15 110z" fill="#ffe098" stroke="#231c31" stroke-width="5"/>
+    <path d="M150 113l67 25 3 28-75-26zm9-37-10-18 35-27 41 31-15 17z" fill="#d35942"/>
+    <path fill="#8e473b" d="M194 87l8 109 26-4-13-109z"/>
+    <path d="M142 80h88M159 79V49H211V79" stroke="#25263c" stroke-width="9" fill="#fff7b9"/>
+    <path fill="#ffefab88" d="M161 56L6 37l-1 51 157-24z"/>
+    ${star(184,62,17)}${foam()}`)
+}
+
+const rules=tidebound(),{cards,events,enemies,regions}=rules
+const $=id=>document.getElementById(id)
+const key='tidebound.run.v1'
+const fresh=clears=>rules.start((Math.random()*4294967296)>>>0,clears)
+let state,saved=true,portrait=''
+try{
+  const raw=localStorage.getItem(key)
+  if(raw){
+    const data=JSON.parse(raw)
+    if(data.version===1&&Array.isArray(data.deck)&&data.deck.every(id=>Object.hasOwn(cards,id))&&
+      data.leg>=1&&data.leg<=6&&['map','battle','event','reward','win','loss'].includes(data.phase))state=data
+  }
+}catch{saved=false}
+if(!state)state=fresh(0)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));saved=true}
+  catch{saved=false}
+}
+function text(c){
+  const parts=[]
+  if(c.hit)parts.push('攻擊 '+c.hit+(c.hits?' ×2':''))
+  if(c.block)parts.push('護甲 +'+c.block)
+  if(c.energy)parts.push('風力 +1')
+  if(c.power)parts.push('本戰火力 +2')
+  if(c.thorn)parts.push('反擊 '+c.thorn)
+  if(c.repair)parts.push('修復 '+c.repair)
+  if(c.burn)parts.push('船體 −'+c.burn)
+  if(c.flip)parts.push('轉潮')
+  if(c.draw)parts.push('抽 1')
+  if(c.pierce)parts.push('穿甲')
+  return parts
+}
+function extra(c,dynamic=false){
+  return c.afterFlip?(dynamic&&state.fight.flips?'轉潮加成已計入':'本回合轉潮後 +6'):c.byBlock?(dynamic?'已加上自身護甲':'再加自身護甲'):c.once?'每戰限用一次':''
+}
+function card(id,i,reward){
+  const c=reward?cards[id]:rules.effect(state,id)
+  const disabled=!reward&&(state.fight.energy<c.cost||c.burn>=state.hp)
+  const style=c.hit?'fire':c.block?'sea':'wind'
+  const parts=text(c)
+  const caption=parts.length>1?parts.slice(1).join('・'):extra(c,!reward)
+  return `<button type="button" class="card ${style}" data-${reward?'pick':'card'}="${i}" data-id="${id}" ${disabled?'disabled':''}>
+    <span class="art">${emblem(c.art)}</span><span class="gem">${c.cost}</span>
+    <span class="label">${c.name}</span>
+    <span class="detail">${esc(parts[0])}${caption?'<small>'+esc(caption)+'</small>':''}</span></button>`
+}
+function bar(name,hp,max,armor=0,enemy=false){
+  return `<div class="stats ${enemy?'enemy':''}"><div class="line"><b>${name}</b><strong>${esc(hp)} / ${esc(max)}</strong></div>
+    <div class="bar"><i style="width:${Math.max(0,Math.min(100,100*hp/max))}%"></i></div></div>`
+}
+function scene(){
+  const s=state,f=s.fight,combat=s.phase==='battle',id=combat||s.phase==='loss'?s.location:'port'
+  $('hero').style.opacity=s.phase==='loss'?'.48':'1'
+  if(id!==portrait){
+    $('foe').innerHTML=id==='port'?lightHouse():creature(id)
+    portrait=id
+  }
+  const info=bar('金翎號',s.hp,s.max)
+  if(!combat){
+    $('hud').innerHTML=info
+    return
+  }
+  const enemy=rules.intent(s)
+  const damage=`<div class="tag" id="intent">敵將攻擊 ${enemy.hit}${enemy.armor?'・築甲 '+enemy.armor:''}</div>`
+  $('hud').innerHTML=info+bar(enemies[id].name,f.hp,f.max,f.armor,true)+
+    `<div class="tag" id="shield">護甲 ${esc(f.block)}${f.thorn?' · 反擊 '+esc(f.thorn):''}${f.power?' · 火力 +'+esc(f.power):''}</div>`+
+    (f.armor?`<div id="armor">敵甲 ${esc(f.armor)}</div>`:'')+damage
+}
+function fightView(){
+  const s=state,f=s.fight,damage=Math.max(0,rules.intent(s).hit-f.block)
+  const hint=f.energy>0?'點卡牌出招，左上角是風力消耗':'風力用完，仍可打出零費牌'
+  return `<div class="rail">
+    <div class="energy" aria-label="剩餘風力"><strong class="gem">${esc(f.energy)}</strong><b>風力</b><small>第 ${esc(f.turn)} 回合</small></div>
+    <div class="tide ${f.high?'':'low'}"><b>${f.high?'漲潮 · 攻擊 +2':'退潮 · 護甲 +2'}</b><small>牌面已加成</small></div>
+    <button class="primary" id="end" data-action="end">結束回合<small>${damage?'將受 '+damage+' 傷':'可擋下本擊'}</small></button>
+    </div>
+    <div id="hand">${f.hand.map((id,i)=>card(id,i,false)).join('')}</div>
+    <div class="piles"><button data-panel="pile">抽牌堆 ${f.pile.length}</button><div id="note" aria-live="polite">${esc(s.note||hint)}</div><button data-panel="discard">棄牌堆 ${f.discard.length}</button></div>`
+}
+function otherView(){
+  const s=state
+  const title=(h,p)=>`<h2>${h}</h2><p>${p}</p>`
+  if(s.phase==='reward'){
+    return title('勝利 · 選一張加入牌組','卡牌顯示基礎數值，也可以放棄選牌修復船體。')+
+    `<div class="picks">${s.reward.map((id,i)=>card(id,i,true)).join('')}</div>
+    <button id="skip" data-pick="-1">略過選牌 · 修復 6 點</button>`
+  }
+  if(s.phase==='event'){
+    const e=events[s.location]
+    return title(e.name,e.story)+`<div class="choices">${rules.options(s).map(([label,help,,disabled],i)=>`<button data-event="${i}" ${disabled?'disabled':''}>${label}<small>${help}</small></button>`).join('')}</div>`
+  }
+  if(s.phase==='map'){
+    return title(regions[s.leg-1],s.leg===6?'海皇甦醒，守住金翎號，穿越最後一段海域。':'選一條航線，下一個泊點決定你的際遇。')+
+      `<div class="choices">${s.route[s.leg-1].map((id,i)=>{
+        const e=enemies[id],place=events[id]
+        return `<button data-sail="${i}" class="stop ${i===0?'primary':''}">${e?e.name:place.name}
+          <small>${e?(s.leg===6?'最終決戰':'交戰 · 勝利可選新牌'):(id==='dock'?'船塢 · 修補或精簡牌組':'奇遇 · 可選擇避戰')}</small></button>`
+      }).join('')}</div>`
+  }
+  const won=s.phase==='win'
+  return title(won?'破曉 · 航行成功':'沉沒 · 航行結束',won?'海皇沉入深淵，金翎號帶著晨光重返港口。':'在'+regions[s.leg-1]+'遇上'+enemies[s.location].name+'，金翎號沒能撐到天明。')+
+    `<p>共贏得 ${esc(s.wins)} 戰　·　牌組 ${s.deck.length} 張　·　累計通關 ${esc(s.clears)} 次</p><div class="choices"><button class="primary" data-action="new">再航一次</button><button data-panel="deck">回看牌組</button></div>`
+}
+function render(){
+  const s=state
+  $('route').innerHTML=`<b>${regions[s.leg-1]}</b><span class="track">${repeat(6,i=>`<i class="${i+1===s.leg?'now':i<s.leg?'done':''}"></i>`)}</span><span>航段 ${esc(s.leg)}/6</span>`
+  $('deck').innerHTML=symbols.deck+'牌組 '+s.deck.length
+  scene()
+  $('play').className=s.phase==='battle'?'':'center'
+  $('play').innerHTML=s.phase==='battle'?fightView():otherView()
+  save()
+}
+const panel=$('panel')
+function openPanel(id){
+  const s=state
+  const headings={menu:'航海指南',deck:'船上牌組',discard:'棄牌堆',pile:'抽牌堆',route:'六段航線',confirm:'重新啟航？'}
+  let content=''
+  if(id==='menu'){
+    const home=document.querySelector('link[rel=home]')
+    content=`<p>駕駛金翎號穿越六段海域，擊敗蝕月海皇。船體歸零便會沉沒。</p>
+      <p><b>出牌</b>　每回合有 3 點風力，點牌即打出。先看敵人將造成的傷害，再決定攻守。結束回合才會受到攻擊，護甲抵消傷害，剩餘護甲和手牌隨回合清空。抽牌堆用完就重洗棄牌。</p>
+      <p><b>潮汐</b>　漲潮每次攻擊 +2，退潮每次獲得護甲 +2。手牌數字已含加成。回合結束時自動換潮，也可以用「逆流」提早改變潮向。</p>
+      <p><b>戰技</b>　火力增加本場每擊傷害。反擊在敵人出手後生效。敵人築甲會抵擋下回合的攻擊，穿甲可略過敵甲。敵人的招式每循環一次就會變強。</p>
+      <p>${saved?'已自動儲存到這個裝置。':'無法保存，關閉後會失去進度。'}累計通關 ${esc(s.clears)} 次。</p>
+      <div class="links">${home?`<a href="${esc(home.href)}" id="home">回遊戲大廳</a>`:''}<button data-panel="confirm">重新啟航</button></div>`
+  }else if(id==='confirm'){
+    content='<p>新航程會取代目前進度。累計通關次數會保留。</p><div class="links"><button data-action="close">繼續遊戲</button><button class="primary" data-action="new">開始新航程</button></div>'
+  }else if(id==='route'){
+    content=s.route.map((r,i)=>`<div class="row"><b>${i+1===s.leg?'➤':i+1<s.leg?'✓':i+1}</b><strong>${regions[i]}</strong><span>${r.map(x=>(events[x]||enemies[x]).name).join(' 或 ')}</span></div>`).join('')
+  }else{
+    const list=id==='deck'?s.deck:s.fight[id]
+    content=`<p>${list.length} 張牌 · 顯示基礎效果，戰鬥時會依潮汐變化。</p>`+
+      [...new Set(list)].sort().map(k=>{
+        const c=cards[k]
+        return `<div class="row"><b>${c.cost} 風</b><strong>${c.name} ×${list.filter(n=>n===k).length}</strong><span>${text(c).concat(extra(c)).filter(Boolean).join('，')}</span></div>`
+      }).join('')
+  }
+  panel.innerHTML=`<header><h2 id="caption">${headings[id]}</h2><button aria-label="關閉" data-action="close">✕</button></header>${content}`
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}
+function impact(id,value,shield=false){
+  if(!shield){
+    $(id).classList.remove('stun')
+    void $(id).offsetWidth
+    $(id).classList.add('stun')
+  }
+  const number=document.createElement('b')
+  number.className='number '+(id==='hero'?'boat ':'')+(shield?'safe':'')
+  number.textContent=(shield?'+':'−')+value
+  $('signal').append(number)
+  setTimeout(()=>number.remove(),850)
+}
+document.addEventListener('click',event=>{
+  const el=event.target.closest('button')
+  if(!el||el.disabled)return
+  const p=el.dataset
+  if(p.panel)return openPanel(p.panel)
+  if(p.action==='close')return panel.close()
+  if(p.action==='new'){
+    panel.close()
+    state=fresh(state.clears)
+  }else if(p.action==='end'){
+    const result=rules.end(state)
+    if(result?.damage)impact('hero',result.damage)
+    if(result?.thorn)impact('foe',result.thorn)
+  }else if('card' in p){
+    const result=rules.play(state,Number(p.card))
+    if(result?.damage)impact('foe',result.damage)
+    if(result?.guard)impact('hero',result.guard,true)
+  }else if('pick' in p)rules.choose(state,Number(p.pick))
+  else if('event' in p)rules.visit(state,Number(p.event))
+  else if('sail' in p)rules.sail(state,Number(p.sail))
+  else return
+  render()
+})
+$('sky').innerHTML=seascape()
+$('hero').innerHTML=vessel()
+try{render()}catch{state=fresh(0);render()}
+try{
+  const home=document.querySelector('link[rel=home]')
+  if(home)window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+}catch{ /* Single-file viewers can disallow navigation. */ }
+
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  home.href=new URL('./',home.href)
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html$/,'')===home.href
+  const version='16dd556a32b441d438'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
