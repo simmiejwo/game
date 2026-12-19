@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#113661">
+<title>冰湖曲棍球</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#12355c;--cream:#fff6ce;--red:#bb2844;--blue:#135bb0;--gap:clamp(6px,1.3vmin,13px)}
+body{margin:0;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:manipulation;color:var(--ink);background:#185485;font:800 16px/1.35 ui-rounded,"PingFang TC","Microsoft JhengHei",sans-serif}
+button,a{touch-action:manipulation;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;font:inherit;appearance:none}
+h1,p,h2{margin:0}
+svg{display:block;width:100%;height:100%;pointer-events:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #fff676;outline-offset:3px}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:-1}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(100%,1260px);margin:auto;
+ height:100vh;height:100dvh;gap:var(--gap);
+ padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header{display:flex;justify-content:center;align-items:center;gap:clamp(14px,4vw,56px)}
+h1{display:flex;align-items:center;gap:.22em;color:#ffed9e;font-size:clamp(25px,3.46vw,42px);font-weight:1000;letter-spacing:.075em;white-space:nowrap;line-height:1.1;text-shadow:0 .065em #d3712c,0 .12em #072650,0 .16em .24em #0b264d;-webkit-text-stroke:.105em #143461;paint-order:stroke fill}
+#badge{width:1.86em;height:1.65em;filter:drop-shadow(0 3px 2px #071c4360)}
+#stats{flex:none;display:flex;justify-content:space-between;align-items:center;min-width:0;gap:.5em;white-space:nowrap;padding:.12em .7em;font-size:clamp(15px,2vw,22px);line-height:1.25;color:var(--red);border:3px solid #123359;border-radius:70px;background:linear-gradient(100deg,#ffe2d0,#fffae4 30%,#e4faff 68%,#bdecff);box-shadow:inset 0 0 0 3px #fff,0 4px #192d55,0 6px 8px #13265555}
+#stats div{width:2.54em;height:2.54em;flex:none;transform:translateY(-2%)}
+#stats b{font:1000 1.87em/1 "Trebuchet MS",sans-serif}
+#stats strong{font-size:.86em;color:#28527c;background:#e6f3ff;border-radius:12px;padding:.3em .6em;border:1.5px solid #8eacc3}
+#blue,#blueName{color:var(--blue)}
+#stage{position:relative;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+#board{position:absolute;inset:0;margin:auto;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;cursor:grab}
+#board:active{cursor:grabbing}
+#banner{z-index:1;position:absolute;top:23%;font-size:clamp(20px,3.5vmin,38px);font-weight:900;line-height:1.4;letter-spacing:.08em;border:3px solid #19365a;
+ border-radius:16px;padding:.25em 1em;background:linear-gradient(#fffae4,#ffdf90);box-shadow:0 4px #20375751,inset 0 1px white;pointer-events:none}
+#banner.red{color:var(--red)}
+#banner.blue{color:var(--blue)}
+footer,nav{display:flex;align-items:center;justify-content:center}
+footer{gap:clamp(12px,2vw,24px);padding-bottom:4px}
+nav{gap:clamp(10px,1.45vw,18px);font-size:clamp(16px,2.2vmin,21px)}
+button,a{background:linear-gradient(#fffcf0,#c3e5ff);border:2px solid #173760;border-radius:16px;gap:.4em;font-weight:800;min-height:clamp(46px,6.8vmin,62px);line-height:1.25;box-shadow:inset 0 3px #ffffffe0,0 3px #619cc8,0 5px #16345d;padding:4px 13px;white-space:nowrap}
+button:active,a:active{transform:translateY(2px)}
+nav button{min-width:6.7em}
+#serve,#pause{min-width:8em}
+i{display:inline-flex;width:1.28em;height:1.28em;flex:none}
+.primary{color:#703313;background:linear-gradient(#fff1a3,#ffae3b);box-shadow:inset 0 3px #fff5c5,0 3px #de7332,0 5px #16345d}
+#pause{background:linear-gradient(#fff5e2,#ffcd8a);color:#703313}
+#note{padding:6px 16px;color:#ecfdff;background:#11385cde;border-radius:20px;font-size:clamp(14px,2.1vmin,18px);line-height:1.35;text-align:center;max-width:100%;text-wrap:balance}
+dialog{width:min(92vw,414px);padding:20px 18px 26px;color:var(--ink);border:3px solid #12335d;border-radius:22px;box-shadow:inset 0 0 0 5px #b1e3ff,0 4px 0 #245187,0 15px 50px #091a3eaa;background:linear-gradient(#f8fbff,#d9f6ff);max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0a183bd4}
+dialog h2{text-align:center;font-size:25px;color:#1b4d88;letter-spacing:.07em}
+dialog p{font-size:16px;line-height:1.6;margin-top:9px;font-weight:600}
+dialog .sub{text-align:center;font-size:14px;color:#345978}
+dialog .warn{color:#8a2440}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:15px}
+.buttons>*{font-size:16px;padding-inline:6px;min-height:45px}
+.buttons>:only-child,.wide{grid-column:1/-1}
+@media(orientation:portrait),(max-aspect-ratio:6/5){
+ header,footer{flex-direction:column}
+ header{gap:clamp(5px,1.4vh,14px)}
+ h1{font-size:clamp(24px,6.7vw,39px)}
+ #stats{font-size:clamp(13px,4.2vw,22px)}
+ nav{font-size:clamp(15px,3.8vw,22px);width:min(100%,640px);gap:clamp(7px,2vw,17px);display:grid;grid-template-columns:1.12fr 1.25fr 1fr}
+ nav button,#serve,#pause{min-width:0;padding-inline:3px;gap:.25em}
+ #banner{top:30%}
+}
+@media(max-width:380px){#mode i{display:none}main{padding-inline:8px}#stats{gap:.35em}}
+@media(max-height:675px) and (orientation:portrait){
+  header{gap:5px}h1{font-size:22px}#badge{width:1.38em;height:1.25em}
+  #stats{font-size:13px}
+  footer{gap:9px;padding-bottom:0}
+  #note{font-size:13px;padding:4px 10px}
+}
+@media(max-height:540px) and (min-aspect-ratio:6/5){
+  main{grid-template-areas:"stage top" "stage bottom";grid-template-columns:minmax(0,1fr) clamp(166px,26vw,248px);grid-template-rows:1fr 1fr;gap:12px}
+  header{grid-area:top;flex-direction:column;align-self:end;gap:14px}
+  h1{font-size:clamp(19px,3.3vw,28px)}
+  #stats{width:100%;font-size:clamp(13px,2.07vw,19px);padding:.18em .36em;gap:.14em}
+  #stats div{width:2.1em;height:2.1em}
+  #stats span{display:none}
+  #stats strong{padding:.24em .36em}
+  #stage{grid-area:stage}
+  footer{grid-area:bottom;align-self:start;flex-direction:column;gap:12px}
+  nav{display:grid;width:100%;grid-template-columns:1.2fr 1fr;gap:10px 6px}
+  nav button,#serve,#pause{font-size:14px;min-width:0;padding:4px;min-height:40px;border-radius:12px}
+  #mode i{display:none}
+  #serve,#pause{grid-column:1/-1;grid-row:1;font-size:17px}
+  #note{font-size:13px;padding:4px 9px}
+}
+@media(max-height:365px) and (orientation:landscape){
+ main{grid-template-rows:auto 1fr;padding-block:9px}
+ header{gap:8px}
+ #note{font-size:12px}
+}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main>
+  <header>
+    <h1><span id="badge" aria-hidden="true"></span>冰湖曲棍球</h1>
+    <div id="stats" aria-label="比分">
+      <div id="foxFace" aria-hidden="true"></div><span>紅狐</span><b id="red">0</b>
+      <strong>先得 5 分</strong>
+      <b id="blue">0</b><span id="blueName">白熊</span><div id="bearFace" aria-hidden="true"></div>
+    </div>
+  </header>
+  <section id="stage">
+    <svg xmlns="http://www.w3.org/2000/svg" id="board" role="application" aria-label="一人一邊，同時按住拖動球拍，紅狐可用 WASD，白熊可用方向鍵。"></svg>
+    <strong id="banner" role="status" hidden></strong>
+  </section>
+  <footer>
+    <nav>
+      <button id="mode" aria-haspopup="dialog"></button>
+      <button id="serve" class="primary"></button>
+      <button id="pause" hidden><i data-icon="pause"></i>暫停</button>
+      <button id="menu" aria-haspopup="dialog"><i data-icon="menu"></i>選單</button>
+    </nav>
+    <p id="note" role="status"></p>
+  </footer>
+</main>
+<dialog id="panel" aria-labelledby="title"><div id="box"></div></dialog>
+<script>
+(()=>{
+// World coordinates always have the fox on the left. A quarter turn at
+// the presentation boundary is all that changes in portrait orientation.
+function lakeRules(){
+  const W=960,H=600,corner=82,goal=146,post=8,bat=62,disk=32,Hz=240,limit=5
+  const maxPuck=1290,maxBat=1620,reach=bat+disk
+  const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
+  const homes=()=>[{x:136,y:H/2},{x:W-136,y:H/2}]
+  const stationary=()=>({x:W/2,y:H/2,vx:0,vy:0})
+  const blocked=(x,y)=>Math.abs(y-H/2)>goal&&Math.min(x,W-x)<disk
+  function newMatch(mode='duo',sound=false){
+    if(!['duo','cpu'].includes(mode))throw Error('Unknown matchup')
+    return {version:1,mode,sound,serves:0,scores:[0,0],phase:'ready',scorer:-1,
+      bats:homes(),puck:stationary(),rally:0,elapsed:0,stale:0,best:0}
+  }
+  function serve(s){
+    if(s.phase==='paused'){s.phase='play';return true}
+    if(!['ready','goal'].includes(s.phase))return false
+    const dir=s.scorer<0?-1:s.scorer===0?1:-1
+    const angle=[.37,-.51,-.31,.58,-.39,.23,.48,-.59,.27][s.serves]
+    const speed=410+s.serves*12
+    s.puck={x:W/2,y:H/2,vx:dir*speed*Math.cos(angle),vy:speed*Math.sin(angle)}
+    s.phase='play';s.scorer=-1;s.serves++;s.rally=0;s.elapsed=0;s.stale=0
+    return true
+  }
+  function pause(s){
+    if(s.phase!=='play')return false
+    s.phase='paused'
+    return true
+  }
+  function point(s,side){
+    s.scorer=side
+    s.scores[side]++
+    s.phase=s.scores[side]===limit?'over':'goal'
+    s.puck=stationary()
+    s.bats=homes()
+  }
+  function keepBat(p,i){
+    const left=i?W/2+reach:bat,right=i?W-bat:W/2-reach
+    p.x=clamp(p.x,left,right)
+    p.y=clamp(p.y,bat,H-bat)
+    const cx=clamp(p.x,corner,W-corner),cy=clamp(p.y,corner,H-corner)
+    const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)
+    if(d>corner-bat){p.x=cx+dx*(corner-bat)/d;p.y=cy+dy*(corner-bat)/d}
+  }
+  function bot(s){
+    const p=s.puck
+    const attack=p.x>W*.59&&p.vx>0
+    // Look a fraction of a second ahead when defending, then advance to
+    // return the puck. An imperfect read leaves the goal within reach.
+    const x=attack?clamp(p.x+28,W*.63,W-110):W-127
+    const lead=attack?.055:clamp((x-reach-p.x)/p.vx,0,.34)
+    let y=p.vx>0?p.y+lead*p.vy:H/2+(p.y-H/2)*.24
+    if(y>H-disk)y=2*(H-disk)-y
+    if(y<disk)y=2*disk-y
+    // Swing a little wider in longer rallies. This leaves the corners
+    // open to a well-timed shot instead of shielding the whole goal.
+    y+=Math.sin(s.elapsed/143+s.serves)*Math.min(169,120+s.rally*4)
+    return {x,y}
+  }
+  function move(b,i,t,v){
+    if(!t||!Number.isFinite(t.x)||!Number.isFinite(t.y))return {x:0,y:0}
+    const oldX=b.x,oldY=b.y
+    const goal={x:t.x,y:t.y}
+    keepBat(goal,i)
+    const x=goal.x-oldX,y=goal.y-oldY
+    const k=Math.min(1,(v/Hz)/(Math.hypot(x,y)||1))
+    b.x+=x*k;b.y+=y*k
+    return {x:(b.x-oldX)*Hz,y:(b.y-oldY)*Hz}
+  }
+  function speedLimit(p){
+    const speed=Math.hypot(p.vx,p.vy)
+    const k=clamp(speed,315,maxPuck)/(speed||1)
+    if(speed<.01){p.vx=315;p.vy=0}
+    else{p.vx*=k;p.vy*=k}
+  }
+  function wall(p,nx,ny,depth,event){
+    p.x+=nx*depth;p.y+=ny*depth
+    const normal=p.vx*nx+p.vy*ny
+    if(normal<0){
+      p.vx-=1.965*normal*nx;p.vy-=1.965*normal*ny
+      if(normal<-125)event?.('rail',p.x-disk*nx,p.y-disk*ny)
+    }
+  }
+  function boundary(p,event){
+    if(p.y<disk)wall(p,0,1,disk-p.y,event)
+    if(p.y>H-disk)wall(p,0,-1,p.y-H+disk,event)
+    const edge=p.x<W/2?0:W
+    if(blocked(p.x,p.y))wall(p,edge?-1:1,0,disk-Math.abs(edge-p.x),event)
+    // Smooth circular corners. Collide with each round post separately
+    // so a glancing shot can rebound into the net instead of clipping it.
+    if(Math.abs(edge-p.x)<corner){
+      const cx=edge?W-corner:corner,cy=clamp(p.y,corner,H-corner)
+      if(p.y!==cy){
+        const x=cx-p.x,y=cy-p.y,d=Math.hypot(x,y)
+        if(d>corner-disk)wall(p,x/d,y/d,d-corner+disk,event)
+      }else if(Math.abs(edge-p.x)<disk+post){
+        const x=p.x-edge,y=p.y-(p.y<H/2?H/2-goal:H/2+goal),d=Math.hypot(x,y)
+        if(d<disk+post&&d>0)wall(p,x/d,y/d,disk+post-d,event)
+      }
+    }
+  }
+  function step(s,targets=[],event){
+    if(s.phase!=='play')return
+    s.elapsed++;s.stale++
+    const p=s.puck
+    // At 240 Hz the largest possible relative displacement per substep
+    // is 12.2 units, well within both the puck and post contact radii.
+    p.x+=p.vx/Hz;p.y+=p.vy/Hz
+    boundary(p,event)
+    if(p.x<=0||p.x>=W){
+      const side=p.x<=0?1:0
+      point(s,side);event?.('goal',p.x,p.y,side);return
+    }
+    for(const [i,b] of s.bats.entries()){
+      const cpu=i===1&&s.mode==='cpu'
+      const v=move(b,i,cpu?bot(s):targets[i],cpu?385:maxBat)
+      const x=p.x-b.x,y=p.y-b.y
+      if(Math.abs(x)>reach||Math.abs(y)>reach)continue
+      const d=Math.hypot(x,y)
+      if(d>=reach)continue
+      const nx=x/d,ny=y/d
+      p.x=b.x+nx*reach;p.y=b.y+ny*reach
+      const normal=(p.vx-v.x)*nx+(p.vy-v.y)*ny
+      if(normal<0){
+        p.vx-=1.93*normal*nx;p.vy-=1.93*normal*ny
+        if(normal<-70&&s.stale>10){
+          s.rally++;s.best=Math.max(s.best,s.rally);s.stale=0
+          event?.('hit',p.x-nx*disk,p.y-ny*disk,i)
+        }
+      }
+      // When the disk is pinned at the rail, move the bat back rather
+      // than letting it cross the disk or eject it outside the table.
+      boundary(p,event)
+      if(p.x<=0||p.x>=W){
+        const side=p.x<=0?1:0
+        point(s,side);event?.('goal',p.x,p.y,side);return
+      }
+      if(Math.hypot(p.x-b.x,p.y-b.y)<reach-.001){
+        b.x=p.x-nx*reach;b.y=p.y-ny*reach
+        keepBat(b,i)
+        if(Math.abs(ny)>.75)p.vx+=(p.x<W/2?1:-1)*65
+        else p.vy+=(p.y<H/2?1:-1)*65
+      }
+    }
+    // Nudge a purely vertical shot out of a perpetual sideline loop.
+    if(s.stale>2*Hz&&Math.abs(p.vx)<125)p.vx=p.vx<0?-169:169
+    speedLimit(p)
+  }
+  function restore(raw){
+    const s=JSON.parse(raw)
+    const count=x=>Number.isSafeInteger(x)&&x>=0
+    const range=(x,lo,hi)=>Number.isFinite(x)&&x>=lo-1e-6&&x<=hi+1e-6
+    const ok=value=>{if(!value)throw Error('Invalid match')}
+    ok(s&&s.version===1&&['duo','cpu'].includes(s.mode)&&typeof s.sound==='boolean')
+    ok(['ready','play','paused','goal','over'].includes(s.phase))
+    ok(Array.isArray(s.scores)&&s.scores.length===2&&s.scores.every(n=>count(n)&&n<=limit))
+    ok([s.serves,s.rally,s.elapsed,s.stale,s.best].every(count)&&s.rally<=s.best&&s.stale<=s.elapsed)
+    const active=s.phase==='play'||s.phase==='paused'
+    ok(s.serves===s.scores[0]+s.scores[1]+Number(active)&&s.serves<=2*limit-1)
+    ok((s.phase==='ready')===(s.serves===0))
+    ok((s.phase==='over')===s.scores.includes(limit))
+    ok(active||s.phase==='ready'?s.scorer===-1:[0,1].includes(s.scorer)&&s.scores[s.scorer]>0)
+    if(s.phase==='over')ok(s.scores[s.scorer]===limit)
+    ok(Array.isArray(s.bats)&&s.bats.length===2)
+    for(const [i,b] of s.bats.entries()){
+      ok(range(b.x,i?W/2+reach:bat,i?W-bat:W/2-reach)&&range(b.y,bat,H-bat))
+    }
+    const p=s.puck
+    ok(range(p.x,0,W)&&range(p.y,disk,H-disk)&&range(p.vx,-maxPuck,maxPuck)&&range(p.vy,-maxPuck,maxPuck))
+    ok(active?range(Math.hypot(p.vx,p.vy),315,maxPuck):p.x===W/2&&p.y===H/2&&p.vx===0&&p.vy===0)
+    ok(s.bats.every(b=>Math.hypot(p.x-b.x,p.y-b.y)>bat))
+    return s
+  }
+  return {W,H,Hz,bat,disk,limit,goal,post,corner,newMatch,serve,pause,step,restore}
+}
+function lakeArt(){
+  const stars=Array.from({length:155},(_,i)=>`<circle cx="${(i*3931+357*i*i)%1600}" cy="${(79*i+173*i*i)%920}" r="${1+i%6*.45}" opacity="${.35+(i%7)*.1}"/>`).join('')
+  const creatures=`<defs>
+    <linearGradient id="foxHat" x2=".35" y2="1"><stop stop-color="#ff9382"/><stop offset=".6" stop-color="#e83843"/><stop offset="1" stop-color="#ab1944"/></linearGradient>
+    <linearGradient id="bearHat" x2=".2" y2="1"><stop stop-color="#63d9ff"/><stop offset=".75" stop-color="#268be0"/><stop offset="1" stop-color="#2154ac"/></linearGradient>
+    <linearGradient id="rust" x2="0" y2="1"><stop stop-color="#ffcc65"/><stop offset=".72" stop-color="#ff8235"/><stop offset="1" stop-color="#da5126"/></linearGradient>
+    <g id="fox" stroke="#622837" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-35 1Q-44-16-45-38Q-30-38-15-25Q2-34 15-25Q28-37 45-38Q45-16 35 1L43 9L37 11L42 16Q25 36 0 35Q-23 35-42 16L-37 11L-43 9Z" fill="url(#rust)"/>
+      <path d="M-36-14L-39-30L-24-22ZM36-14L39-30L24-22Z" fill="#8d4143" stroke="none"/>
+      <path d="M-39 8Q-21-1-9 12Q0 20 9 12Q22-2 39 8L33 10L37 15Q2 49-37 15L-33 10Z" fill="#fff2dc" stroke="none"/>
+      <path d="M-9 17Q0 38 9 17" fill="#fb7278" stroke-width="2.8"/>
+      <path d="M-7 10Q0 7 7 10L0 16Z" fill="#422135" stroke-width="2"/>
+      <path d="M-12 15Q-8 21 0 15Q9 21 12 15" fill="none" stroke-width="2.8"/>
+      <path d="M-24 5Q-20-4-15 4M15 4Q20-4 24 5" fill="none" stroke-width="4.1"/>
+      <g fill="#fc8770" stroke="none"><ellipse cx="-24" cy="12" rx="6" ry="3.4"/><ellipse cx="24" cy="12" rx="6" ry="3.4"/></g>
+      <path d="M-24-19Q-23-43 0-43T24-19" fill="url(#foxHat)"/>
+      <path d="M-16-26Q-15-36-7-39M17-26Q16-36 7-39M0-28V-40" fill="none" stroke="#b72e47" stroke-width="2.7"/>
+      <circle cy="-45" r="7.8" fill="#fffbe7" stroke-width="2.8"/>
+      <path d="M-28-20Q-30-26-24-26Q-3-30 25-26Q30-25 28-18L27-14Q26-11 22-12Q-1-17-23-12Q-28-11-28-20Z" fill="#fff0bc" stroke-width="3"/>
+      <path d="M-6-22L6-19M-6-19L6-22M0-26V-15" fill="none" stroke="#d54a55" stroke-width="2.5"/>
+    </g>
+    <g id="bear" stroke="#15346a" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="-31" cy="-21" r="14" fill="#f4feff"/><circle cx="31" cy="-21" r="14" fill="#f4feff"/>
+      <circle cx="-31" cy="-21" r="8" fill="#ffaea9" stroke="none"/><circle cx="31" cy="-21" r="8" fill="#ffaea9" stroke="none"/>
+      <path d="M-41 7Q-41-30 0-30Q41-30 41 7Q44 35 0 35Q-43 35-41 7Z" fill="#edfbff"/>
+      <path d="M-36 14Q-26 30 0 29Q29 30 36 14Q36 33 0 33Q-32 33-36 14Z" fill="#bce8ff" stroke="none"/>
+      <ellipse cy="15" rx="19" ry="13" fill="#ffefd8" stroke="none"/>
+      <path d="M-7 10Q-7 6 0 6Q7 6 7 10Q4 15 0 15T-7 10" fill="#143165" stroke-width="2"/>
+      <path d="M-10 17Q-6 24 0 17Q6 24 10 17M0 13V17" fill="none" stroke-width="2.8"/>
+      <ellipse cx="-19" cy="3" rx="4.8" ry="6.4" stroke="none" fill="#183056"/><ellipse cx="19" cy="3" rx="4.8" ry="6.4" stroke="none" fill="#183056"/>
+      <g fill="white" stroke="none"><circle cx="20" cy="1" r="1.65"/><circle cx="-18" cy="1" r="1.65"/></g>
+      <g fill="#ff9a9b" stroke="none"><ellipse cx="-26" cy="12" rx="6" ry="3.3"/><ellipse cx="26" cy="12" rx="6" ry="3.3"/></g>
+      <path d="M-26-17Q-25-43 1-43Q26-43 26-17" fill="url(#bearHat)"/>
+      <path d="M-15-22Q-16-36-7-39M15-22Q16-36 7-39M0-25V-41" stroke="#2272bc" fill="none" stroke-width="2.7"/>
+      <circle cy="-45" r="8.2" fill="#ffd55f" stroke-width="2.8"/>
+      <path d="M-28-21Q-28-25-24-25Q0-30 25-25Q31-24 29-17Q28-11 24-11Q0-16-24-11Q-30-11-28-21Z" fill="#87ebff" stroke-width="3"/>
+      <path d="M-5-21L5-18M-5-18L5-21M0-25V-14" stroke-width="2.5" fill="none" stroke="#155ba8"/>
+    </g>
+    <g id="disk">
+      <ellipse rx="31" ry="30" cy="3" fill="#070e29"/>
+      <circle r="29" cy="-3" fill="#2b4765" stroke="#132543" stroke-width="3"/>
+      <circle r="22" cy="-3" fill="#162c48" stroke="#557992" stroke-width="2"/>
+      <path d="M-24-14Q-16-28 0-29" fill="none" stroke="#a0bfd5" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M0-19L5-9L16-8L8 0L10 12L0 6L-10 12L-8 0L-16-8L-5-9Z" fill="#ffd558"/>
+    </g>
+    <path id="spark" fill="#ffffdb" d="M0-13Q1-2 10 0Q2 1 0 13Q-2 1-10 0Q-1-2 0-13"/>
+    <g id="snow" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      ${Array.from({length:6},(_,i)=>`<path transform="rotate(${i*60})" d="M0-22V0M-6-18L0-12L6-18"/>`).join('')}
+    </g>
+    <g id="stick" stroke="#122750" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-49-88L5 39H53Q63 39 60 51L57 66Q56 71 49 71H4Q-7 71-12 61L-68-78Z" fill="#ffc361"/>
+      <path d="M1 39H54L46 71H-5Z" fill="#fcf9dd"/>
+      <path d="M11 42L6 67M29 42L23 68M43 43L37 67" stroke-width="6" stroke="#264d88"/>
+      <path d="M-65-78L-50-85L-38-58L-54-51Z" fill="#81eaff"/>
+    </g>
+  </defs>`
+  const cover=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+    ${creatures}
+    <ellipse cx="160" cy="195" rx="141" ry="28" fill="#0c244b" opacity=".34"/>
+    <path d="M18 181Q16 146 160 145Q301 145 303 181L299 193Q284 220 160 219Q34 219 18 190Z" fill="#519bd2" stroke="#183466" stroke-width="5"/>
+    <ellipse cx="160" cy="177" rx="142" ry="32" fill="#a7efff" stroke="#f6ffff" stroke-width="7"/>
+    <path d="M37 172L92 168M214 192H276" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(91 90) rotate(-8)"><ellipse cy="46" rx="59" ry="45" fill="#cb2844" stroke="#612b36" stroke-width="6"/><use href="#fox" transform="scale(1.6)"/></g>
+    <g transform="translate(226 90) rotate(9)"><ellipse cy="46" rx="57" ry="45" fill="#248fcf" stroke="#15244f" stroke-width="6"/><use href="#bear" transform="scale(1.6)"/></g>
+    <use href="#stick" transform="translate(83 131) scale(.8) rotate(-27)"/>
+    <use href="#stick" transform="translate(239 131) scale(-.8 .8) rotate(-27)"/>
+    <g stroke-width="5"><ellipse cx="74" cy="138" rx="20" ry="17" stroke="#572236" fill="#ff694d"/><ellipse cx="246" cy="138" rx="20" ry="17" stroke="#11274f" fill="#4dadff"/></g>
+    <use href="#disk" transform="translate(160 183) rotate(-9) scale(1.23)"/>
+    <use href="#spark" x="157" y="44"/><use href="#spark" transform="translate(26 40) scale(1.33)"/><use href="#spark" transform="translate(286 130) scale(.78)"/>
+    <use href="#snow" transform="translate(303 49) rotate(14) scale(.62)" color="#eafbff"/><use href="#snow" transform="translate(28 126) rotate(-14) scale(.52)" color="#eafbff"/>
+  </svg>`
+  const trees=Array.from({length:26},(_,i)=>`<use href="#fir" transform="translate(${i*65-12} ${833+Math.cos(i)*65}) scale(${.69+Math.sin(i*27)*.22})"/>`).join('')
+  const sky=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="night" x2=".05" y2="1"><stop stop-color="#112c59"/><stop offset=".44" stop-color="#2879a4"/><stop offset=".63" stop-color="#aadfd6"/><stop offset="1" stop-color="#384398"/></linearGradient>
+      <linearGradient id="aurora" x2=".18" y2="1"><stop stop-color="#44ceb7" stop-opacity="0"/><stop offset=".65" stop-color="#67e7bf" stop-opacity=".26"/><stop offset="1" stop-color="#71efc2" stop-opacity=".72"/></linearGradient>
+      <g id="fir">
+        <path fill="#0d315a" d="M-14 0V-37H-125L-67-113H-95L-45-181H-71L0-314L72-181H48L102-113H75L123-37H14V0Z"/>
+        <path fill="#cbfbff" d="M-96-110L-44-178L-71-178L0-313L68-178L40-179L99-111L59-128L55-118L-11-132L-25-118L-56-124ZM-108-56L-81-95L-37-81L0-106L74-93L116-50L58-72L10-59L-22-69Z"/>
+        <path fill="#70bbd2" d="M-49-230L-9-252L10-227L42-232L69-178L14-198L-36-184L-75-180Z"/>
+      </g>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#night)"/>
+    <path d="M0 0H1600V76Q1260 126 1063 297Q905 393 655 221T0 454Z" fill="url(#aurora)"/>
+    <path d="M0 0H1600V288Q1458 380 1233 247T654 280Q319 278 0 159Z" fill="url(#aurora)" opacity=".71"/>
+    <g fill="#fffdea">${stars}</g>
+    <path fill="#6590bd" d="M0 513L167 363L452 587L648 463L1018 554L1384 323L1600 508V837H0Z"/>
+    <path fill="#bdf2ff" d="M0 513L167 363L376 528L229 455L209 482L172 421L145 459L140 435ZM1173 454L1384 323L1567 480L1459 424L1438 451L1391 395L1342 429L1326 412Z"/>
+    <path d="M0 564Q304 710 740 581T1600 513V980H0Z" fill="#286497"/>
+    <g opacity=".85">${trees}</g>
+    <path d="M0 810Q405 762 730 810T1600 744V1000H0Z" fill="#a2e1f3"/>
+    <path d="M0 844Q407 786 715 842T1600 773V1000H0Z" fill="#4d99c3"/>
+    <use href="#fir" transform="translate(56 964) scale(1.4)"/><use href="#fir" transform="translate(1545 999) scale(1.48)"/>
+    <path d="M0 900Q349 850 818 904T1600 873V1000H0Z" fill="#a6e3f7"/>
+    <path d="M0 947Q139 879 538 943T1600 916V1000H0Z" fill="#e7fdff"/>
+  </svg>`
+  const logo=`<svg viewBox="0 0 180 158"><use href="#stick" transform="translate(85 88) rotate(6) scale(.94)"/><use href="#stick" transform="translate(95 88) scale(-.94 .94) rotate(6)"/><use href="#disk" transform="translate(90 79) scale(1.39)"/><use href="#spark" x="90" y="19"/></svg>`
+  const path={
+    menu:'M4 6H20M4 12H20M4 18H20',
+    pause:'M8 4V20M16 4V20',
+    duo:'M1 20V18Q1 13 7 13T13 18V20M10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0M15 4a3 3 0 1 1 0 6M16 13Q23 13 23 20',
+    cpu:'M4 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18V9Q2 7 4 7M12 7V3M10 3H14M8 12V13M16 12V13M10 16H14',
+    serve:'M6 3L20 12L6 21Z',home:'M2 11L12 3L22 11M5 9V21H10V15H14V21H19V9',
+    reset:'M4 4V11H11M4 11A8.5 8.5 0 1 1 6 18'
+  }
+  function icon(k){return `<svg viewBox="0 0 24 24" fill="${k==='serve'?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='pause'?4:2.3}" stroke-linecap="round" stroke-linejoin="round"><path d="${path[k]}"/></svg>`}
+  function face(i){return `<svg viewBox="-49 -57 98 98"><use href="#${i?'bear':'fox'}"/></svg>`}
+  return {sky,cover,logo,icon,face,creatures}
+}
+// Static SVG rink. The live loop only updates the three pieces and
+// five small trail dots, leaving the rest of the illustrated lake intact.
+function lakeScene(R,art){
+  const {W,H,goal,corner}=R,top=H/2-goal
+  const strokes=Array.from({length:70},(_,i)=>{
+    const x=(i*151+27*i*i)%W,y=(i*329+139*i*i)%H
+    return `<path d="M${x} ${y}q${12+i%7*4} 8 ${20+i%6*12} -${i%18}" transform="rotate(${(i*24)%180} ${x} ${y})"/>`
+  }).join('')
+  const markers=Array.from({length:6},(_,i)=>`<use href="#flakeArm" transform="rotate(${i*60})"/>`).join('')
+  const ends=[0,1].map(i=>{
+    const c=i?'#1068bb':'#dc4856'
+    return `<g transform="${i?'translate('+W+',0) scale(-1 1)':''}" color="${c}">
+      <path d="M0 ${top}A${goal} ${goal} 0 0 1 0 ${H-top}" fill="currentColor" fill-opacity=".11" stroke="currentColor" stroke-opacity=".68" stroke-width="5"/>
+      <path d="M208 0V600M270 0V600" stroke="currentColor" stroke-width="2" opacity=".27" stroke-dasharray="7 8"/>
+      <g fill="none" stroke="currentColor" stroke-width="4" opacity=".5">
+        <circle cx="237" cy="137" r="67"/><circle cx="237" cy="463" r="67"/>
+        <circle cx="237" cy="137" r="11"/><circle cx="237" cy="463" r="11"/>
+      </g>
+      <path d="M0 48V${top}M0 ${H-top}V552" stroke="currentColor" stroke-width="10"/>
+      <rect x="-29" y="${top}" width="34" height="${goal*2}" rx="7" fill="currentColor" stroke="currentColor" stroke-width="8"/>
+      <rect x="-22" y="${top+2}" width="21" height="${goal*2-4}" rx="5" fill="url(#mesh)"/>
+      <path d="M1 ${top}V${H-top}" stroke="white" stroke-width="6"/>
+      <g stroke="currentColor" fill="white" stroke-width="5"><circle cy="${top}" r="10"/><circle cy="${H-top}" r="10"/></g>
+      <path d="M18 228L36 243L18 258M18 342L36 357L18 372" stroke="currentColor" stroke-width="8" opacity=".47" fill="none" stroke-linejoin="round"/>
+    </g>`
+  }).join('')
+  const bats=[0,1].map(i=>`<g id="bat${i}">
+    <circle cy="4" r="63" fill="#0b3557" opacity=".22"/>
+    <circle cy="1" r="60" fill="${i?'#155ca8':'#ac2140'}" stroke="${i?'#1e416c':'#862536'}" stroke-width="4"/>
+    <circle cy="-3" r="58" fill="${i?'url(#bearHat)':'url(#foxHat)'}" stroke="${i?'#92f5ff':'#ffad7b'}" stroke-width="5"/>
+    <circle cy="-3" r="49" fill="${i?'#b8f8ff':'#ffe49e'}" stroke="${i?'#0c4e9d':'#a11b3d'}" stroke-width="4"/>
+    <use href="#${i?'bear':'fox'}" transform="translate(0 5) scale(.99)"/>
+  </g>`).join('')
+  return `${art.creatures}<defs>
+    <linearGradient id="ice" x2=".9" y2="1"><stop stop-color="#98ddfa"/><stop offset=".33" stop-color="#d9f5ff"/><stop offset=".64" stop-color="#c5f2ff"/><stop offset="1" stop-color="#91d1f8"/></linearGradient>
+    <linearGradient id="railing" x2=".34" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#99d4fb"/><stop offset=".62" stop-color="#d8f9ff"/><stop offset="1" stop-color="#7da5df"/></linearGradient>
+    <pattern id="mesh" width="14" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L14 16M0 16L14 0" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></pattern>
+    <clipPath id="bounds"><rect width="${W}" height="${H}" rx="${corner}"/></clipPath>
+    <path id="flakeArm" d="M0 0V-74M-17-64L0-47L17-64M-15-40L0-28L15-40"/>
+  </defs>
+  <g id="rink">
+    <rect x="-24" y="-24" width="1008" height="648" rx="105" fill="url(#railing)" stroke="#12396b" stroke-width="9"/>
+    <rect x="-18" y="-18" width="996" height="636" rx="99" fill="none" stroke="#e2f8ff" stroke-width="6"/>
+    <rect width="${W}" height="${H}" rx="${corner}" fill="url(#ice)" stroke="#2c649b" stroke-width="12"/>
+    <g clip-path="url(#bounds)">
+      <path d="M250 0H440L30 600H-160ZM493 0H566L156 600H83ZM934 0H1240L830 600H524Z" fill="#fff" opacity=".27"/>
+      <g stroke="white" fill="none" stroke-linecap="round" opacity=".64" stroke-width="2.7">${strokes}</g>
+      <path d="M480 0V600" stroke="#976f9f" stroke-width="8" stroke-dasharray="18 9" opacity=".59"/>
+      <circle cx="480" cy="300" r="115" fill="#b7e6fd" stroke="#7a87b3" stroke-width="5"/>
+      <circle cx="480" cy="300" r="101" fill="#dffaff" stroke="white" stroke-width="4" opacity=".83"/>
+      <g transform="translate(480 300)" stroke="#83caec" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round">${markers}</g>
+      <rect x="6" y="6" width="948" height="588" rx="76" fill="none" stroke="white" opacity=".48" stroke-width="7"/>
+    </g>
+    ${ends}
+    <g id="trail" fill="#5c84b0" clip-path="url(#bounds)">${[7,10,13,16,20].map((r,i)=>`<circle r="${r}" opacity="${.06+i*.052}"/>`).join('')}</g>
+    ${bats}
+    <g id="puck"><use href="#disk"/></g>
+    <circle id="impact" stroke-width="5" r="20" fill="none" opacity="0"/>
+  </g>`
+}
+const $=id=>document.getElementById(id)
+const R=lakeRules(),art=lakeArt(),panel=$('panel'),box=$('box'),board=$('board')
+$('sky').innerHTML=art.sky
+board.innerHTML=lakeScene(R,art)
+$('badge').innerHTML=art.logo
+$('foxFace').innerHTML=art.face(0)
+$('bearFace').innerHTML=art.face(1)
+for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=art.icon(el.dataset.icon)
+const icons=name=>'<i aria-hidden="true">'+art.icon(name)+'</i>'
+const params=new URLSearchParams(location.search),slot=params.get('slot')==='2'?2:1
+const key='frostpuck.run.v1'+(slot===2?'.2':'')
+const link=document.querySelector('link[rel=home]')?.href||(params.get('lobby')==='1'?'../../index.html':'')
+const home=link?new URL(link,location.href):null
+if(home&&slot===2)home.searchParams.set('slot','2')
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+let state,saved=true,broken=false
+try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null)state=R.restore(raw)
+}catch{saved=false;broken=true}
+state??=R.newMatch()
+R.pause(state)
+function save(){
+  if(broken)return
+  try{localStorage.setItem(key,JSON.stringify(state));saved=true}catch{saved=false}
+}
+let audio,lastSound=0
+function sound(...notes){
+  if(!state.sound)return
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    notes.forEach((hz,i)=>{
+      const t=audio.currentTime+i*.084,o=audio.createOscillator(),v=audio.createGain()
+      o.frequency.setValueAtTime(hz,t)
+      o.frequency.exponentialRampToValueAtTime(hz*.88,t+.13)
+      v.gain.setValueAtTime(.0001,t)
+      v.gain.exponentialRampToValueAtTime(.093,t+.007)
+      v.gain.exponentialRampToValueAtTime(.0001,t+.17)
+      o.connect(v).connect(audio.destination)
+      o.start(t);o.stop(t+.19)
+    })
+  }catch{}
+}
+const players=()=>['紅狐',state.mode==='cpu'?'電腦':'白熊']
+const modeName=m=>m==='cpu'?'電腦對戰':'同機雙人'
+const pucks=[$('bat0'),$('bat1'),$('puck')],points=[...$('trail').children]
+const targets=[null,null],owners=new Map(),keys=new Set()
+let portrait,frame=0,prev=0,acc=0,elapsedSave=0,flash=0
+function status(){
+  const {mode,scores,phase,scorer}=state,active=phase==='play'
+  const win=phase==='over',goal=phase==='goal',paused=phase==='paused',cpu=mode==='cpu'
+  $('red').textContent=scores[0];$('blue').textContent=scores[1]
+  $('blueName').textContent=players()[1]
+  $('serve').hidden=active;$('pause').hidden=!active
+  $('serve').innerHTML=icons(win?'reset':'serve')+(win?'再來一局':paused?'繼續':goal?'再發球':'發球')
+  $('mode').innerHTML=icons(mode)+modeName(mode)
+  $('mode').setAttribute('aria-label',modeName(mode)+'，更換對手')
+  $('banner').hidden=active||phase==='ready'
+  $('banner').className=scorer===0?'red':scorer===1?'blue':''
+  $('banner').textContent=paused?'暫停中':scorer>=0?players()[scorer]+(win?'獲勝！':'得分！'):''
+  $('note').textContent=!saved?'暫時無法存檔，詳見選單':
+    win?'最長來回 '+state.best+' 次':goal?'點再發球，繼續比賽':paused?'球拍與冰球已停在原地':
+    cpu?(portrait?'你在下方，拖動紅狐球拍':'你在左邊，拖動紅狐球拍'):'一人一邊，按住拖動球拍'
+  board.dataset.phase=phase
+  board.dataset.mode=mode
+}
+function updateView(){
+  const rect=$('stage').getBoundingClientRect()
+  const vertical=innerHeight>innerWidth
+  if(portrait!==undefined&&portrait!==vertical)pause()
+  portrait=vertical
+  const w=(portrait?R.H:R.W)+76,h=(portrait?R.W:R.H)+76
+  const ratio=Math.min(rect.width/w,rect.height/h)
+  board.style.width=(ratio*w)+'px';board.style.height=(ratio*h)+'px'
+  board.setAttribute('viewBox','-38 -38 '+w+' '+h)
+  $('rink').setAttribute('transform',portrait?'translate(0 960) rotate(-90)':'translate(0 0)')
+  board.dataset.layout=portrait?'vertical':'horizontal'
+  status();draw()
+}
+function impact(kind,x,y,side){
+  if(kind==='goal'){sound(523,659,784,1047);return}
+  const now=performance.now()
+  if(now-lastSound>60){sound(kind==='rail'?295:side===0?554:740);lastSound=now}
+  if(quiet.matches)return
+  $('impact').setAttribute('cx',x);$('impact').setAttribute('cy',y)
+  $('impact').setAttribute('stroke',kind==='rail'?'white':side?'#4789fe':'#ff655b')
+  flash=.22
+}
+function draw(dt=0){
+  const p=state.puck
+  for(let i=0;i<3;i++){
+    const o=i===2?p:state.bats[i]
+    const angle=portrait?(i===1&&state.mode==='duo'?-90:90):0
+    pucks[i].setAttribute('transform','translate('+o.x.toFixed(2)+' '+o.y.toFixed(2)+') rotate('+angle+')')
+  }
+  const showTrail=state.phase==='play'&&!quiet.matches
+  $('trail').setAttribute('visibility',showTrail?'visible':'hidden')
+  if(showTrail)points.forEach((circle,i)=>{
+    const time=(6-i)*.017
+    circle.setAttribute('cx',p.x-p.vx*time)
+    circle.setAttribute('cy',p.y-p.vy*time)
+  })
+  if(state.phase!=='play')flash=0
+  flash=Math.max(0,flash-dt)
+  $('impact').setAttribute('opacity',flash*4)
+  if(flash)$('impact').setAttribute('r',53-flash*152)
+}
+function clearInputs(){
+  for(const pointer of owners.keys())if(board.hasPointerCapture(pointer))board.releasePointerCapture(pointer)
+  targets.fill(null);owners.clear();keys.clear()
+}
+function pause(){
+  clearInputs()
+  if(!R.pause(state))return
+  cancelAnimationFrame(frame);frame=0
+  save();status();draw()
+}
+function begin(){
+  if(panel.open||state.phase==='play')return
+  if(state.phase==='over')state=R.newMatch(state.mode,state.sound)
+  if(!R.serve(state))return
+  clearInputs()
+  save();status();draw();sound(464,696)
+  elapsedSave=0;acc=0;prev=performance.now()
+  frame=requestAnimationFrame(tick)
+}
+function tick(now){
+  frame=0
+  if(state.phase!=='play')return
+  const dt=Math.max(0,Math.min((now-prev)/1000,.058))
+  prev=now;acc+=dt*R.Hz
+  applyKeys()
+  while(acc>=1&&state.phase==='play'){R.step(state,targets,impact);acc--}
+  draw(dt)
+  if(state.phase==='play'){
+    elapsedSave+=dt
+    if(elapsedSave>=.24){elapsedSave=0;save()}
+    frame=requestAnimationFrame(tick)
+  }else{clearInputs();save();status()}
+}
+function position(e){
+  const r=board.getBoundingClientRect()
+  const x=(e.clientX-r.x)/r.width*((portrait?R.H:R.W)+76)-38
+  const y=(e.clientY-r.y)/r.height*((portrait?R.W:R.H)+76)-38
+  return portrait?{x:R.W-y,y:x}:{x,y}
+}
+// Assign a finger to its own half on contact. Ownership never transfers
+// during a drag, even when the two fingers cross the middle line.
+board.addEventListener('pointerdown',e=>{
+  if(state.phase!=='play'||panel.open||e.button!==0)return
+  const p=position(e),side=p.x<R.W/2?0:1
+  if((side===1&&state.mode==='cpu')||[...owners.values()].includes(side))return
+  if(e.cancelable)e.preventDefault()
+  owners.set(e.pointerId,side)
+  targets[side]=p
+  try{board.setPointerCapture(e.pointerId)}catch{}
+})
+board.addEventListener('pointermove',e=>{
+  const side=owners.get(e.pointerId)
+  if(side===undefined)return
+  if(e.cancelable)e.preventDefault()
+  targets[side]=position(e)
+})
+function release(e){
+  const side=owners.get(e.pointerId)
+  if(side===undefined)return
+  targets[side]=null
+  owners.delete(e.pointerId)
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(type,release)
+board.addEventListener('contextmenu',e=>e.preventDefault())
+const pads=[['KeyA','KeyD','KeyW','KeyS'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']]
+function applyKeys(){
+  pads.forEach(([left,right,up,down],i)=>{
+    if((i&&state.mode==='cpu')||[...owners.values()].includes(i))return
+    const x=Number(keys.has(right))-Number(keys.has(left)),y=Number(keys.has(down))-Number(keys.has(up))
+    const b=state.bats[i],k=14
+    targets[i]=x||y?{x:b.x+(portrait?-y:x)*k,y:b.y+(portrait?x:y)*k}:null
+  })
+}
+addEventListener('keydown',e=>{
+  if(panel.open||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.code==='Space'||e.code==='KeyP'||e.code==='Escape'){
+    if(e.code==='Space'&&e.target.closest?.('button:focus-visible'))return
+    e.preventDefault()
+    if(e.repeat)return
+    if(state.phase==='play')pause()
+    else if(e.code!=='Escape')begin()
+  }else if(state.phase==='play'&&pads.flat().includes(e.code)){e.preventDefault();keys.add(e.code)}
+})
+addEventListener('keyup',e=>keys.delete(e.code))
+$('serve').onclick=begin
+$('pause').onclick=pause
+function button(id,text,style=''){
+  return '<button id="'+id+'" class="'+style+'">'+text+'</button>'
+}
+function reset(mode){
+  broken=false
+  state=R.newMatch(mode,state.sound)
+  save();status();draw()
+  panel.close()
+}
+function show(kind,next=state.mode){
+  pause()
+  const info='存檔 '+slot+'　·　'+modeName(state.mode)
+  const warning=saved?'':'<p class="warn">'+(broken?'讀不到舊紀錄，目前暫玩不覆蓋。重開一局才會換掉舊紀錄。':'瀏覽器無法儲存進度，關閉後將遺失紀錄。')+'</p>'
+  const back=home?'<a id="home">'+icons('home')+'回大廳</a>':''
+  const resume=button('resume','回到冰湖','primary wide')
+  let title,content,buttons
+  if(kind==='choose'){
+    title='選擇對手'
+    content='<p>同機雙人可以在平板兩端同時拖動。對戰電腦時，你控制紅狐。</p>'
+    buttons=button('duo','同機雙人',state.mode==='duo'?'primary':'')+button('cpu','電腦對戰',state.mode==='cpu'?'primary':'')+button('resume','返回','wide')
+  }else if(kind==='reset'){
+    title=next===state.mode?'重開一局？':'改玩'+modeName(next)+'？'
+    content='<p>這會重置存檔 '+slot+' 的本局比分。另一份存檔不受影響。</p>'
+    buttons=button('resume','取消')+button('confirm','確定開始','primary')
+  }else{
+    title='冰湖曲棍球'
+    content='<p class="sub">'+info+'</p><p>按「發球」開始。在自己這一半按住拖動球拍，把星星冰球擊進對方的球門。先得 5 分獲勝。</p><p>橫放時紅狐在左，直放時紅狐在下。想單人玩，可以點球場旁的「同機雙人」換成電腦對戰。</p><p>鍵盤用 WASD 移動紅狐，方向鍵移動白熊。按 P 發球或暫停。</p>'
+    buttons=resume+button('sound',state.sound?'音效開':'音效關')+button('newGame','重開一局')+(back?back.replace('<a ','<a class="wide" '):'')
+  }
+  box.innerHTML='<h2 id="title">'+title+'</h2>'+content+warning+'<div class="buttons">'+buttons+'</div>'
+  $('resume').onclick=()=>panel.close()
+  for(const m of ['duo','cpu'])if($(m))$(m).onclick=()=>{
+    if(m===state.mode)panel.close()
+    else if(state.serves||broken)show('reset',m)
+    else reset(m)
+  }
+  if($('confirm'))$('confirm').onclick=()=>reset(next)
+  if($('sound'))$('sound').onclick=()=>{
+    state.sound=!state.sound
+    $('sound').textContent=state.sound?'音效開':'音效關'
+    save();sound(523,659)
+  }
+  if($('newGame'))$('newGame').onclick=()=>show('reset')
+  if($('home'))$('home').href=home.href
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}
+$('menu').onclick=()=>show('menu')
+$('mode').onclick=()=>show('choose')
+addEventListener('blur',pause)
+addEventListener('pagehide',pause)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+addEventListener('resize',updateView)
+new ResizeObserver(updateView).observe($('stage'))
+save();updateView()
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='c4a7ea57010394c260'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
