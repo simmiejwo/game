@@ -1,0 +1,2953 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112f3b">
+<title>赤砂車隊 · 逐水公路</title>
+<style>
+:root{--ink:#102a34;--navy:#112f3b;--blue:#1a4450;--light:#ffedc2;--gold:#ffc768;--orange:#ff8a43;--aqua:#83e2cd;--black:#081e26;--s:clamp(10px,1.4vw,20px);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--light);font-weight:650;background:#0c222c;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{overscroll-behavior:none;touch-action:manipulation;overflow:hidden;background:radial-gradient(ellipse at top,#285467,#0c212b 75%)}
+button,input,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1px solid #58818a;border-radius:8px;background:linear-gradient(#27525f,#193d4b);box-shadow:inset 0 1px #67909b5c,0 3px #081f27;padding:8px 13px;line-height:1.28;transition:filter .13s,transform .13s}
+button:disabled{cursor:default;box-shadow:none;opacity:.56;filter:saturate(.5)}
+button:active:not(:disabled),a:active{transform:translateY(2px)}
+@media(hover:hover){button:hover:not(:disabled),a:hover,.location:hover,.square:hover{filter:brightness(1.13)}}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffec9f;outline-offset:3px}
+svg{display:block}
+.ico{width:1.36em;height:1.36em;flex:none}
+.iconBtn{width:42px;height:42px;padding:0;color:#ffe0a0}
+.iconBtn .ico{width:23px;height:23px}
+small{display:block;font-size:.83em;line-height:1.48;font-weight:600}
+#game{position:relative;max-width:min(1550px,185vh);height:100vh;height:100dvh;margin:auto;padding:env(safe-area-inset-top) max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left));overflow:hidden}
+#console{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--navy);box-shadow:0 0 70px #040f169e}
+#head{display:flex;align-items:center;justify-content:space-between;gap:var(--s);background:linear-gradient(90deg,#102d39,#164355,#112d3a);padding:10px var(--s) 12px;border-bottom:2px solid #070f15;box-shadow:inset 0 -2px #43616a}
+.identity{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brandMark{width:clamp(46px,5.3vw,68px)}
+h1{color:#fff4d4;font-size:clamp(19px,2.2vw,29px);font-weight:950;letter-spacing:.08em;line-height:1.08;text-shadow:1px 2px #0c1d25}
+.identity small{color:var(--gold);font-size:11px;letter-spacing:.13em;margin-top:4px}
+.tools,.stocks,.counter{display:flex;align-items:center}
+.tools{gap:8px}
+.stocks{justify-content:space-evenly;gap:clamp(9px,2vw,29px)}
+.counter{gap:5px;white-space:nowrap}
+.counter .ico{color:var(--gold);font-size:16px}
+.counter:first-child .ico{color:#ff9948}
+.counter:nth-child(2) .ico{color:var(--aqua)}
+.counter.low .ico,.counter.low{color:#ff997a}
+.counter span{font-size:13px;color:#e8dfc6}
+.counter strong{font:850 clamp(17px,1.95vw,24px)/1.1 system-ui;font-variant-numeric:tabular-nums}
+.headBtn{color:#ffe09e}
+#screen{min-height:0}
+.roadScreen{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;position:relative;background:#173945}
+.paper{position:relative;overflow:hidden;background:#d78653;border:solid var(--black);border-width:0 4px}
+.world{width:100%;height:100%}
+.paper:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffef9208 0px,#241c2709 1px,transparent 2px,transparent 4px);box-shadow:inset 0 0 55px #4317324a,inset 0 0 0 2px #ffefb159}
+.location,.square{cursor:pointer;touch-action:manipulation;outline:none}
+.location:focus-visible>rect:last-child,.square:focus-visible>rect:last-child{stroke:#fff6ae;stroke-width:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes march{to{stroke-dashoffset:-44}}
+@keyframes idle{50%{translate:0 -3px}}
+@keyframes flash{0%,40%{opacity:1}100%{opacity:0}}
+.spin{animation:spin 18s linear infinite}
+.march{animation:march 2.15s linear infinite}
+.party{animation:idle 1.7s ease-in-out infinite}
+.flash{animation:flash .46s ease-out both}
+.mapHelp{position:absolute;bottom:12px;left:14px;max-width:75%;font-size:14px;font-weight:700;color:#ffefcd;background:#173842eb;border:1px solid #d3a56c;box-shadow:0 2px #493432;padding:7px 13px;border-radius:5px;pointer-events:none}
+.gate{position:absolute;bottom:13px;right:13px;min-height:37px;color:#fff0bc;background:#1e4a54;border-color:#f7d593;font-size:14px}
+.areas{display:flex;align-items:stretch;justify-content:center;position:relative;border-top:3px solid #0f2631;border-bottom:2px solid #0d2630;background:#112f3b}
+.areas button,.tabs button,.mode button{box-shadow:none;border:0;border-radius:0;background:none;padding:7px 8px;font-size:15px;min-height:40px;color:#d2e2dc;flex:1;white-space:nowrap}
+.areas button{border-right:1px solid #40606b;letter-spacing:.06em}
+.areas button.active,.tabs button.active,.mode button.active,.chosen{color:#152f36;background:linear-gradient(#ffe09a,#efad57);box-shadow:inset 0 2px #ffedbf}
+.areas em{font:900 .87em system-ui;opacity:.8}
+.areas small{opacity:.77;font-size:.78em}
+.areas .ico{width:16px;height:16px}
+.dock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) auto;gap:var(--s);padding:14px var(--s) 16px;align-items:stretch;background:linear-gradient(#204854,#142f3a);border-top:2px solid #42636d}
+.manage{display:flex;align-items:stretch;gap:10px}
+.fleetBtn,.marketBtn{background:linear-gradient(#284c58,#193847);color:#ffedbf}
+.fleetBtn{flex:1;justify-content:space-around;padding:4px 10px;gap:6px}
+.profileArt{width:110px;max-width:48%;flex-shrink:1}
+.fleetBtn .profileArt{width:clamp(85px,10.8vw,145px)}
+.fleetBtn>div{text-align:left;white-space:nowrap;min-width:84px}
+.fleetBtn b{font-size:17px}
+.fleetBtn small{color:#cae4df;font-size:12px}
+.meter{margin:5px 0;display:block;width:100%;background:#112732;border:1px solid #10202b;height:9px;border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(#b4f0d6,#51c2ad)}
+.meter i.down{background:#ff8663}
+.marketBtn{min-width:76px;padding:5px 11px;gap:4px;flex-direction:column}
+.marketBtn .ico{width:29px;height:29px;color:#ffc670}
+.marketBtn span{white-space:nowrap}
+.next{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px}
+.where,.preview{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.where span{display:flex;align-items:center;gap:3px}
+.where{color:#feeac7;font-size:clamp(15px,1.85vw,22px)}
+.where .ico{color:#eca65a;width:1.18em}
+.where b{color:#fff5cf;font-size:1.12em}
+.preview{font-size:clamp(12px,1.35vw,15px);color:#b4d3d2}
+.preview span{font-size:.88em;color:#ffcb7d;background:#0e2f39;padding:3px 9px;border-radius:4px}
+.primary{font-size:18px;border:2px solid #ffa153;background:linear-gradient(#ff9b4b,#ed6528);box-shadow:0 4px #873c28,inset 0 2px #ffd083;color:#281d1d;font-weight:900;min-height:49px}
+.travel{padding:10px clamp(15px,2.2vw,31px);gap:13px;white-space:nowrap}
+.travel strong{font-size:clamp(23px,2.6vw,36px);letter-spacing:.07em}
+.travel small{font:800 16px system-ui;display:inline-flex;align-items:center;gap:1px}
+.travel>.ico{width:28px;height:28px}
+.combat{height:100%;display:grid;grid-template-rows:auto 1fr;background:#112d37;overflow:auto;overscroll-behavior:contain}
+.battleTop,.turn,.mode,.fightBody,.logLine,.fieldKey,.attributes,.unitInfo{display:flex;align-items:center}
+.battleTop{gap:var(--s);padding:9px var(--s) 11px;justify-content:space-between;white-space:nowrap;background:#0d2632}
+.turn{gap:12px;font-size:16px}
+.turn b{color:var(--gold);font-size:1.12em}
+.mode,.tabs{display:flex;min-width:min(40vw,470px);border-radius:8px;overflow:hidden;background:#234552;border:1px solid #537580}
+.mode button+.mode button,.tabs button+.tabs button{border-left:1px solid #456570}
+.retreat{color:#ffb590}
+.fightBody{gap:var(--s);padding:var(--s);align-items:stretch;min-height:0}
+.battleLeft{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.field{width:100%;aspect-ratio:1.6;min-height:0;flex-shrink:1;max-height:calc(100% - 85px);border:3px solid #091e29;outline:1px solid #6c6658;background:#1b4250;border-radius:8px;overflow:hidden}
+.battlefield{width:100%;height:100%}
+.fieldKey{justify-content:space-between;gap:6px;font-size:clamp(11px,1.25vw,14px);color:#d4ddd4}
+.fieldKey span{display:flex;align-items:center;gap:4px}
+.fieldKey span:before{content:"";width:11px;height:11px;border:1px solid #c0ab82;border-radius:3px;background:#575552}
+.fieldKey span:nth-child(2):before{background:#a99674}.fieldKey span:nth-child(3):before{background:#c87442}.fieldKey span:nth-child(4):before{background:#853e3c}
+.logLine{min-height:45px;color:#e8dbc1;justify-content:space-between;gap:8px;padding:3px 11px;background:#0b2530;border:1px solid #36545f;border-radius:7px;font-size:14px}
+.flat{min-height:34px;font-size:14px;padding:3px 8px;box-shadow:none;white-space:nowrap}
+.orders{width:clamp(280px,30vw,390px);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:auto;padding:2px 3px 9px}
+.acting,.targetCard{border:1px solid #476874;border-radius:10px;padding:10px;background:#214450}
+.unitInfo{gap:8px;justify-content:center}
+.unitInfo b{font-size:17px;color:#ffde92}
+.unitInfo small{margin-top:4px;color:#d6e1de}
+.unitInfo>div{flex:1}
+.unitInfo .meter{height:7px}
+.attributes{gap:4px;margin-top:7px;justify-content:space-between}
+.attributes>div{display:flex;flex:1;flex-direction:column;align-items:center;border-left:1px solid #48717e}
+.attributes>div:first-child{border-left:0}
+.attributes span{font-size:12px;color:#c3d6d8}
+.attributes b{font-size:17px;line-height:1.4}
+.targetCard{display:flex;align-items:center;gap:10px;background:#483336;border-color:#8e5e4b;padding:6px 11px}
+.targetCard .ico{color:#ffb48c}
+.targetCard .unitInfo{flex:1}
+.targetCard b{font-size:15px;display:inline}
+.targetCard small{font-size:12px;display:inline;margin-left:6px}
+.targetCard .meter{margin:5px 0 0}
+.fireControls,.priorities{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fireControls button{min-height:48px;justify-content:flex-start;padding:5px 8px;gap:8px;text-align:left}
+.fireControls small{font-size:11px;color:#dae2dd}
+.fireControls .ico{color:#f5c878}
+.moveActive{border-color:#7effed;background:#1f706d}
+.orders .tip{font-size:14px;line-height:1.5;color:#c1d3d1}
+.wide{width:100%}
+.priorities button{font-size:14px;padding:8px;min-height:47px}
+.priorities button:first-child{grid-column:1/-1}
+#veil{position:absolute;inset:0;z-index:12;display:grid;align-items:safe center;justify-items:center;overscroll-behavior:contain;overflow:auto;background:#061a26a6;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#veil[hidden],#toast[hidden]{display:none}
+#panel{width:min(570px,100%);align-self:safe center;background:#163847;border:2px solid #627981;box-shadow:0 10px 0 #0b2027,0 16px 38px #10202ac9,inset 0 0 0 2px #0f2832;border-radius:15px;overflow:hidden}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 19px 13px;background:linear-gradient(112deg,#21505b,#102e3c);border-bottom:2px solid #0e222c;box-shadow:0 2px #335760}
+h2{font-size:clamp(22px,3.4vmin,28px);letter-spacing:.05em}
+.panelHead small{color:#efb55d;letter-spacing:.1em;font-size:12px}
+.content{display:grid;gap:12px;padding:15px 19px 20px;grid-template-columns:minmax(0,1fr)}
+.content p,.content small{color:#c7dedf}
+.content p{font-size:15px;line-height:1.72}
+.content b{font-size:17px;color:var(--light)}
+.content small{margin-top:2px;line-height:1.48;font-size:14px}
+.info,.budget,.carSummary,.row{border:1px solid #41636c;border-radius:8px;background:#102d38;padding:11px 13px}
+.info{font-size:15px;line-height:1.6}
+.budget{display:flex;justify-content:space-between;padding:8px 12px;gap:8px}
+.facts{display:inline-flex;align-items:center;gap:5px;font-weight:850;white-space:nowrap}
+.facts .ico{color:var(--gold);width:20px;height:20px}
+.buttons,.seedEntry{display:flex;gap:8px}
+.buttons button{flex:1;white-space:nowrap;min-width:0;font-size:14px;padding-inline:12px}
+.info .buttons{margin-top:8px}
+.tabs{min-width:0}
+.tabs button{font-size:14px}
+.carSummary{display:flex;align-items:center;gap:12px}
+.carSummary .profileArt{width:172px}
+.carSummary>div{flex:1}
+.carSummary b{font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px}
+.row>div:first-child{flex:1;min-width:0;display:grid;text-align:left;align-items:center}
+.row>div:first-child:has(>.ico),.row.buyCar>div:first-child{grid-template-columns:auto 1fr;column-gap:10px}
+.row>div:first-child>.ico,.row .profileArt{grid-row:1/3;width:28px;height:auto;color:#f5bd68}
+.row .profileArt{width:84px;max-width:100%}
+.row>button,.row>.buttons{flex:none}
+.row small{font-size:13px}
+.row button{padding-inline:10px;white-space:nowrap;font-size:14px}
+.gold{background:linear-gradient(#ffd48b,#e99845);border-color:#ffd78e;color:#212d34;font-weight:850}
+.gold .ico{color:#203444;width:18px}
+.warn{color:#ffbc93}
+.choice{justify-content:space-between;min-height:64px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:1px}
+.choice .ico{grid-column:2;grid-row:1/3;color:var(--gold)}
+.vista{width:100%;height:auto;border-radius:8px}
+.seedEntry input{flex:1;border:1px solid #779099;background:#0a2531;font-size:19px;color:#ffe39c;border-radius:7px;min-width:0;padding:8px 12px}
+#toast{position:absolute;z-index:20;top:max(11%,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#0e2936ef;color:#fff0c6;border-radius:9px;border:1px solid #e1aa63;padding:10px 16px;max-width:90%;width:max-content;line-height:1.5;text-align:center;pointer-events:none;box-shadow:0 6px 22px #121d2999}
+
+@media(max-width:980px){
+ .counter span{display:none}
+ .tools,.stocks{gap:9px}
+ .counter{gap:4px}
+ .tools{gap:6px}
+ .identity{gap:5px}
+ .headBtn{padding-inline:9px}
+ .dock{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px}
+ .manage{gap:7px}
+ .marketBtn{padding-inline:7px;min-width:57px}
+ .fleetBtn{padding:5px 6px}
+ .fleetBtn b{font-size:15px}
+ .fleetBtn>div{min-width:72px}
+ .orders{gap:8px}
+ .fireControls{gap:7px}
+ .orders .tip{font-size:13px}
+ .travel{gap:6px}
+}
+@media(max-width:800px){
+ .headBtn span{display:none}
+ .brandMark{width:40px}
+ .counter strong{font-size:16px}
+ .counter .ico{width:18px}
+ .mode button{font-size:14px}
+ .where,.preview{gap:5px}
+}
+@media(max-aspect-ratio:1.05/1),(max-width:569px){
+ #game{max-width:none}
+ .roadScreen{grid-template-rows:minmax(0,1fr) auto auto}
+ .dock{grid-template-columns:minmax(0,1fr) auto;gap:9px 11px;padding:10px 13px 14px}
+ .next{align-items:flex-start;padding-left:4px;gap:5px}
+ .manage{grid-column:1/-1;height:67px}
+ .marketBtn{flex-direction:row;min-width:30%}
+ .fleetBtn .profileArt{width:108px}
+ .fleetBtn>div{min-width:43%}
+ .travel{padding:8px 16px;gap:8px}
+ .battleTop{padding-block:7px}
+ .fightBody{display:grid;grid-template-columns:1fr;align-items:start;gap:10px;grid-template-rows:auto auto;align-content:start}
+ .battleLeft{gap:6px}
+ .field{width:100%;max-height:none;flex:none;aspect-ratio:1.63}
+ .orders{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;overflow:visible;padding:0 0 10px}
+ .orders>*{grid-column:1/-1}
+ .acting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}
+ .acting>.attributes{width:45%;margin:0}
+ .acting .profileArt{width:72px}
+ .acting .unitInfo{min-width:42%}
+ .fireControls{grid-template-columns:repeat(3,1fr)}
+ .fireControls button{justify-content:center}
+ .targetCard{margin:0}
+ .targetCard .meter{display:none}
+ .targetCard{padding:5px 10px}
+ .priorities{grid-template-columns:1fr 1fr 1fr}
+ .priorities button:first-child{grid-column:auto}
+ .orders .tip{text-align:center}
+}
+@media(max-width:690px){
+ #head{display:grid;grid-template-columns:1fr auto;gap:8px 3px;padding:7px 10px 8px}
+ .stocks{grid-area:2/1/3/3;justify-content:space-between;gap:5px;padding:0 2px}
+ .tools{gap:6px}
+ .iconBtn,.headBtn{min-height:36px;min-width:36px;width:36px;height:36px;padding:4px}
+ .iconBtn .ico,.headBtn .ico{width:20px;height:20px}
+ .identity{gap:4px}
+ .identity small{display:none}
+ .brandMark{width:38px}
+ h1{font-size:18px;letter-spacing:.02em}
+ .headBtn span{display:none}
+ .counter strong{font-size:15px}
+ .paper{border-width:0}
+ .areas button{font-size:14px;gap:4px;min-height:36px}
+ .areas small{display:none}
+ .areas em{font-size:11px}
+ .mapHelp{font-size:12px;padding:5px 8px;bottom:8px;left:8px;max-width:73%}
+ .gate{bottom:7px;right:7px;min-height:34px;font-size:12px;gap:0;padding-inline:6px}
+ .dock{gap:9px 6px;padding:8px 9px 12px}
+ .manage{height:56px}
+ .fleetBtn .profileArt{width:90px}
+ .fleetBtn .meter{margin:2px 0;height:6px}
+ .fleetBtn{padding:3px 5px}
+ .fleetBtn small{font-size:11px}
+ .marketBtn{gap:5px;min-width:29%;font-size:15px}
+ .marketBtn .ico{width:24px}
+ .where{font-size:14px}
+ .preview{font-size:12px}
+ .preview span{padding:2px 5px}
+ .next{padding:0;white-space:normal;gap:4px}
+ .travel{padding:7px 12px;gap:5px;min-height:54px}
+ .travel strong{font-size:21px}
+ .travel small{font-size:14px}
+ .travel>.ico{display:none}
+ .turn span{display:none}
+ .mode{flex:1}
+ .mode button{font-size:14px;gap:3px;min-height:36px;padding:6px}
+ .mode button .ico{width:17px}
+ .turn{font-size:13px}
+ .retreat{font-size:13px;padding:7px;min-height:36px}
+ .battleTop{gap:8px;padding:7px}
+ .fightBody{padding:8px;gap:7px}
+ .field{border-width:2px}
+ .fieldKey{font-size:11px;gap:0}
+ .fieldKey span{gap:2px}
+ .fieldKey span:before{width:8px;height:8px}
+ .logLine{font-size:12px;padding:3px 5px;gap:5px;min-height:37px}
+ .flat{font-size:12px;min-height:32px;padding:2px 6px;gap:3px}
+ .orders{gap:7px}
+ .acting{padding:7px}
+ .acting .profileArt{display:none}
+ .attributes span{font-size:11px}
+ .attributes b{font-size:13px}
+ .acting>.attributes{width:55%}
+ .unitInfo b{font-size:14px}
+ .unitInfo small{font-size:12px;margin-top:2px}
+ .unitInfo .meter{margin:3px 0 0}
+ .fireControls button{font-size:14px;gap:5px;min-height:46px}
+ .fireControls .ico{width:18px}
+ .fireControls small{font-size:11px}
+ .orders .tip{font-size:12px}
+ .orders .primary{font-size:16px;min-height:46px}
+ .orders .priorities button{min-height:43px;font-size:13px;padding:4px}
+ #veil{padding:9px 7px max(16px,env(safe-area-inset-bottom))}
+ .panelHead{padding:10px 12px}
+ .content{padding:11px 11px 15px;gap:10px}
+ .budget{font-size:14px;padding:7px}
+ .budget .ico{width:17px}
+ .content b{font-size:15px}
+ .content p,.info{font-size:14px}
+ .content small{font-size:13px}
+ .row small{font-size:12px}
+ .row{padding:7px;gap:6px}
+ .row button{font-size:13px;padding-inline:8px;gap:4px;min-height:40px}
+ .row>div:first-child>.ico{width:22px}
+ .row>div:first-child:has(>.ico),.row.buyCar>div:first-child{column-gap:6px}
+ .row .profileArt{width:62px}
+ .tabs button{white-space:normal;font-size:13px;padding:5px 6px;min-height:38px}
+ .buttons button{font-size:13px;white-space:normal;padding:7px 6px}
+ .buttons{gap:6px}
+ .carSummary{padding:8px;gap:7px}
+ .carSummary .profileArt{width:35%}
+ .facts{gap:2px}
+ .facts .ico{width:16px}
+ #toast{font-size:14px}
+}
+@media(max-height:550px) and (min-width:570px){
+ #head{display:flex;gap:7px;padding:6px 9px 7px}
+ .identity small{display:none}
+ h1{font-size:17px}
+ .counter strong{font-size:14px}
+ .brandMark{width:31px}
+ .headBtn,.iconBtn{min-height:33px;height:33px;width:33px;padding:5px}
+ .iconBtn .ico,.headBtn .ico{width:18px;height:18px}
+ .roadScreen{grid-template-columns:minmax(0,1fr) minmax(198px,29%);grid-template-rows:minmax(0,1fr) auto}
+ .paper{grid-column:1;grid-row:1;height:100%}
+ .areas{grid-column:1;grid-row:2}
+ .areas button{font-size:13px;padding:6px 0;min-height:34px}
+ .areas small{display:none}
+ .dock{grid-row:1/3;grid-column:2;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto;gap:8px;padding:8px}
+ .manage{display:grid;grid-template-rows:auto auto;gap:6px}
+ .fleetBtn{padding:4px}
+ .marketBtn{flex-direction:row;font-size:14px;min-height:34px;padding:4px}
+ .marketBtn .ico{width:22px;height:22px}
+ .travel{min-height:46px}
+ .travel strong{font-size:20px}
+ .travel>.ico{display:none}
+ .where{font-size:14px}
+ .preview{font-size:12px}
+ .next{gap:3px}
+ .mapHelp{font-size:12px;padding:5px 10px;bottom:7px}
+ .gate{font-size:12px;min-height:30px;bottom:6px;padding:5px}
+ .battleTop{padding:4px 10px 6px}
+ .turn{font-size:13px}
+ .mode button,.retreat{font-size:13px;min-height:32px;padding-block:3px}
+ .fightBody{padding:6px;gap:7px}
+ .orders{width:34%;min-width:230px;gap:6px;justify-content:safe center}
+ .unitInfo b{font-size:13px}
+ .unitInfo small{font-size:11px}
+ .unitInfo .meter{margin:2px 0;height:5px}
+ .acting{padding:5px 8px}
+ .acting .profileArt{width:56px}
+ .acting .attributes{display:none}
+ .targetCard{padding:1px 5px}
+ .targetCard>.ico{width:15px}
+ .targetCard .meter{display:none}
+ .fireControls{grid-template-columns:repeat(3,1fr);gap:5px}
+ .fireControls button{font-size:12px;padding:4px 2px;min-height:34px;justify-content:center;gap:4px}
+ .fireControls small{display:none}
+ .priorities button{font-size:12px;min-height:32px;padding:5px}
+ .orders .tip{font-size:11px}
+ .orders .primary,.orders>.wide{min-height:36px;font-size:14px;padding:4px}
+ .fieldKey{display:none}
+ .logLine{min-height:30px;font-size:11px;padding:1px 6px}
+ .flat{min-height:27px;font-size:12px}
+ .battleLeft{gap:5px}
+ .field{max-height:calc(100% - 38px)}
+}
+@media(max-width:359px){
+ .tools{gap:4px}
+ .brandMark{width:30px}
+ h1{font-size:17px}
+ .iconBtn,.headBtn{width:33px;min-width:33px}
+ .travel{padding-inline:9px}
+ .preview,.fieldKey{font-size:10px}
+ .where{font-size:13px}
+ .mode button .ico{display:none}
+ .unitInfo b{font-size:12px}
+ .fireControls .ico{display:none}
+ .row .profileArt{width:48px}
+ .row>div:first-child>.ico{width:16px}
+ .row button{padding-inline:5px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.spin,.party,.march,.flash{animation:none}.flash{display:none}}
+
+@media(max-height:745px) and (max-width:569px){
+ #game[data-phase=battle] #head{display:flex;padding:2px 9px}
+ #game[data-phase=battle] .stocks{display:none}
+ #game[data-phase=battle] .iconBtn{height:31px;min-height:31px;width:34px}
+ .battleTop{padding:4px 8px}
+ .fightBody{gap:5px;padding:6px}
+ .battleLeft{gap:4px}
+ .logLine{min-height:30px;padding:2px 5px}
+ .flat{min-height:27px}
+ .orders{gap:6px}
+ .orders .tip{font-size:11px}
+ .targetCard{padding:2px 8px}
+ .orders .primary{min-height:42px}
+ .fireControls button{min-height:41px;padding:4px}
+ .acting{padding:4px 7px}
+}
+@media(max-height:660px) and (max-width:569px){
+ .orders .tip{display:none}
+ .fieldKey{display:none}
+}
+@media(max-height:610px) and (max-width:569px){
+ .field{max-height:32vh}
+ .fireControls button{min-height:38px}
+}
+
+/* Long field ledgers keep the return button within reach. */
+#panel{overflow:clip}
+.panelHead{position:sticky;top:0;z-index:2}
+.areas.frontier button{min-height:46px}
+.areas.frontier .ico{width:21px;height:21px;color:#f9bf62}
+.areas.frontier .levelUp{background:#125859;color:#bfffea}
+.areas.frontier .levelUp .ico{color:var(--aqua)}
+.chartWrap{width:min(100%,48vh);justify-self:center}
+.overview{width:100%;border-radius:11px;border:2px solid #ffe1a2}
+.atlasStop{cursor:pointer;touch-action:manipulation;outline:none}
+.atlasStop:hover,.atlasStop:focus-visible{filter:brightness(1.25)}
+.atlasStop:focus-visible>rect:last-child{stroke:var(--gold);stroke-width:4px}
+.districtName,.license,.guildLine{display:flex;gap:12px;align-items:center}
+.crest{display:inline-grid;place-items:center;align-self:center;border:2px solid #f9ce80;color:#fff3c9;border-radius:7px 7px 40% 40%;font-size:22px;font-weight:900;flex:none;width:42px;height:48px}
+.waypoints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.markStop{display:block;padding:8px 7px}
+.markStop small{font-size:13px}
+.guildLine>div,.license>div{min-width:0;flex:1}
+.guildLine button{font-size:14px;white-space:nowrap}
+.guildCard .meter{margin:10px 0}
+.guildCard>b{display:block;color:var(--gold);font-size:14px;margin-top:6px}
+.license .profileArt{width:22%}
+.portrait{width:62px;height:auto;flex:none}
+.licenceCard>.license+small{margin-top:6px}
+.licenceCard small b{font-size:14px;color:var(--gold)}
+.licenceCard.promote{border-color:#ebc67a;background:#193f47}
+.promote .markStop{background:linear-gradient(#226361,#175158);border-color:#72bbaa}
+.promote .markStop b,.hot{color:var(--gold)}
+.learning{border-top:1px dashed #50747a;padding-top:6px;margin-top:9px}
+.learning>small{margin-bottom:6px}
+.learning .markStop{display:flex;flex-direction:column;gap:0}
+.row.newHire>div:first-child{grid-template-columns:auto 1fr;column-gap:10px}
+.row.newHire .portrait,.row.newHire .crest{grid-row:1/3;width:42px}
+.bid{text-align:right;min-width:60px}
+.bid b,.fair{color:var(--aqua)}
+.quote small{line-height:1.55}
+@media(max-width:600px){
+ .areas.frontier button{padding:5px 2px;letter-spacing:0;gap:4px;min-height:42px}
+ .areas.frontier .ico{width:17px;height:17px}
+ .areas.frontier small{display:none}
+ .waypoints{gap:7px}
+ .markStop small,.guildLine small{font-size:12px}
+ .crest{font-size:19px;width:32px;height:38px}
+ .row.newHire .crest{width:32px}
+ .guildLine,.districtName,.license{gap:7px}
+ .guildLine button{font-size:12px;padding:5px 6px}
+ .guildCard,.licenceCard{padding:9px}
+ .portrait{width:50px}
+ .licenceCard .meter{margin:4px 0}
+ .row.newHire>div:first-child{column-gap:7px}
+ .info .buttons button{font-size:12px;padding:6px 5px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .chartWrap{width:min(100%,330px)}
+ .areas.frontier button{min-height:34px;padding:4px 0;font-size:13px}
+ .areas.frontier .ico{width:15px;height:15px}
+}
+.row .buttons [data-buy],.row .buttons [data-sell]{white-space:nowrap;min-width:49px}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<main id="game">
+  <div id="console">
+    <header id="head"></header>
+    <section id="screen"></section>
+  </div>
+  <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<script>
+(()=>{
+'use strict'
+// One ruleset for the offline game, travel samples and deterministic replays.
+// Nothing in this module depends on a DOM, wall clock or source of entropy.
+function makeRules(){
+const zones=[
+ {name:'赤壁峽地',short:'赤壁',land:'砂岩',boss:'boar',bossName:'銹牙車王',bossTip:'暴衝直線撞車，打壞車輪後改從側面開火。',cheap:0,
+ sites:['銅井鎮','斷橋場','遊騎營','風車丘','鍊輪城','紅砂水塔','斷齒隘','石門驛']},
+ {name:'白鷺鹽原',short:'白鷺',land:'鹽湖',boss:'kite',bossName:'白鷺長砲',bossTip:'高架砲越過巨石，貼到相鄰格讓它無法對你開砲。',cheap:1,
+ sites:['曬鹽埠','白帆灘','尖鹽營','裂鏡坪','燈鹵市','白鷺水塔','長砲岬','落潮站']},
+ {name:'青蘆三角洲',short:'青蘆',land:'溼地',boss:'croc',bossName:'鐵顎渡輪',bossTip:'從第一輪起，每隔三輪會掩護兩格內的友車。趁空檔集火。',cheap:2,
+ sites:['芒草港','綠沉船','棧橋營','舊漁渡','水輪鎮','青蘆水塔','鐵顎灣','蘆橋口']},
+ {name:'暮火盆地',short:'暮火',land:'火山',boss:'ember',bossName:'暮火列車',bossTip:'雙砲首領專挑傷車打，先瞄準它的火砲，再輪流掩護。',cheap:0,
+ sites:['煙囪城','熔砂坑','灰燼營','熱風口','赤爐鎮','暮火水塔','落日廠','歸潮門']}
+]
+const sites=[
+ {name:'大鎮',info:'加油、招募與裝備整修。'},
+ {name:'殘骸',info:'有旅人留下的貨箱。'},
+ {name:'敵營',info:'打贏護衛後可以收編一輛敵車。'},
+ {name:'奇遇',info:'巡路人留下了一封無線電留言。'},
+ {name:'商埠',info:'物價隨地區改變，適合出貨。'},
+ {name:'水塔',info:'帶 2 份零件，可以接通水塔。'},
+ {name:'首領',info:'路霸駐地，宜先修車和增援。'},
+ {name:'驛站',info:'補充油料，能沿公路進入下一區。'}
+]
+const goods=[
+ {name:'銅線',cost:15,icon:'coil'},
+ {name:'白鹽',cost:12,icon:'salt'},
+ {name:'淨水',cost:18,icon:'water'}
+]
+const crew=[
+ {name:'駕駛',tip:'熟悉基本駕駛與射擊。'},
+ {name:'阿澄',job:'技師',tip:'每場勝利後替各車修 3 點車體。'},
+ {name:'小岑',job:'領航員',tip:'本車機動 +1，穿越難行地面不減速。'},
+ {name:'米洛',job:'砲手',tip:'本車射擊威力 +2。'},
+ {name:'葉嬸',job:'護衛',tip:'本車裝甲 +1，能為兩格內友車擋擊。'}
+]
+const upgrades=[
+ {key:'weapon',name:'砲座',tip:'射擊 +2',icon:'aim'},
+ {key:'armor',name:'鋼板',tip:'耐久上限 +6，首級和三級裝甲 +1',icon:'shield'},
+ {key:'engine',name:'引擎',tip:'先手 +1，首級機動 +1，二級衝撞 +3',icon:'speed'}
+]
+// hull, armor, gun, range, move, initiative, mass, market price
+const model=(name,style,hp,armor,power,range,move,speed,mass,cost,tip,ability='')=>
+ ({name,style,hp,armor,power,range,move,speed,mass,cost,tip,ability})
+const cars={
+ pickup:model('橘背皮卡','pickup',32,2,10,5,2,4,3,64,'火力與裝甲均衡，能瞄準遠方零件。'),
+ buggy:model('風梭快車','buggy',23,1,8,4,4,7,1,49,'最早行動，能高速越過難行地。','nimble'),
+ tank:model('長鯨水罐','tank',43,3,8,4,2,2,5,87,'多載 4 份貨，厚裝甲適合掩護。','haul'),
+ mortar:model('蒼鷺砲車','mortar',25,1,11,7,2,3,2,93,'越過巨石射擊，距離小於兩格無法開砲。','arc'),
+ ram:model('撞角牽引','ram',34,2,8,3,3,5,4,75,'衝撞 +5 並減少自身損傷。','ram'),
+ van:model('木箱貨車','van',31,2,9,5,2,3,3,70,'多載 4 份貨，適合長途商運。','haul'),
+ boar:model('銹牙車王','ram',51,3,11,4,4,5,6,0,zones[0].bossTip,'ram'),
+ kite:model('白鷺長砲','mortar',43,2,15,8,3,4,4,0,zones[1].bossTip,'arc'),
+ croc:model('鐵顎渡輪','tank',67,4,13,5,2,3,6,0,zones[2].bossTip,'fort'),
+ ember:model('暮火列車','van',68,3,17,6,3,5,6,0,zones[3].bossTip,'hunter')
+}
+const models=['pickup','buggy','tank','mortar','ram','van']
+const W=8,H=5,limit=4,fuelCap=24
+const tileInfo=[
+ ['荒地','正常移動'],['柏油路','沿直線衝撞 +2'],['殘牆','車在格內，受射擊傷害 −3'],['難行地','進入需 2 點機動'],['巨石','阻擋車輛和直射']
+]
+const modes={quick:'快算',command:'指揮',tactical:'戰術'}
+const names={fire:'開火',tire:'瞄輪',gun:'瞄砲',ram:'衝撞',move:'機動',guard:'掩護'}
+const natural=n=>Number.isSafeInteger(n)&&n>=0
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const total=xs=>xs.reduce((a,b)=>a+b,0)
+const span=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+const copy=v=>JSON.parse(JSON.stringify(v))
+const zone=id=>Math.floor(id/8)
+const town=id=>id%8===0||id%8===4
+const siteName=(id,s)=>district(s,zone(id)).sites[id%8]
+const linkId=(a,b)=>Math.min(a,b)*128+Math.max(a,b)
+function hash(text){
+ let n=0x811c9dc5
+ for(const c of text)n=Math.imul(n^c.charCodeAt(0),16777619)
+ n=(n^(n>>>16))>>>0
+ return n||1515
+}
+const next=n=>(Math.imul(n,1664525)+1013904223)>>>0
+const stream=seed=>{let n=hash(seed);return ()=>((n=next(n))/4294967296)}
+function roll(s,n){
+ s.rng=next(s.rng)
+ return Math.floor(s.rng/4294967296*n)
+}
+const code=text=>String(text).trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,16)
+// The charter is a deterministic atlas. Mutable save data only holds the
+// consequences of play, never labels, terrain or an editable road graph.
+const guilds=[
+ {name:'赤砧工盟',short:'赤砧',seal:'砧',color:'#b24932',job:'清路',boon:'戰鬥勝利多得 1 零件',story:'工坊靠公路運料，願意替清剿遊騎的車隊多收一批殘件。'},
+ {name:'潮井公社',short:'潮井',seal:'井',color:'#167770',job:'送信',boon:'驛站與已通水的水塔多補 2 油',story:'守井人輪班維護沿線的抽油機，靠信使傳遞每一口井的水位。'},
+ {name:'金帆商行',short:'金帆',seal:'帆',color:'#865b19',job:'送貨',boon:'完成每份短途委託多得 16 枚',story:'帆車商人串起城與城之間的買賣，缺貨時得靠你搶先送達。'}
+]
+const cache=new Map()
+function chart(seed){
+ if(cache.has(seed))return cache.get(seed)
+ const r=stream(seed+'-HORIZON')
+ const shuffle=a=>{
+  for(let i=a.length-1;i;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a
+ }
+ const biome=[0,...shuffle([0,0,1,1,1,2,2,2,3,3,3])]
+ const guild=shuffle(span(12,i=>i%3)),industry=shuffle(span(12,i=>i%3))
+ const roots=shuffle('流螢 雲棲 白鷗 日輪 藍磯 赤梟 霧灣 藤壺 紙鳶 銀鯨 白樺 鐵砂 風鈴 古鐘 雙橋 月輪 塔松 星潮 橙花 黃蜂 藍釉 鏽燈 風信 灰塔'.split(' '))
+ const regions=biome.map((art,z)=>{
+  const base=zones[art],short=roots[z],port=roots[z+12]
+  const land=['峽谷','鹽原','河汊','熔谷'][art],cheap=industry[z]
+  const power=Math.min(3,Math.ceil(Math.min(z,12-z)/2))
+  return {...base,biome:art,short,cheap,faction:guild[z],name:short+land,power,
+   bossName:short+['撞角','長砲','鐵顎','列車'][art],
+   sites:[short+['城','鎮','港','鎮'][art],port+['橋','灘','渡','坑'][art],short+'營',short+['丘','坪','堤','巖'][art],
+    port+['市','埠','港','市'][art],short+'水塔',port+['隘','岬','灣','廠'][art],port+'驛']}
+ })
+ // Six express routes pair distant trading ports. Keeping the ring intact
+ // guarantees that even the longest route is navigable in both directions.
+ const ports=shuffle(span(6,i=>i+6))
+ for(let i=0;i<6;i++){
+  const j=ports[i]
+  if(j-i<3||j-i>9){
+   const k=ports.findIndex((p,x)=>x!==i&&p-i>=3&&p-i<=9&&j-x>=3&&j-x<=9)
+   if(k!==-1)[ports[i],ports[k]]=[ports[k],ports[i]]
+  }
+ }
+ for(let i=0;i<6;i++){regions[i].express=ports[i];regions[ports[i]].express=i}
+ const result={regions,links:buildRoads(seed,regions)}
+ if(cache.size>=24)cache.delete(cache.keys().next().value)
+ cache.set(seed,result)
+ return result
+}
+const district=(s,z=s.region)=>s?.world?chart(s.seed).regions[z]:zones[z]
+const landscape=s=>s.world?district(s).biome:s.region
+const roads=(seed,world=false)=>world?chart(seed).links:buildRoads(seed)
+function buildRoads(seed,regions){
+ const links=[],count=regions?regions.length:4
+ for(let z=0;z<count;z++){
+  const r=stream(seed+'-ROAD-'+z)
+  const segment=(a,b)=>{
+   const A=z*8+a,B=z*8+b
+   const kind=a===7||a===0?0:r()<.35?1:r()<.34?2:0
+   links.push({a:A,b:B,kind,fuel:kind===2?3:kind===1?2:1,key:linkId(A,B)})
+  }
+  for(const [a,b] of [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,7],[6,7]])segment(a,b)
+  segment(...(r()<.5?[1,4]:[0,3]))
+  segment(...(r()<.5?[2,5]:[3,7]))
+  if(r()<.7)segment(3,6)
+  if(regions&&r()<.58)segment(4,5)
+  const A=z*8+7,B=(z*8+8)%(count*8)
+  links.push({a:A,b:B,kind:0,fuel:2,key:linkId(A,B)})
+  if(regions&&z<6){
+   const a=z*8+4,b=regions[z].express*8+4
+   links.push({a,b,kind:3,fuel:4,key:linkId(a,b)})
+  }
+ }
+ return links
+}
+function neighbors(s){
+ return roads(s.seed,s.world).filter(e=>e.a===s.at||e.b===s.at)
+  .map(e=>({...e,id:e.a===s.at?e.b:e.a}))
+}
+// One turn is played at a time. Work backwards from each destination to
+// give every starting point the same remaining itinerary, including ties.
+// Once adjacent the player always takes the direct road they selected.
+const itineraries=new WeakMap()
+function frontierRoute(s,dest){
+ const map=chart(s.seed),n=s.seen.length
+ if(!itineraries.has(map))itineraries.set(map,new Map())
+ const plans=itineraries.get(map)
+ if(!plans.has(dest)){
+  const dist=Array(n).fill(Infinity),open=new Set(span(n,i=>i)),via=[]
+  const direct=new Set()
+  dist[dest]=0
+  while(open.size){
+   const cur=[...open].reduce((a,b)=>dist[b]<dist[a]?b:a)
+   open.delete(cur)
+   for(const e of map.links){
+    if(e.a!==cur&&e.b!==cur)continue
+    const from=e.a===cur?e.b:e.a
+    if(!open.has(from)||direct.has(from))continue
+    const d=dist[cur]+e.fuel
+    if(d<dist[from]){dist[from]=d;via[from]=cur}
+    if(cur===dest)direct.add(from)
+   }
+  }
+  plans.set(dest,via)
+ }
+ const path=[],via=plans.get(dest)
+ for(let id=s.at;id!==dest;id=via[id])path.push(via[id])
+ return path
+}
+function pathTo(s,dest){
+ if(!natural(dest)||dest>=s.seen.length||s.at===dest)return []
+ if(s.world)return frontierRoute(s,dest)
+ if(neighbors(s).some(e=>e.id===dest))return [dest]
+ const dist=Array(s.seen.length).fill(Infinity),open=new Set(span(s.seen.length,i=>i)),prev=[]
+ dist[s.at]=0
+ const edges=roads(s.seed,s.world)
+ while(open.size){
+  const cur=[...open].reduce((a,b)=>dist[b]<dist[a]?b:a)
+  if(cur===dest)break
+  open.delete(cur)
+  for(const e of edges){
+   if(e.a!==cur&&e.b!==cur)continue
+   const id=e.a===cur?e.b:e.a
+   const d=dist[cur]+e.fuel
+   if(dist[id]>d){dist[id]=d;prev[id]=cur}
+  }
+ }
+ const path=[]
+ for(let id=dest;id!==s.at&&prev[id]!==undefined;id=prev[id])path.unshift(id)
+ return path
+}
+function route(s,dest){
+ const path=pathTo(s,dest),edges=roads(s.seed,s.world)
+ let from=s.at,fuel=0,risk=0
+ for(const id of path){
+  fuel+=edges.find(e=>e.key===linkId(from,id)).fuel
+  if(id%8===2||id%8===6&&(!s.world||!s.contracts.bosses[zone(id)]))risk++
+  from=id
+ }
+ return {path,fuel,risk,days:path.length}
+}
+function car(id,type,pilot=0,bonus=0){
+ const a={id,type,pilot,weapon:0,armor:0,engine:0,broken:0,bonus}
+ a.hp=baseHP(a)
+ return a
+}
+const baseHP=c=>cars[c.type].hp+6*c.armor+4*c.bonus
+function stats(v){
+ const data=cars[v.type],max=baseHP(v),worn=v.hp>0&&v.hp<=max/2
+ const wheels=!!(v.broken&1),gun=!!(v.broken&2)
+ return {
+  max,worn,wheels,gun,
+  power:Math.max(2,data.power+v.weapon*2+2*learned(v,0)+2*learned(v,5)+(v.pilot===3?2:0)+v.bonus-(gun?4:0)-(worn?1:0)),
+  plate:data.armor+learned(v,2)+Math.ceil(v.armor/2)+(v.pilot===4?1:0),
+  range:Math.max(2,data.range+learned(v,3)-(gun?1:0)),
+  move:Math.max(1,data.move+learned(v,1)+(v.engine?1:0)+(v.pilot===2?1:0)-(wheels?2:0)),
+  speed:Math.max(0,data.speed+learned(v,1)+learned(v,5)+v.engine-(wheels?3:0)-(worn?1:0)),
+  mass:data.mass,
+  min:data.ability==='arc'?2:1,
+  arc:data.ability==='arc',
+  nimble:data.ability==='nimble'||v.pilot===2,
+  ram:data.ability==='ram',shield:v.pilot===4||data.ability==='fort'?2:1
+ }
+}
+// Each driver retains their own experience and training when moved to a
+// different vehicle or left at the depot. Combat units snapshot learned skills.
+const drivers=['阿杏','老秦','阿墨','朵朵',...crew.slice(1).map(c=>c.name)]
+const grades=[3,10,22,40,65,96]
+const lessons=[
+ [['穩射','本車射擊威力 +2'],['綁貨','車隊貨位 +2']],
+ [['急轉','本車機動與先手各 +1'],['撿料','每場勝利多得 1 零件']],
+ [['鋼骨','本車裝甲 +1'],['識途','每走 3 段路回收 1 油']],
+ [['校準','本車射程 +1'],['仲介','完成短途委託多得 12 枚']],
+ [['搶修','戰後替所有車修 2 點耐久'],['順風','每座驛站或已通水水塔多補 1 油']],
+ [['熟手','本車射擊威力 +2、先手 +1'],['頭家','全隊出貨單價 +1，至多 +2']]
+]
+const role=id=>Math.max(0,id-3)
+const learned=(v,n,choice=0)=>v.skills?.[n]===choice?1:0
+const talent=(s,n,choice=1)=>s.world?total(s.fleet.map(v=>learned(v,n,choice))):0
+const ready=m=>m.xp>=grades[m.skills.length]
+function staff(s,v,n){
+ const data=s.world.members[n]
+ v.member=n;v.skills=data.skills.slice();v.pilot=role(n)
+}
+function addCar(s,v){
+ if(s.world)staff(s,v,s.world.members.findIndex((m,n)=>m.hired&&!s.fleet.some(c=>c.member===n)))
+ s.fleet.push(v)
+}
+function assign(s,id,n){
+ const v=own(s,id)
+ if(!s.world||!available(s)||!v||!natural(n)||n>=drivers.length||n===v.member)return false
+ const m=s.world.members[n],t=s.fleet.find(c=>c.member===n)
+ if(!m.hired&&s.credits<24)return false
+ if(!t&&total(s.cargo)>room(s)+2*(learned(m,0,1)-learned(v,0,1)))return false
+ if(!m.hired){m.hired=true;s.credits-=24}
+ if(t)staff(s,t,v.member)
+ staff(s,v,n)
+ note(s,drivers[n]+'接手'+cars[v.type].name+'。')
+ return true
+}
+function study(s,n,pick){
+ if(!s.world||s.phase!=='map'||!natural(n)||n>=drivers.length||![0,1].includes(pick))return false
+ const m=s.world.members[n]
+ if(!m.hired||!ready(m))return false
+ m.skills.push(pick)
+ const v=s.fleet.find(c=>c.member===n)
+ if(v)staff(s,v,n)
+ note(s,drivers[n]+'習得「'+lessons[m.skills.length-1][pick][0]+'」。')
+ return true
+}
+function earn(s,amount,units=s.fleet.filter(c=>c.hp)){
+ if(!s.world)return
+ for(const v of units){
+  const m=s.world.members[v.member],prev=ready(m)
+  m.xp+=amount
+  if(!prev&&ready(m))note(s,drivers[v.member]+'能學新本領了，到「車手」選專長。')
+ }
+}
+function create(input='SAND-81',frontier=false){
+ const seed=code(input)||'SAND-81'
+ const s={version:1,seed,day:1,region:0,at:0,credits:100,fuel:18,parts:4,cargo:[0,0,0],
+  fleet:[car(1,'pickup'),car(2,'buggy')],nextId:3,
+  contracts:{main:false,towers:[false,false,false,false],bosses:[false,false,false,false],jobs:0,cycles:0,task:null},
+  seen:span(32,i=>i===0?1:0),rng:hash(seed+'-TRAVEL'),phase:'map',mode:'quick',target:null,
+  battle:null,reward:null,event:null,report:null,victories:0,notes:['第一天 · 從銅井鎮出發。'],sound:false}
+ if(frontier){
+  s.version=2
+  s.seen=span(96,i=>i===0?1:0)
+  s.contracts.towers=Array(12).fill(false);s.contracts.bosses=Array(12).fill(false)
+  s.world={standing:[0,0,0],pledged:null,meeting:0,cost:[0,0,0],legs:0,
+   members:span(8,i=>({hired:i<4,xp:0,skills:[]})),
+   stock:span(24,j=>span(3,i=>baseline(seed,4*j,i)))}
+  s.fleet.forEach((v,n)=>staff(s,v,n))
+  s.notes=['第一天 · '+siteName(0,s)+'的電台接通了。打開全境選路，或先在市集挑批特產。']
+ }
+ return s
+}
+function note(s,text){
+ s.notes.unshift('第 '+s.day+' 天 · '+text)
+ if(s.notes.length>10)s.notes.length=10
+}
+const room=s=>6+2*talent(s,0)+total(s.fleet.map(c=>cars[c.type].ability==='haul'?4:0))
+const available=s=>s.phase==='map'&&town(s.at)
+const own=(s,id)=>s.fleet.find(v=>v.id===id)
+const worn=v=>v.hp<baseHP(v)||v.broken!==0
+// A city can be influenced by commerce, public work and competing petitions.
+const guildAt=(s,at=s.at)=>district(s,zone(at)).faction
+const level=points=>points<0?'冷淡':points>=8?'盟友':points>=3?'熟客':'初識'
+const boon=(s,id)=>s.world?.pledged===id&&s.world.standing[id]>=3
+function reputation(s,id,amount){
+ const w=s.world
+ if(!w)return
+ const old=w.standing[id],next=clamp(old+amount,-3,12)
+ if(old===next)return
+ w.standing[id]=next
+ if(w.pledged===id&&next<3)w.pledged=null
+ note(s,guilds[id].short+'聲望 '+(next>old?'+':'')+(next-old)+'，目前 '+next+' · '+level(next)+'。')
+}
+function audience(s,guest=false){
+ if(!s.world||!available(s)||s.day<s.world.meeting||s.credits<12)return false
+ const i=guildAt(s),j=(i+1)%3
+ s.credits-=12;s.world.meeting=s.day+4
+ reputation(s,guest?j:i,3);reputation(s,guest?i:j,-1)
+ if(guest)s.parts+=2
+ else s.fuel=Math.min(fuelCap,s.fuel+6)
+ return true
+}
+function pledge(s,id){
+ if(!s.world||!available(s)||!natural(id)||id>2||s.world.pledged===id||s.world.standing[id]<3)return false
+ const prev=s.world.pledged
+ if(prev!==null)reputation(s,prev,-1)
+ s.world.pledged=id
+ note(s,'掛上'+guilds[id].name+'的旗號。')
+ return true
+}
+function wages(s,t=s.contracts.task){
+ if(!s.world)return t.price
+ return t.price+(s.world.standing[guildAt(s,t.from)]>=8?20:0)+(boon(s,2)?16:0)+talent(s,3)*12
+}
+// Stock moves one unit per transaction. Production and consumption converge
+// toward local inventory levels. A rotating six-day dispatch shifts demand.
+function baseline(seed,at,i){
+ const home=chart(seed).regions[zone(at)].cheap===i,port=at%8===4
+ return (home?port?13:17:port?2:5)+hash(seed+'-STORE-'+at+'-'+i)%3
+}
+function pulse(seed,day,at,i){
+ const n=hash(seed+'-TIDE-'+at+'-'+Math.floor((day-1)/6))%9
+ return n===i?'急需':n===3+i?'豐收':''
+}
+function advance(s,days=1){
+ if(!s.world){s.day+=days;return}
+ for(let n=0;n<days;n++){
+  s.day++
+  for(let j=0;j<24;j++)for(let i=0;i<3;i++){
+   const goods=s.world.stock[j],at=j*4,news=pulse(s.seed,s.day,at,i)
+   const target=clamp(baseline(s.seed,at,i)+(news==='急需'?-5:news==='豐收'?5:0),1,20)
+   if((s.day+j+i)%2===0||news||goods[i]===0||s.day%2===0&&s.contracts.towers[zone(at)]&&goods[i]<target)
+    goods[i]+=Math.sign(target-goods[i])
+  }
+ }
+}
+function useCargo(s,i,n){
+ if(s.world)s.world.cost[i]-=Math.round(s.world.cost[i]*n/s.cargo[i])
+ s.cargo[i]-=n
+}
+function price(s,id,at=s.at){
+ if(s.world){
+  const city=town(at)?at:8*zone(at),stock=s.world.stock[city/4][id]
+  const wave=pulse(s.seed,s.day,city,id),local=district(s,zone(city)).cheap===id
+  const base=goods[id].cost+9-stock+(wave==='急需'?6:wave==='豐收'?-3:0)+(local?-1:1)
+  const r=s.world.standing[guildAt(s,city)]
+  const buy=Math.max(5,base-(r>=3?1:r<0?-2:0))
+  const sell=Math.max(1,Math.max(1,base-5)+Math.min(2,talent(s,5))+(r>=8?1:r<0?-1:0))
+  return {buy,sell,stock,trend:wave||(!stock?'缺貨':stock<=4?'求購':stock>=14?'盛產':'平穩')}
+ }
+ const local=district(s).cheap===id
+ const trade=town(s.at)&&s.at%8===4
+ const factor=local?(trade?.76:.63):trade?1.5:1.2
+ const drift=hash(s.seed+':'+s.at+':'+id+':'+Math.floor((s.day-1)/4))%5-2
+ const buy=Math.round(goods[id].cost*factor)+drift
+ return {buy,sell:Math.max(1,buy-3)}
+}
+const fuelPrice=s=>s.at%8===0?2:3
+function trade(s,id,buy=true){
+ if(!available(s)||!natural(id)||id>2)return false
+ const p=price(s,id)
+ if(buy){
+  if(s.credits<p.buy||total(s.cargo)>=room(s)||p.stock===0)return false
+  s.credits-=p.buy;s.cargo[id]++
+  if(s.world){s.world.stock[s.at/4][id]--;s.world.cost[id]+=p.buy}
+ }else{
+  if(!s.cargo[id])return false
+  s.credits+=p.sell;useCargo(s,id,1)
+  if(s.world)s.world.stock[s.at/4][id]=Math.min(20,p.stock+1)
+ }
+ return true
+}
+function buy(s,what){
+ if(!available(s))return false
+ if(what==='fuel'){
+  const n=Math.min(6,fuelCap-s.fuel,Math.floor(s.credits/fuelPrice(s)))
+  if(!n)return false
+  s.credits-=n*fuelPrice(s);s.fuel+=n
+ }else if(what==='parts'){
+  if(s.credits<8)return false
+  s.credits-=8;s.parts++
+ }else if(what==='work'){
+  advance(s);s.credits+=9;s.fuel=Math.min(fuelCap,s.fuel+4);s.parts++
+  note(s,'替鎮上運水，換得 9 枚、4 油與 1 零件。')
+ }else return false
+ return true
+}
+const fee=v=>Math.ceil((baseHP(v)-v.hp)/2)+(v.broken?3:0)
+function service(s,id,field=false){
+ const v=own(s,id)
+ if(!v||s.phase!=='map'||!worn(v))return false
+ if(field){
+  if(!s.parts)return false
+  s.parts--;v.hp=Math.min(baseHP(v),v.hp+13)
+ }else{
+  if(!available(s)||s.credits<fee(v))return false
+  s.credits-=fee(v);v.hp=baseHP(v)
+ }
+ v.broken=0
+ return true
+}
+function allFee(s){return total(s.fleet.map(fee))}
+function overhaul(s){
+ if(!available(s)||!allFee(s)||s.credits<allFee(s))return false
+ for(const c of s.fleet)service(s,c.id)
+ return true
+}
+function upgradeCost(v,key){
+ if(!upgrades.some(u=>u.key===key)||v[key]>=(key==='engine'?2:3))return null
+ return {price:[18,35,59][v[key]],parts:[1,2,3][v[key]]}
+}
+function tune(s,id,key){
+ const v=own(s,id)
+ if(!available(s)||!v||!v.hp)return false
+ const cost=upgradeCost(v,key)
+ if(!cost||s.credits<cost.price||cost.parts>s.parts)return false
+ s.credits-=cost.price;s.parts-=cost.parts
+ v[key]++
+ if(key==='armor')v.hp+=6
+ return true
+}
+function recruit(s,id,pilot){
+ if(s.world)return natural(pilot)&&pilot>0&&pilot<crew.length&&assign(s,id,pilot+3)
+ const v=own(s,id)
+ if(!available(s)||!v||!natural(pilot)||pilot>=crew.length||s.credits<24||!pilot||pilot===v.pilot)return false
+ s.credits-=24;v.pilot=pilot
+ return true
+}
+function acquire(s,type){
+ if(!available(s)||!models.includes(type)||s.fleet.length>=limit||s.credits<cars[type].cost)return false
+ s.credits-=cars[type].cost;addCar(s,car(s.nextId++,type))
+ return true
+}
+const retireValue=v=>Math.floor(cars[v.type].cost*.42)+(v.weapon+v.armor+v.engine)*5
+function retire(s,id){
+ const v=own(s,id)
+ if(!available(s)||!v||s.fleet.length<=1||!s.fleet.some(t=>t.id!==id&&t.hp))return false
+ if(total(s.cargo)>room(s)-(cars[v.type].ability==='haul'?4:0)-2*learned(v,0,1))return false
+ s.credits+=retireValue(v);s.fleet=s.fleet.filter(c=>c!==v)
+ return true
+}
+
+
+// An optional campaign, plus local jobs that can be completed in any order
+// relative to it. Repair and victory stamps also count before signing up.
+const signed=s=>s.contracts
+const progress=s=>signed(s).towers.filter(Boolean).length+signed(s).bosses.filter(Boolean).length
+function tasks(s){
+ const at=s.at,base=8*s.region
+ const next=at===base?base+4:base
+ const distant=s.world&&at%8===4?district(s).express*8+4:(base+8)%(s.world?96:32)
+ return [
+  {kind:'letter',from:at,to:next,price:34,title:'給商會的信',tip:'順路送到'+siteName(next,s)+'，不用準備貨物。'},
+  {kind:'camp',from:at,to:base+2,price:58,title:'清理營地',tip:'到'+siteName(base+2,s)+'打贏一場守衛戰。'},
+  {kind:'ore',from:at,to:distant,price:97,title:'跨區送貨',tip:'送 2 份'+goods[district(s).cheap].name+'到'+siteName(distant,s)+'，從貨艙扣除。',item:district(s).cheap}
+ ]
+}
+function take(s,n){
+ if(!available(s)||s.contracts.task||!natural(n)||n>2)return false
+ s.contracts.task=tasks(s)[n];s.target=s.contracts.task.to
+ note(s,'接下「'+s.contracts.task.title+'」。')
+ return true
+}
+function cancel(s){
+ if(s.phase!=='map'||!s.contracts.task)return false
+ if(s.target===s.contracts.task.to)s.target=null
+ s.contracts.task=null
+ return true
+}
+function deliver(s,victory=false){
+ const t=s.contracts.task
+ if(!t||s.at!==t.to||(t.kind==='camp'&&!victory))return false
+ if(t.kind==='ore'){
+  if(s.cargo[t.item]<2)return false
+  useCargo(s,t.item,2)
+  if(s.world){
+   const stock=s.world.stock[s.at/4]
+   stock[t.item]=Math.min(20,stock[t.item]+2)
+  }
+ }
+ const reward=wages(s,t)
+ s.credits+=reward;s.contracts.jobs++;s.contracts.task=null
+ if(s.world){
+  const g=guildAt(s,t.from),bonus=['camp','letter','ore'][g]===t.kind
+  reputation(s,g,bonus?3:2);earn(s,3)
+ }
+ note(s,'辦妥「'+t.title+'」，收到 '+reward+' 枚。')
+ return true
+}
+function campaign(s){
+ if(s.phase!=='map')return false
+ const c=s.contracts
+ if(!c.main){
+  c.main=true;note(s,'接下長途委託「逐水公路」。')
+  return true
+ }
+ if(progress(s)!==c.towers.length*2||!town(s.at))return false
+ c.cycles++;c.towers.fill(false);c.bosses.fill(false);c.main=false
+ s.credits+=s.world?720:240;s.fuel=fuelCap;s.parts+=s.world?24:8
+ s.phase='report';s.report='water'
+ note(s,(s.world?'十二':'四')+'區通水！交付第 '+c.cycles+' 份逐水公路委託。')
+ return true
+}
+function tower(s){
+ if(s.phase!=='map'||s.at%8!==5||s.contracts.towers[s.region]||s.parts<2)return false
+ s.parts-=2;s.contracts.towers[s.region]=true;s.credits+=22
+ s.fuel=Math.min(fuelCap,s.fuel+5)
+ if(s.world){reputation(s,guildAt(s),2);earn(s,3)}
+ note(s,siteName(s.at,s)+'恢復供水，獲 22 枚與 5 油。')
+ return true
+}
+const events=[
+ {title:'崖下的綠箱',img:'crate',story:'紅色路標下有一只繫著帆布的舊工具箱，旁邊倒著兩桶備用油。',options:[
+  ['取備用油','補充 6 油',{fuel:6}],['拆下工具','拿到 3 零件',{parts:3}]]},
+ {title:'迷途的修理工',img:'tech',story:'有人沿著鐵軌推著壞車走。她願意用手藝換車隊送她回家。',options:[
+  ['借她一座位','耗時一天，全隊回復 14 耐久並解除故障',{day:1,heal:14}],['標出回鎮的路','得到 1 零件和 8 枚',{parts:1,money:8}]]},
+ {title:'落日拍賣',img:'crate',story:'收音機喊出最後一批貨的價錢。小販指著畫有水滴的木箱。',options:[
+  ['買下兩桶水','花 10 枚，占 2 貨位',{money:-10,item:2,count:2}],['幫忙收帳','得到 12 枚',{money:12}]]},
+ {title:'架空的棧橋',img:'tower',story:'山洪沖走了兩條鋼板。另一頭的村民正等著救援。',options:[
+  ['補橋','花 1 零件，收 25 枚與 3 油',{parts:-1,money:25,fuel:3}],['沿河找舊路','耗時一天，回收 2 零件',{day:1,parts:2}]]},
+ {title:'無主的貨車',img:'truck',story:'撤走的商隊在車窗留了便條，願意把這輛木箱貨車交給修得好它的人。',options:[
+  ['拖回來修','花 2 零件，收編半耐久貨車',{parts:-2,car:'van'}],['帶走貨斗','得到 2 零件與 9 枚',{parts:2,money:9}]]},
+ {title:'追著沙塵跑',img:'speed',story:'公路車手想和小橘號來場繞旗賽。只要快車能上路，就有機會贏。',options:[
+  ['派風梭參賽','需正常風梭，花 2 油，得 41 枚',{fuel:-2,need:'buggy',money:41}],['當計時員','得到 9 枚與 2 油',{money:9,fuel:2}]]},
+ {title:'偷油的獵手',img:'ambush',story:'眼前一輛車正把運輸車的油倒進自己的桶裡。',options:[
+  ['攔下獵手','與小隊交戰，勝利後可收編敵車',{battle:true}],['用無線電示警','收到報信費 8 枚',{money:8}]]},
+ {title:'帳棚下的琴聲',img:'camp',story:'旅人邀你留下過夜。晚餐桌旁還有一張用零件當籌碼的牌桌。',options:[
+  ['留下休息','耗時一天，全隊回復 10 耐久並解除故障',{day:1,heal:10}],['幫忙裝箱','帶走 2 份銅線，占 2 貨位',{item:0,count:2}]]},
+ {title:'沿岸雪白',img:'salt',story:'鹽工在風裡招手，打算用今天第一批收成換走老舊的銅線。',options:[
+  ['換一車鹽','交 1 銅線，得到 3 白鹽',{consume:0,item:1,count:3}],['幫忙推車','帶走 2 油與 1 零件',{fuel:2,parts:1}]]},
+ {title:'蘆葦電台',img:'tower',story:'修好天線就能讓三角洲的船家聽到明天的水位。',options:[
+  ['接上銅線','交 1 銅線，得到 34 枚與 2 零件',{consume:0,money:34,parts:2}],['轉播預報','得到 14 枚',{money:14}]]},
+ {title:'灰燼列車',img:'truck',story:'一列慢車困在黑色沙丘上。牽引車或水罐車才能拉動它。',options:[
+  ['試著拖車','需撞角或長鯨，耗 1 油，得到 3 零件和 43 枚',{heavy:true,fuel:-1,money:43,parts:3}],['留盞信號燈','得到 2 油',{fuel:2}]]},
+ {title:'風力充油站',img:'tower',story:'趁風機還在轉，附近的抽油機能再給車隊幾桶燃油。',options:[
+  ['加滿油','耗時一天，加滿 24 油',{day:1,fuel:24}],['借走工具','帶走 2 零件',{parts:2}]]}
+]
+function encounter(s,id){
+ const kind=id%8,n=s.seen[id],z=zone(id)
+ if(town(id))return {key:'town',label:'城鎮',tip:sites[kind].info}
+ if(s.world&&kind===6&&s.contracts.bosses[z])return {key:'safe',label:'通行哨',tip:'首領已退去，本輪可以安全通過。'}
+ if(kind===2||kind===6)return {key:'battle',boss:kind===6,label:kind===6?district(s,z).bossName:'遊騎小隊',tip:kind===6?district(s,z).bossTip:sites[kind].info}
+ if(kind===5)return {key:'tower',label:'水塔',tip:s.contracts.towers[z]?'水塔已接通，可補充 3 油。':sites[kind].info}
+ if(kind===7)return {key:'gate',label:'跨區驛站',tip:sites[kind].info}
+ const event=n===0&&kind===1?[0,8,9,10][s.world?district(s,z).biome:z]:(hash(s.seed+':event:'+id)+n*5)%events.length
+ return {key:'event',event,label:events[event].title,tip:events[event].story}
+}
+function canChoose(s,index){
+ if(s.phase!=='event'||!natural(index))return false
+ const opt=events[s.event]?.options[index]
+ if(!opt)return false
+ const e=opt[2]
+ if(e.heavy&&!s.fleet.some(v=>v.hp&&['ram','tank'].includes(v.type)))return false
+ if(e.need&&!s.fleet.some(v=>v.hp&&v.type===e.need))return false
+ if(e.car&&s.fleet.length>=limit)return false
+ if(e.consume!==undefined&&!s.cargo[e.consume])return false
+ if(e.item!==undefined&&total(s.cargo)+(e.count||1)-(e.consume===undefined?0:1)>room(s))return false
+ return s.fuel+(e.fuel||0)>=0&&s.parts+(e.parts||0)>=0&&s.credits+(e.money||0)>=0
+}
+function choose(s,index){
+ if(!canChoose(s,index))return false
+ const evt=events[s.event],opt=evt.options[index],e=opt[2]
+ s.event=null;s.phase='map'
+ s.fuel=Math.min(fuelCap,s.fuel+(e.fuel||0));s.parts+=e.parts||0;s.credits+=e.money||0;advance(s,e.day||0)
+ if(e.consume!==undefined)useCargo(s,e.consume,1)
+ if(e.item!==undefined){
+  s.cargo[e.item]+=e.count||1
+  if(s.world&&e.money<0)s.world.cost[e.item]-=e.money
+ }
+ if(e.heal)for(const v of s.fleet){v.hp=Math.min(baseHP(v),v.hp+e.heal);v.broken=0}
+ if(e.car){
+  const v=car(s.nextId++,e.car);v.hp=Math.ceil(v.hp/2);addCar(s,v)
+ }
+ note(s,evt.title+' · '+opt[0]+'。')
+ if(e.battle)startFight(s,false)
+ return true
+}
+function travel(s,id){
+ if(s.phase!=='map')return false
+ const edge=neighbors(s).find(e=>e.id===id)
+ if(!edge||s.fuel<edge.fuel)return false
+ const e=encounter(s,id)
+ s.at=id;s.region=zone(id);advance(s);s.fuel-=edge.fuel;s.seen[id]++
+ if(s.world){
+  s.world.legs++;earn(s,1)
+  if(s.world.legs%3===0)s.fuel=Math.min(fuelCap,s.fuel+talent(s,2))
+ }
+ if(s.target===id)s.target=null
+ note(s,'抵達'+siteName(id,s)+'，花費 '+edge.fuel+' 油。')
+ deliver(s)
+ if(e.key==='battle')startFight(s,e.boss)
+ if(e.key==='event'){s.phase='event';s.event=e.event}
+ if(e.key==='gate'||(e.key==='tower'&&s.contracts.towers[s.region]))s.fuel=Math.min(fuelCap,s.fuel+refill(s))
+ return true
+}
+const refill=s=>3+(boon(s,1)?2:0)+talent(s,4)
+// Roadside assistance always works, even with zero credits or no moving car.
+function returnTown(s,why){
+ s.at=s.region*8;advance(s,2);s.credits=Math.max(0,s.credits-12)
+ s.fuel=Math.max(s.fuel,7);s.parts=Math.max(s.parts,1);s.seen[s.at]++
+ for(const v of s.fleet){v.hp=Math.max(v.hp,Math.ceil(baseHP(v)*.5));v.broken=0}
+ if(s.target===s.at)s.target=null
+ s.phase='report';s.report=why;s.battle=null;s.reward=null;s.event=null
+ note(s,(why==='loss'?'交鋒失利':why==='retreat'?'主動撤離':'呼叫救援')+'，回到'+siteName(s.at,s)+'。')
+}
+function rescue(s){
+ if(s.phase!=='map')return false
+ returnTown(s,'tow');return true
+}
+function report(s){
+ if(s.phase!=='report')return false
+ s.phase='map';s.report=null
+ deliver(s)
+ return true
+}
+
+
+// Road combat. Coordinates are tile indices on an 8 by 5 field. The same
+// legal moves and single-action resolver drive every control mode.
+const px=p=>p%W,py=p=>Math.floor(p/W)
+const dist=(a,b)=>Math.abs(px(a)-px(b))+Math.abs(py(a)-py(b))
+const adjacent=p=>[p-1,p+1,p-W,p+W].filter(i=>i>=0&&i<W*H&&dist(p,i)===1)
+const unit=(b,id)=>b.units.find(v=>v.id===id)
+const occupant=(b,p)=>b.units.find(v=>v.hp>0&&v.p===p)
+const live=(b,team)=>b.units.filter(v=>v.team===team&&v.hp>0)
+const actor=b=>unit(b,b.queue[0])
+const troopName=v=>(v.team?'敵':'我')+v.num+' '+cars[v.type].name
+function terrain(s){
+ const random=stream(s.seed+'-FIELD-'+s.at+'-'+s.seen[s.at])
+ const cells=span(W*H,p=>py(p)===2?1:0)
+ for(const y of [0,1,3,4]){
+  const first=y*W+2+Math.floor(random()*4)
+  cells[first]=random()<.48?2:3
+  if(y===1||y===3)cells[y*W+3+Math.floor(random()*2)]=4
+  if(landscape(s)===2||landscape(s)===1)cells[y*W+2+(y%2)*3]=3
+  if(landscape(s)===3)cells[y*W+2+(1-y%2)*3]=2
+ }
+ cells[1*W+1]=2;cells[3*W+6]=2
+ return cells
+}
+function foes(s,boss){
+ const z=landscape(s),difficulty=s.world?district(s).power:z
+ const r=stream(s.seed+'-TEAM-'+s.at+'-'+s.seen[s.at])
+ // The first local patrol is a scouting pair, never two heavy vehicles.
+ if(!boss&&difficulty===0&&s.victories===0)return ['buggy',r()<.5?'pickup':'van']
+ const group=[['buggy','pickup','van'],['mortar','van','buggy'],['ram','tank','pickup'],['mortar','tank','ram']][z]
+ const list=boss?[zones[z].boss]:[]
+ const count=boss?(difficulty===0?2:difficulty===3?4:3):(difficulty<2?2:3)
+ for(let i=list.length;i<count;i++)list.push(group[(Math.floor(r()*group.length)+i)%group.length])
+ return list
+}
+function nextRound(b){
+ b.round++
+ b.queue=b.units.filter(v=>v.hp).sort((a,c)=>stats(c).speed-stats(a).speed||a.num-c.num||a.team-c.team).map(v=>v.id)
+}
+function startFight(s,boss){
+ const b={boss,zone:s.region,tiles:terrain(s),units:[],queue:[],round:0,turns:0,focus:null,record:[],last:null}
+ const bonus=Math.min(5,s.contracts.cycles+(s.world?Math.max(0,district(s).power-1):0))
+ const spawn=(c,i,team)=>{
+  const p=team?[22,15,31,39][i]:[17,8,24,0][i]
+  b.units.push({...c,p,team,num:i+1,guard:false})
+ }
+ s.fleet.forEach((c,i)=>{if(c.hp)spawn(c,i,0)})
+ foes(s,boss).forEach((type,i)=>{
+  const enemy=car(-1-i,type,0,bonus)
+  if(!boss&&!s.region&&!s.victories)enemy.hp=Math.ceil(enemy.hp*.8)
+  spawn(enemy,i,1)
+ })
+ nextRound(b);s.battle=b;s.phase='battle'
+}
+function reach(b,v){
+ const st=stats(v),cost=new Map([[v.p,0]]),queue=[v.p]
+ while(queue.length){
+  const p=queue.shift()
+  for(const q of adjacent(p)){
+   if(b.tiles[q]===4||occupant(b,q))continue
+   const step=b.tiles[q]===3&&!st.nimble?2:1
+   // A damaged vehicle can still creep one tile through difficult ground.
+   const d=cost.get(p)+Math.min(step,st.move)
+   if(d<=st.move&&(!cost.has(q)||cost.get(q)>d)){
+    cost.set(q,d);queue.push(q)
+   }
+  }
+ }
+ cost.delete(v.p)
+ return [...cost.keys()]
+}
+function sight(b,a,z){
+ const dx=px(z)-px(a),dy=py(z)-py(a)
+ const steps=Math.max(Math.abs(dx),Math.abs(dy))
+ for(let i=1;i<steps;i++){
+  const p=Math.round(py(a)+i*dy/steps)*W+Math.round(px(a)+i*dx/steps)
+  if(b.tiles[p]===4)return false
+ }
+ return true
+}
+function shootable(b,a,t){
+ const st=stats(a),d=dist(a.p,t.p)
+ return d<=st.range&&d>=st.min&&(st.arc||sight(b,a.p,t.p))
+}
+function ramPath(b,a,t){
+ if(px(a.p)!==px(t.p)&&py(a.p)!==py(t.p))return null
+ const step=(t.p-a.p)/dist(t.p,a.p)
+ let spent=0
+ for(let i=a.p+step;i!==t.p;i+=step){
+  if(b.tiles[i]===4||occupant(b,i))return null
+  spent+=b.tiles[i]===3&&!stats(a).nimble?2:1
+ }
+ if(spent>stats(a).move)return null
+ const pushed=t.p+step
+ return {end:t.p-step,push:pushed>=0&&pushed<W*H&&dist(pushed,t.p)===1&&!occupant(b,pushed)&&b.tiles[pushed]!==4?pushed:null}
+}
+function blocker(b,t){
+ if(t.guard)return t
+ return live(b,t.team).find(v=>v.guard&&v.id!==t.id&&dist(v.p,t.p)<=stats(v).shield)||t
+}
+function legal(b,cmd){
+ const a=actor(b)
+ if(!a||!a.hp||!cmd||!Object.hasOwn(names,cmd.kind))return false
+ if(cmd.kind==='guard')return true
+ if(cmd.kind==='move')return reach(b,a).includes(cmd.to)
+ const t=unit(b,cmd.target)
+ if(!t||!t.hp||t.team===a.team)return false
+ if(cmd.kind==='ram')return !!ramPath(b,a,t)
+ return shootable(b,a,t)
+}
+function impact(b,a,t,kind,delta=0){
+ const ram=kind==='ram',v=ram?t:blocker(b,t),att=stats(a),def=stats(v)
+ const d=dist(a.p,v.p)
+ const intercepted=v.id!==t.id
+ const cover=!ram&&b.tiles[v.p]===2?3:0
+ const braced=v.guard
+ const armor=ram?Math.floor(def.plate/2):def.plate
+ const lane=ram&&b.tiles[a.p]===1&&b.tiles[t.p]===1?2:0
+ const raw=ram?
+  5+att.mass+Math.min(d-1,4)*2+(att.ram?5:0)+lane+(a.engine===2?3:0)-Math.floor(def.mass/2):
+  att.power-(kind==='fire'?0:2)-(d===att.range?1:0)
+ const dmg=Math.max(1,Math.round((raw+delta-armor-cover)*(braced?.46:1)))
+ const recoil=ram?Math.max(1,def.mass-Math.floor(att.mass/2)+(att.ram?0:2)):0
+ return {target:v.id,damage:Math.min(v.hp,dmg),recoil,cover,braced,intercepted}
+}
+function estimate(b,cmd){
+ if(!legal(b,cmd)||['move','guard'].includes(cmd.kind))return null
+ return impact(b,actor(b),unit(b,cmd.target),cmd.kind)
+}
+function recommend(b){
+ const a=actor(b)
+ const st=stats(a)
+ const rank=t=>{
+  const focus=!a.team&&t.id===b.focus
+  const life=t.hp/baseHP(t)
+  const reachNow=shootable(b,a,t)||ramPath(b,a,t)
+  return (focus?500:0)+(reachNow?38:0)+(a.type==='ember'?44:13)*(1-life)-dist(a.p,t.p)*3+stats(t).power*.45
+ }
+ const choices=live(b,1-a.team).sort((x,y)=>rank(y)-rank(x)||x.num-y.num)
+ const t=choices[0]
+ if(a.type==='croc'&&b.round%3===1&&live(b,1).some(v=>v.id!==a.id&&dist(v.p,a.p)<=2))return {kind:'guard'}
+ const d=dist(a.p,t.p)
+ const ram=ramPath(b,a,t)&&impact(b,a,t,'ram')
+ const hit=shootable(b,a,t)&&impact(b,a,t,'fire')
+ if(ram&&a.hp>ram.recoil&&(st.ram||!hit||ram.damage>hit.damage+ram.recoil))return {kind:'ram',target:t.id}
+ if(hit){
+  const big=t.hp>hit.damage*2&&hit.damage>=5&&hit.target===t.id&&!hit.braced
+  const kind=big&&stats(t).ram&&!(t.broken&1)&&d>1?'tire':
+   big&&stats(t).power>=10&&!(t.broken&2)?'gun':'fire'
+  return {kind,target:t.id}
+ }
+ const options=reach(b,a).map(p=>{
+  const moved={...a,p}
+  const canShoot=shootable(b,moved,t)
+  const score=(canShoot?20:0)+(b.tiles[p]===2?3:0)-Math.abs(dist(p,t.p)-(st.arc?4:1))*3+
+     (ramPath(b,moved,t)?st.ram?6:1:0)
+  return {p,score}
+ }).sort((x,y)=>y.score-x.score||x.p-y.p)
+ if(options.length)return {kind:'move',to:options[0].p}
+ const other=choices.find(u=>shootable(b,a,u))
+ return other?{kind:'fire',target:other.id}:{kind:'guard'}
+}
+function mode(s,id){
+ if(!Object.hasOwn(modes,id)||s.phase!=='battle')return false
+ s.mode=id;return true
+}
+function priority(s,id){
+ if(s.phase!=='battle'||(id!==null&&!live(s.battle,1).some(v=>v.id===id)))return false
+ s.battle.focus=id;return true
+}
+function writeBack(s,b){
+ for(const a of b.units)if(!a.team){
+  const c=own(s,a.id)
+  c.hp=a.hp;c.broken=a.broken
+ }
+}
+function victory(s,b){
+ writeBack(s,b)
+ const tech=s.fleet.filter(v=>v.hp&&v.pilot===1).length
+ const patch=3*tech+2*talent(s,4,0)
+ if(patch)for(const c of s.fleet)c.hp=Math.min(baseHP(c),c.hp+patch)
+ const money=(b.boss?72:31)+(s.world?district(s).power:s.region)*7+roll(s,12),parts=(b.boss?4:2)+roll(s,2)+talent(s,1)+(boon(s,0)?1:0)
+ const fuel=Math.min(fuelCap-s.fuel,b.boss?5:3)
+ const offers=b.units.filter(v=>v.team).map(v=>({type:cars[v.type].cost?v.type:cars[v.type].style,broken:v.broken}))
+ s.victories++;s.credits+=money;s.parts+=parts;s.fuel+=fuel
+ if(b.boss)s.contracts.bosses[s.region]=true
+ if(s.world){
+  earn(s,b.boss?8:4,b.units.filter(c=>!c.team))
+  if(b.boss)reputation(s,guildAt(s),3)
+ }
+ note(s,'贏下'+siteName(s.at,s)+'之戰，收 '+money+' 枚。')
+ const job=deliver(s,true)
+ s.phase='salvage'
+ s.reward={money,parts,fuel,offers,boss:b.boss,round:b.round,log:b.record.slice(),job}
+ s.battle=null
+}
+function one(s,command){
+ if(s.phase!=='battle')return false
+ const b=s.battle,a=actor(b)
+ const cmd=command===undefined?recommend(b):command
+ if(!legal(b,cmd))return false
+ const event={kind:cmd.kind,actor:a.id,from:a.p,to:a.p,round:b.round,text:troopName(a)+' '+names[cmd.kind]}
+ a.guard=false
+ if(cmd.kind==='guard'){
+  a.guard=true
+ }else if(cmd.kind==='move'){
+  a.p=cmd.to;event.to=cmd.to
+  event.text+=' → '+String.fromCharCode(65+px(a.p))+(py(a.p)+1)
+ }else{
+  const target=unit(b,cmd.target),delta=roll(s,3)-1
+  const result=impact(b,a,target,cmd.kind,delta)
+  const v=unit(b,result.target)
+  event.to=v.p;event.roll=delta;event.damage=result.damage;event.target=v.id
+  if(cmd.kind==='ram'){
+   const path=ramPath(b,a,v)
+   a.p=path.end
+   a.hp=Math.max(0,a.hp-result.recoil)
+   if(path.push!==null&&!v.guard)v.p=path.push
+  }
+  v.hp-=result.damage
+  const changed=cmd.kind==='tire'?1:cmd.kind==='gun'?2:0
+  if(!v.guard)v.broken|=changed
+  v.guard=false
+  event.text+=' '+(v.team?'敵':'我')+v.num+' −'+result.damage+
+   (result.intercepted?' 代擋':result.braced?' 防守':result.cover?' 掩體':'')+
+   (result.recoil?' 反震 −'+result.recoil:'')+
+   (!v.hp?' 停駛':changed&&!result.braced?changed===1?' 爆胎':' 砲損':'')
+ }
+ b.turns++
+ b.record.unshift(event.text);if(b.record.length>8)b.record.length=8
+ b.last=event
+ if(b.focus&&!unit(b,b.focus).hp)b.focus=null
+ if(!live(b,0).length){
+  writeBack(s,b);returnTown(s,'loss')
+ }else if(!live(b,1).length){
+  victory(s,b)
+ }else{
+  b.queue=b.queue.slice(1).filter(id=>unit(b,id).hp)
+  if(!b.queue.length){
+   if(b.round>=24){writeBack(s,b);returnTown(s,'retreat')}
+   else nextRound(b)
+  }
+  if(s.battle)actor(b).guard=false
+ }
+ return true
+}
+function round(s){
+ if(s.phase!=='battle')return false
+ const r=s.battle.round
+ while(s.battle&&s.battle.round===r)one(s)
+ return true
+}
+function fast(s){
+ if(s.phase!=='battle')return false
+ while(s.battle)round(s)
+ return true
+}
+function withdraw(s){
+ if(s.phase!=='battle')return false
+ writeBack(s,s.battle);returnTown(s,'retreat')
+ return true
+}
+function capture(s,index){
+ if(s.phase!=='salvage'||!natural(index)||!s.reward.offers[index]||s.fleet.length>=limit)return false
+ const obj=s.reward.offers[index],v=car(s.nextId++,obj.type)
+ v.hp=Math.ceil(v.hp*.58);v.broken=obj.broken;addCar(s,v)
+ note(s,'收編'+cars[obj.type].name+'，可在車隊整修。')
+ s.reward=null;s.phase='map'
+ return true
+}
+function dismantle(s){
+ if(s.phase!=='salvage')return false
+ s.parts+=3;s.credits+=12
+ note(s,'拆解殘車，回收 3 零件與 12 枚。')
+ s.reward=null;s.phase='map'
+ return true
+}
+
+
+const within=(n,max)=>natural(n)&&n<=max
+const array=(v,n,f)=>Array.isArray(v)&&v.length===n&&v.every(f)
+const words=v=>Array.isArray(v)&&v.length<=10&&v.every(text=>typeof text==='string'&&text.length<220)
+function validCar(v){
+ return v&&Number.isSafeInteger(v.id)&&v.id!==0&&typeof v.type==='string'&&Object.hasOwn(cars,v.type)&&
+  within(v.weapon,3)&&within(v.armor,3)&&within(v.engine,2)&&within(v.pilot,4)&&within(v.broken,3)&&within(v.bonus,5)&&within(v.hp,baseHP(v))
+}
+function validBattle(s){
+ const b=s.battle
+ if(!b||b.zone!==s.region||typeof b.boss!=='boolean'||!array(b.tiles,W*H,n=>within(n,4))||!words(b.record)||
+  !Array.isArray(b.units)||b.units.length<2||b.units.length>8||!Array.isArray(b.queue)||!b.queue.length||
+  !within(b.round,24)||!b.round||!within(b.turns,192))return false
+ if(!b.units.every(v=>validCar(v)&&within(v.p,W*H-1)&&b.tiles[v.p]!==4&&within(v.team,1)&&v.num>=1&&within(v.num,4)&&
+  typeof v.guard==='boolean'&&(v.team?v.id<0:own(s,v.id)?.type===v.type)))return false
+ const alive=b.units.filter(v=>v.hp>0)
+ if(new Set(alive.map(v=>v.p)).size!==alive.length||new Set(b.units.map(v=>v.id)).size!==b.units.length||
+  !live(b,0).length||!live(b,1).length||new Set(b.queue).size!==b.queue.length||
+  !b.queue.every(id=>unit(b,id)?.hp>0)||(b.focus!==null&&!live(b,1).some(v=>v.id===b.focus)))return false
+ if(b.last!==null&&(!b.last||!within(b.last.from,W*H-1)||!within(b.last.to,W*H-1)||!Object.hasOwn(names,b.last.kind)))return false
+ return true
+}
+function valid(s){
+ const frontier=s?.version===2,count=frontier?96:32
+ if(!s||(!frontier&&(s.version!==1||s.world!==undefined))||typeof s.seed!=='string'||code(s.seed)!==s.seed||!s.seed||!natural(s.day)||s.day<1||
+  !['map','event','battle','salvage','report'].includes(s.phase)||!Object.hasOwn(modes,s.mode)||
+  !within(s.at,count-1)||s.region!==zone(s.at)||!natural(s.credits)||!within(s.fuel,fuelCap)||!natural(s.parts)||!natural(s.victories)||
+  !array(s.seen,count,natural)||!s.seen[s.at]||!within(s.rng,0xffffffff)||!words(s.notes)||typeof s.sound!=='boolean'||
+  !Array.isArray(s.fleet)||s.fleet.length<1||s.fleet.length>limit||!natural(s.nextId)||s.target!==null&&!within(s.target,count-1))return false
+ if(!s.fleet.every(v=>validCar(v)&&v.id>0&&v.id<s.nextId&&models.includes(v.type))||
+  new Set(s.fleet.map(c=>c.id)).size!==s.fleet.length||!s.fleet.some(v=>v.hp>0)||!array(s.cargo,3,natural)||total(s.cargo)>room(s))return false
+ if(frontier){
+  const w=s.world
+  if(!w||!array(w.standing,3,i=>Number.isInteger(i)&&i>=-3&&i<=12)||!natural(w.meeting)||!natural(w.legs)||
+   w.pledged!==null&&(!within(w.pledged,2)||w.standing[w.pledged]<3)||!array(w.cost,3,(x,i)=>natural(x)&&(s.cargo[i]>0||x===0))||
+   !array(w.stock,24,a=>array(a,3,x=>within(x,20)))||
+   !array(w.members,8,(m,n)=>m&&typeof m.hired==='boolean'&&(m.hired||n>=4&&m.xp===0)&&natural(m.xp)&&Array.isArray(m.skills)&&
+    m.skills.length<=grades.length&&m.skills.every((x,j)=>within(x,1)&&m.xp>=grades[j])))return false
+  const consistent=v=>within(v.member,7)&&w.members[v.member].hired&&v.pilot===role(v.member)&&
+   array(v.skills,w.members[v.member].skills.length,(x,j)=>x===w.members[v.member].skills[j])
+  if(new Set(s.fleet.map(c=>c.member)).size!==s.fleet.length||!s.fleet.every(consistent))return false
+  if(s.battle&&(!Array.isArray(s.battle.units)||!s.battle.units.every(v=>v&&(v.team?v.skills===undefined:consistent(v)&&v.member===own(s,v.id)?.member))))return false
+ }
+ const c=s.contracts
+ if(!c||!array(c.towers,count/8,x=>typeof x==='boolean')||!array(c.bosses,count/8,x=>typeof x==='boolean')||
+  typeof c.main!=='boolean'||!natural(c.jobs)||!natural(c.cycles))return false
+ if(c.task){
+  if(!within(c.task.from,count-1)||!town(c.task.from))return false
+  const match=tasks({at:c.task.from,region:zone(c.task.from),world:s.world,seed:s.seed}).find(t=>t.kind===c.task.kind)
+  if(!match||!Object.entries(match).every(([k,v])=>c.task[k]===v))return false
+ }else if(c.task!==null)return false
+ if(s.phase==='battle'?!validBattle(s):s.battle!==null)return false
+ if(s.phase==='event'?!within(s.event,events.length-1):s.event!==null)return false
+ if(s.phase==='report'?!['water','tow','loss','retreat'].includes(s.report):s.report!==null)return false
+ if(s.phase==='salvage'){
+  const r=s.reward
+  if(!r||!natural(r.money)||!natural(r.parts)||!natural(r.fuel)||!within(r.round,24)||!words(r.log)||
+   !Array.isArray(r.offers)||r.offers.length<1||r.offers.length>4||!r.offers.every(v=>v&&models.includes(v.type)&&within(v.broken,3)))return false
+ }else if(s.reward!==null)return false
+ return true
+}
+function load(raw){
+ const s=typeof raw==='string'?JSON.parse(raw):copy(raw)
+ if(!valid(s))throw Error('這份車隊紀錄無法讀取。')
+ return s
+}
+return {note,advance,chart,district,landscape,guilds,guildAt,level,boon,audience,pledge,wages,drivers,grades,lessons,role,ready,study,assign,refill,route,
+ zones,sites,cars,models,crew,goods,upgrades,modes,names,tileInfo,W,H,limit,fuelCap,
+ code,hash,stream,span,total,clamp,copy,zone,town,siteName,linkId,roads,neighbors,pathTo,
+ car,baseHP,stats,create,valid,load,room,available,own,worn,price,fuelPrice,trade,buy,fee,service,allFee,overhaul,
+ upgradeCost,tune,recruit,acquire,retireValue,retire,
+ progress,tasks,take,cancel,deliver,campaign,tower,events,encounter,canChoose,choose,travel,rescue,report,
+ px,py,dist,unit,occupant,live,actor,troopName,foes,reach,shootable,ramPath,legal,estimate,
+ recommend,mode,priority,one,round,fast,withdraw,capture,dismantle}
+}
+
+// Original SVG artwork. Everything here is pure drawing: decoration gets
+// a separate seeded stream and cannot change a battle roll or an encounter.
+function makeArt(R){
+const ink='#162d35', tire='#172229', white='#fff3c9', amber='#ffbe54', blue='#56d0cd'
+const path=(d,fill,stroke='none',w=2)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>'
+const edge=(d,c,w=2)=>path(d,c,ink,w)
+const line=(d,c=ink,w=2)=>path(d,'none',c,w)
+const rect=(x,y,w,h,c,r=0,s='none',stroke=1.5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+stroke+'"/>'
+const oval=(x,y,a,b,c,s='none',w=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>'
+const dot=(x,y,r,c,s,w)=>oval(x,y,r,r,c,s,w)
+const group=(art,t='',extra='')=>'<g transform="'+t+'" '+extra+'>'+art+'</g>'
+const at=(x,y,n=1)=>'translate('+x+' '+y+') scale('+n+')'
+const rot=(n,x=0,y=0)=>'rotate('+n+' '+x+' '+y+')'
+const repeat=(n,fn)=>R.span(n,fn).join('')
+const label=(x,y,text,size,color=white,extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="900" '+extra+'>'+text+'</text>'
+const svg=(body,view='0 0 32 32',css='ico')=>'<svg xmlns="http://www.w3.org/2000/svg" class="'+css+'" viewBox="'+view+'" aria-hidden="true">'+body+'</svg>'
+const outlines={
+ home:'M3 15L16 4L29 15M7 13V28H14V20H19V28H25V13',
+ close:'M7 7L25 25M25 7L7 25',plus:'M5 16H27M16 5V27',minus:'M6 16H26',
+ arrow:'M4 16H27M17 6L27 16L17 26',left:'M21 5L10 16L21 27',right:'M11 5L22 16L11 27',
+ gear:'M13 3H19L20 6L24 8L27 8L30 14L27 17L27 20L28 23L23 28L19 26L14 27L10 29L5 24L6 20L5 16L2 13L5 7L9 8L12 6ZM16 11A5 5 0 1 0 16.1 11Z',
+ map:'M3 7L12 4L20 7L29 4V25L20 28L12 25L3 28ZM12 4V25M20 7V28',
+ bag:'M8 10V7Q8 4 12 4H20Q24 4 24 7V10M3 10H29V27H3ZM3 15L16 20L29 15M15 17H17V21H15Z',
+ flag:'M6 29V4M6 6Q13 2 18 6Q24 10 28 6V18Q21 21 16 17Q11 14 6 18',
+ note:'M10 6H5V28H27V6H22M11 3H21V10H11ZM10 16H22M10 22H18',
+ garage:'M3 28V10L16 4L29 10V28M8 28V14H24V28M8 19H24M8 24H24',
+ speed:'M4 25A13 13 0 1 1 28 25ZM8 20H10M11 11L12 13M16 20L24 10M22 20H24',
+ crew:'M16 4A6 6 0 1 0 16.1 4ZM5 28Q6 18 16 18Q26 18 27 28Z',
+ help:'M16 3A13 13 0 1 0 16.1 3ZM11 12Q12 8 16 8Q22 8 21 13Q21 15 16 17V19M16 24V24.2',
+ coin:'M16 4A12 12 0 1 0 16.1 4ZM12 12H20V20H12Z',
+ parts:'M27 10A8 8 0 0 1 17 16L8 27Q4 29 3 24L14 13A8 8 0 0 1 22 3L18 8L22 13Z',
+ fuel:'M4 28H20M6 28V5H18V28M6 14H18M18 16H22V23Q26 27 27 22V11L23 7M24 9L24 14H27',
+ water:'M16 3Q13 9 7 16Q2 29 16 29Q30 29 25 16Q18 7 16 3ZM12 18Q9 22 14 24',
+ salt:'M3 22L10 15L14 6L21 13L27 17L30 25L16 28L4 26ZM14 7L18 18L30 25M18 18L11 27',
+ coil:'M10 5A7 10 0 1 0 10.1 5ZM10 11A2 4 0 1 0 10.1 11ZM10 5H22Q30 6 28 18Q27 25 22 25H10M19 23L28 28',
+ sun:'M16 9A7 7 0 1 0 16.1 9ZM16 3V5M16 27V29M3 16H5M27 16H29M7 7L8 8M24 24L25 25M7 25L8 24M24 8L25 7',
+ shield:'M16 3L28 8L26 19Q24 24 16 29Q7 24 6 19L4 8ZM11 15L15 19L22 11',
+ aim:'M16 5A11 11 0 1 0 16.1 5ZM16 2V10M16 22V30M2 16H10M22 16H30M16 16V16.2',
+ fire:'M16 2L18 11L26 6L21 14L30 17L21 19L26 27L17 22L14 30L12 21L3 26L8 17L2 14L10 12L6 4L14 10Z',
+ tire:'M16 4A12 12 0 1 0 16.1 4ZM16 11A5 5 0 1 0 16.1 11ZM8 8L12 12M20 20L24 24M8 24L12 20M20 12L24 8',
+ gun:'M4 13H18V21H4ZM18 15H29V18H18M9 14V8H14V14M2 26H21M8 21V26M15 21V26',
+ ram:'M2 7L10 16L2 25M11 7L19 16L11 25M22 4L29 9V23L22 28Z',
+ move:'M3 16H29M16 3V29M12 7L16 3L20 7M12 25L16 29L20 25M7 12L3 16L7 20M25 12L29 16L25 20',
+ quick:'M4 7L15 16L4 25ZM17 7L28 16L17 25Z',
+ command:'M4 12L16 5L28 12M4 19L16 12L28 19M4 26L16 19L28 26',
+ tactical:'M4 4H28V28H4ZM12 4V28M20 4V28M4 12H28M4 20H28',
+ pause:'M10 7V25M22 7V25',check:'M4 17L12 25L28 7',
+ stop:'M5 5H27V27H5Z',sound:'M4 12H10L17 6V26L10 20H4ZM21 11Q25 16 21 21M25 7Q33 16 25 25',
+ mute:'M4 12H10L17 6V26L10 20H4ZM21 12L28 20M28 12L21 20',
+ pin:'M16 29Q-2 11 10 5Q16 1 22 5Q34 11 16 29ZM16 10A3 3 0 1 0 16.1 10Z',
+ rescue:'M16 3A13 13 0 1 0 16.1 3ZM16 11A5 5 0 1 0 16.1 11ZM7 7L12 12M20 20L25 25M7 25L12 20M20 12L25 7',
+ die:'M5 4H27V28H5ZM11 10V10.3M21 22V22.3M16 16V16.3M21 10V10.3M11 22V22.3'
+}
+const icon=k=>svg(line(outlines[k]||outlines[k==='guard'?'shield':'flag'],'currentColor',k==='die'?3.8:k==='pause'?4.5:2.35))
+const logo=svg(
+ path('M2 19H25L32 9L40 19H63L58 26H47L50 30H55L50 35H39L32 48L24 35H13L8 30H15L17 26H7Z','#fa7939','#793734',2)+
+ dot(32,27,16,'#123344','#ffcd7e',3)+path('M32 14L36 24L45 27L36 30L32 40L28 30L19 27L28 24Z','#ffd18a'),
+ '0 5 65 47','brandMark')
+const bodyColors={pickup:'#ff8735',buggy:'#69c6cc',tank:'#d3bb71',ram:'#e47c3f',mortar:'#b5dcda',van:'#e9bf55'}
+function wheel(x,y,r){
+ return group(dot(1,-1,r*1.09,tire,'#0f1e26',2)+repeat(12,i=>group(rect(-3,-r*1.09,6,3,'#3d4b4f',1),rot(i*30)))+dot(0,0,r*.63,'#526268',ink,2)+dot(0,0,r*.38,'#d8b884',ink,2)+dot(0,0,r*.15,ink),at(x,y))
+}
+// Side elevation used at the garage, after a battle, and for the lead vehicle.
+function sideBody(type,enemy=false){
+ const model=R.cars[type],shape=model.style,c=enemy?'#da5037':bodyColors[shape],dark=enemy?'#713537':'#286273'
+ const short=shape==='buggy',heavy=shape==='tank'||shape==='van',rig=!model.cost
+ const cab=short?63:90
+ let body=oval(111,100,101,10,'#271d2666')+rect(14,76,179,16,ink,5)+
+  edge('M7 61L18 55L122 49L182 57L206 69V86H10Z',dark,3)
+ if(shape==='tank'){
+  body+=rect(5,20,114,53,'#a3c4bb',25,ink,3)+rect(26,24,72,7,'#e4f5cd',4)+rect(17,53,92,14,'#347486',5)+
+   line('M32 23V68M84 22V68',ink,5)+rect(52,11,17,10,'#7c7254',3,ink,2)+path('M58 31Q43 51 58 52Q75 52 58 31Z','#1b607a')
+ }else if(shape==='van'){
+  body+=rect(8,14,105,62,'#987044',4,ink,3)+rect(12,19,95,52,c,3)+
+   repeat(6,i=>rect(18+i*15,21,4,45,'#8e512f99',2))+line('M15 62L103 22M15 23L103 62','#c38140',4)+
+   rect(26,33,49,20,white,3,ink,2)+path('M34 39H67L61 46H34Z',dark)
+ }else if(shape==='mortar'){
+  body+=group(rect(14,-6,93,12,'#586e74',3,ink,3)+rect(94,-9,21,18,'#d18b53',2,ink,3)+
+   line('M63 -6V6M70 -6V6M84 -6V6',ink,3),at(37,52)+rot(-23))+
+   edge('M24 64L20 39L57 32L78 59Z',dark,4)+dot(49,49,10,'#d59e65',ink,3)
+ }else if(short){
+  body+=line('M47 62L58 25L113 29L145 62M64 28L110 64M108 31L65 63',ink,6)+wheel(34,48,15)
+ }else{
+  body+=rect(10,37,80,30,dark,4,ink,3)+rect(17,22,37,30,'#ac7245',2,ink,3)+
+   line('M20 28L49 47M50 26L21 46','#ecac62',3)+rect(60,31,21,18,'#deb153',2,ink,3)+
+   edge('M6 44H95L92 68H10Z',c,3)+line('M18 50H84M19 57H80','#a84330',2)
+ }
+ body+=group(edge('M0 65V32L8 22H51L74 53L106 57L115 69V86H0Z',c,3)+
+  edge('M9 32L43 30L47 50H10Z','#286076',3)+edge('M49 31H53L68 51L54 50Z','#5db3ba',2)+
+  path('M15 34L35 33L22 47H12ZM48 34L52 46L60 47L54 34Z','#9be0d9aa')+
+  line('M8 54L8 79H49L47 53M17 59H25',ink,2)+
+  rect(53,56,52,5,'#ffcf6b',2)+rect(87,64,20,11,'#ffef92',3,ink,2)+
+  path('M14 75L35 60H47L27 75Z',white)+rect(13,19,44,6,'#354952',2,ink,2)+
+  repeat(4,i=>dot(18+i*11,18,4,'#ffe081',ink,1.7)),at(cab,short?10:0,short?.93:1))
+ if(!short)body+=rect(82,14,7,57,'#637177',2,ink,2)+rect(81,12,10,7,tire,2)
+ body+=line('M10 82V70L20 61H62L74 75V82M139 83L146 69L156 63H180L191 72L193 81',ink,6)+
+  rect(94,82,41,6,'#71888d',1,ink,2)+rect(186,78,24,11,'#779094',2,ink,3)+
+  wheel(40,88,short?19:17)+(heavy?wheel(78,88,16):'')+wheel(166,88,19)
+ if(shape==='ram')body+=edge('M201 58L220 90L196 87L187 67Z','#acb8b5',3)+line('M202 65L212 84','#fff5c5',4)
+ // Each road captain keeps the silhouette of a chassis you can salvage.
+ if(type==='boar')body+=edge('M178 67L200 62L216 32L214 67L197 79Z','#f3d6a2',3)+
+   edge('M12 41L27 28L67 35L55 57L33 57Z','#703438')+line('M26 38L48 51M41 36L59 46',amber,4)
+ if(type==='kite')body+=group(rect(6,-11,110,12,'#fff2cf',3,ink,3)+rect(82,-14,27,18,'#49869c',3,ink,2)+
+   path('M37 1L49 20L0 7Z','#81cfc6',ink,2),at(14,51)+rot(-18))
+ if(type==='croc')body+=edge('M7 31L40 21L92 32V57L49 67L9 56Z','#305e61',3)+
+   repeat(4,i=>group(path('M0 0L7 11L13 0Z','#ede4aa')+path('M3 20L12 9L17 19Z','#b6d0a8'),at(15+16*i,35)))+
+   edge('M189 56L217 50L202 73L181 74Z','#83a88d')
+ if(type==='ember')body+=rect(12,20,70,48,'#333d49',6,ink,3)+
+   repeat(2,i=>group(rect(0,-6,81,12,'#707b83',3,ink,3)+rect(71,-8,19,16,amber,3,ink,2),at(39,28+16*i)+rot(-9)))+
+   path('M23 59L18 40L33 49L41 28L51 47L60 41L57 59Z','#ff9d42',ink,2)
+ if(rig)body+=edge('M111 21L103 5L116 12L125 2L135 14L146 6L141 22Z',amber)
+ return body
+}
+const profile=(type,enemy=false)=>svg(sideBody(type,enemy),'-4 -2 232 116','profileArt')
+function overhead(v){
+ const model=R.cars[v.type],kind=model.style,c=v.team?'#d94831':bodyColors[kind],shade=v.team?'#732c2a':'#236276'
+ const big=['tank','van','ram'].includes(kind)
+ let a=rect(-47,-24,96,51,'#4c211c70',10)+rect(-45,-18,91,35,ink,7)
+ for(const y of [-28,17]){
+  for(const x of big?[-40,-17,22]:[-36,19]){
+   a+=rect(x,y,20,12,tire,3,ink,2)+repeat(5,i=>line('M'+(x+2+i*4)+' '+(y+2)+'v7','#46525c',1.6))
+  }
+ }
+ a+=edge('M-45 -20L-37 -24L8 -22L21 -18L43 -16L46 -11V11L43 16L21 18L8 22L-37 24L-45 20Z',c,3)+
+  path('M-39 -19H6L8 19H-39Z',shade)+rect(-6,-20,27,40,c,5,ink,2)+
+  edge('M10 -16L20 -14L25 14L10 16Z','#5b9aa5',2)+path('M12 -14L17 -12L20 3L13 10Z','#9fe5df')+
+  rect(27,-10,12,20,shade,2,ink,1.5)+repeat(3,i=>line('M29 '+(i*6-6)+'h8','#758d8a',1.7))+
+  rect(41,-14,5,9,white,1)+rect(41,5,5,9,white,1)+line('M47 -14V14',ink,4)
+ if(kind==='tank')a+=rect(-44,-19,39,38,'#9ebdb3',11,ink,2)+rect(-38,-18,5,36,'#4f6870')+dot(-22,0,10,'#356e7c',ink,2)+dot(-22,0,5,'#acd6d0')
+ else if(kind==='van')a+=rect(-44,-20,42,40,'#d79744',3,ink,2)+line('M-39 -15L-9 15M-9 -15L-39 15','#825334',4)+rect(-33,-6,23,11,white,2)
+ else if(kind==='buggy')a+=line('M-31 -19L5 14M-31 19L5 -14',ink,4)+dot(-33,0,13,tire,ink,2)+dot(-33,0,7,'#7a8789')+rect(-5,-11,12,22,'#d8d79c',2,ink)
+ else a+=dot(-19,0,14,shade,ink,3)+rect(-20,-4,kind==='mortar'?65:32,8,'#b4c5bf',2,ink,2)+rect(-30,-8,16,16,c,4,ink,2)
+ if(kind==='ram')a+=edge('M42 -25L55 -8V8L42 25L38 18L47 0L38 -18Z','#b7c7c7',3)
+ if(v.type==='boar')a+=path('M18 -19L51 -29L41 -15L17 -10ZM18 19L51 29L41 15L17 10Z','#ffe0aa',ink,2)
+ if(v.type==='kite')a+=path('M-22 -5L27 -23L7 -5ZM-22 5L27 23L7 5Z','#a6ddd7',ink,2)+rect(-13,-5,68,10,white,2,ink,2)
+ if(v.type==='croc')a+=rect(-48,-25,48,50,'#387270',7,ink,3)+
+   repeat(4,i=>group(path('M0 -22L5 -12L10 -22ZM0 22L5 12L10 22Z','#e4f8c2'),at(-44+10*i,0)))
+ if(v.type==='ember')a+=rect(-45,-22,46,44,'#3e3740',5,ink,3)+repeat(2,i=>group(
+   rect(-9,-6,59,12,'#778087',2,ink,3)+rect(41,-7,12,14,'#ff9b45',2,ink,2),at(0,i?12:-12)))
+ if(!model.cost)a+=path('M-35 -13L-23 -2L-12 -13V13L-23 3L-35 13Z','#fadd63',ink,1.7)
+ if(v.team)a=group(a,'rotate(180)')
+ if(v.broken)a+=line('M-28 -27L-15 -12L-22 -8L-17 4','#ffe496',3)
+ return a
+}
+
+
+// The printed atlas uses two projections. The road graph is unchanged when
+// an iPad rotates, but the labels and touch targets remain large enough.
+const palette=[
+ ['#e8995a','#f4b86e','#d5814d','#b45036','#923b31','#da6942','#783333','#d3aa50','#e8c77d','#49686d'],
+ ['#dbb877','#efd499','#c9a567','#bc8555','#8c5541','#e8af78','#7e4b49','#abc19c','#f9ecbd','#559fa2'],
+ ['#9eb37c','#cad88d','#91a46c','#5a7854','#3d6552','#91ad67','#405545','#bace76','#fdcc84','#368687'],
+ ['#aa635c','#d58765','#914d4e','#733e51','#4b3750','#be5e4f','#3e3549','#ae794c','#efb05f','#eb6636']
+]
+const curve=points=>points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('')+'Z'
+function mesa(z,x,y,n,r){
+ const p=palette[z],height=21+r()*23
+ const cap=[[0,-10],[23,-18],[49,-17],[72,-22],[104,-8],[115,6],[84,16],[60,13],[34,20],[9,12]]
+ const skirt=cap.map(([X,Y])=>[X+(X<35?-8:X>80?9:0),Y+height])
+ const m=path(curve(skirt.map(([X,Y])=>[X-9,Y+7])),'#52212d4d')+path(curve(skirt),p[4])+
+  repeat(cap.length,i=>{
+   const j=(i+1)%cap.length
+   const face=[cap[i],cap[j],skirt[j],skirt[i]]
+   return path(curve(face),[p[3],p[6],p[4],p[3],p[5]][i%5])
+  })+
+  path(curve(cap),p[5],p[4],1.8)+line('M3 -8L25 -15L48 -14L72 -18L103 -6L110 6',p[1],3)+
+  path('M18 -7L42 -6L74 -13L102 -5L84 6L42 1L30 8L11 5Z',p[2])+
+  line('M11 16L9 '+(height+6)+'M32 24L30 '+(height+10)+'M66 17L68 '+(height+4)+'M82 20L86 '+(height+8)+'M108 13L113 '+(height+2),p[4],3)
+ return group(m,at(x,y,n))
+}
+function plant(x,y,z,n){
+ const shadow=oval(-2,1,9,3,'#5f392c54')
+ const cactus=path('M-3 0V-12Q-14 -11 -12 -23Q-11 -27 -8 -23V-18Q-8 -15 -3 -17V-28Q0 -34 3 -28V-10Q9 -10 8 -17Q12 -21 13 -16Q14 -5 3 -5V0Z','#477460','#3a5546',1.5)+line('M-1 -26V-3','#8d9953',1.8)
+ const reeds=line('M0 0L-9 -16M0 0L-2 -23M1 0L6 -20M2 0L11 -9','#3c7850',3)+line('M-2 -20L-3 -27M7 -20L8 -25','#a97242',4)
+ const stone=path('M-8 0L-4 -11L1 -19L7 -13L9 -3L3 1Z',z===1?'#fff3c8':'#604352')+path('M0 -16L5 -11L9 -3L0 0Z',z===1?'#9cb5a6':'#362d43')
+ return group(shadow+(z===0?cactus:z===2?reeds:stone),at(x,y,n))
+}
+function underlay(seed,z,w,h){
+ const r=R.stream(seed+'-CANVAS-'+z)
+ const p=palette[z]
+ const blob=(x,y,a,b,n=12)=>curve(R.span(n,i=>{
+  const d=i*2*Math.PI/n,f=.68+r()*.47
+  return [x+Math.cos(d)*a*f,y+Math.sin(d)*b*f]
+ }))
+ let a=rect(0,0,w,h,p[0])
+ a+=repeat(38,()=>path(blob(r()*w,r()*h,45+r()*161,25+r()*90),r()>.55?p[1]+'60':p[2]+'59'))
+ a+=repeat(55,()=>{
+  const x=r()*w,y=r()*h,f=.4+r()*.84
+  return group(path('M0 0Q33 -20 100 4Q50 -8 0 0Z',p[1]+'aa')+line('M14 5Q37 -3 72 6',p[2]+'88',1.6),at(x,y,f)+rot(-17))
+ })
+ if(z===1){
+  a+=repeat(17,()=>{
+   const x=r()*w,y=r()*h
+   return path(blob(x,y,91,43),p[8]+'ac',p[8],3)+path(blob(x,y,52,23),p[9]+'a6')
+  })
+ }
+ if(z===3){
+  a+=repeat(7,()=>{
+   const x=r()*w,y=r()*h
+   return path(blob(x,y,112,76),p[4]+'aa')+path(blob(x,y,85,50),p[6])+path(blob(x,y,66,39),p[9])+path(blob(x,y,52,28),'#ffb354')
+  })
+ }
+ const water='M'+(-w*.1)+' '+h*.78+'C'+w*.13+' '+h*.7+' '+w*.1+' '+h*.93+' '+w*.38+' '+h*.85+'S'+w*.49+' '+h*.46+' '+w*.6+' '+h*.46+'Q'+w*.88+' '+h*.55+' '+w*.855+' -34'
+ const width=[19,9,72,11][z]
+ a+=line(water,p[4]+'77',width+14)+line(water,p[8],width+8)+line(water,p[9],width)+line(water,z===3?'#ffb94e':'#94cabb',Math.max(2,width*.23))
+ if(z===2){
+  const branch='M'+w*.35+' '+h*.853+'Q'+w*.66+' '+h*.87+' '+w*.74+' '+h*.58+'T'+w*.9+' -5'
+  a+=line(branch,p[9],34)+line(branch,'#6db9a6',12)
+ }
+ a+=repeat(320,()=>oval(r()*w,r()*h,1+r()*4,1+r()*1.9,r()>.5?'#fdd49665':'#441b2630'))
+ a+=repeat(60,()=>plant(r()*w,r()*h,z,.48+r()*.72))
+ const clusters=[[.008,.16,.92],[.01,.8,1.1],[.14,.07,.78],[.42,.046,1.1],[.53,.13,.76],[.4,.72,1],[.16,.92,.68],[.69,.56,.68],[.7,.09,.86],[.79,.91,.96],[.94,.44,1.3],[.93,.64,1]]
+ for(const [X,Y,scale] of clusters){
+  const x=X*w-47*scale,y=Y*h
+  if(z===2){
+   a+=repeat(4,i=>group(oval(3,-3,41,18,'#315a3a58')+path('M0 0L-6 -44L4 -40L7 0Z','#5d4a35')+dot(-14,-41,18,p[4])+dot(9,-48,22,p[3])+dot(12,-56,17,p[5])+dot(-8,-55,15,'#81a648'),at(x+i*28,y+15*r(),.54+scale*r()*.4)))
+  }else{
+   a+=mesa(z,x-22,y+33,scale*1.18,r)+mesa(z,x+7,y+7,scale*.76,r)
+   if(scale>1)a+=mesa(z,x+26,y+26,scale*.56,r)
+  }
+ }
+ const n=19
+ a+=repeat(Math.ceil(w/n),i=>line('M'+i*n+' 0v'+(i%5===0?12:6)+'M'+i*n+' '+h+'v-'+(i%5===0?12:6),'#5e372a77',2))
+ return a
+}
+function house(x,y,n,roof='#c44731'){
+ return group(oval(1,-3,36,9,'#452a313d')+edge('M-24 -30H21L31 -17V-3H-22Z','#ffdca0',2.7)+
+  path('M21 -26L31 -17V-3H20Z','#a2634c')+edge('M-31 -24L-16 -46H16L33 -24Z',roof,2.7)+
+  path('M-26 -26L-15 -42H12L16 -35L-14 -35Z','#fff4ca4a')+
+  rect(-13,-19,12,16,ink,2)+rect(6,-18,10,9,'#25586b',1)+rect(7,-17,8,3,'#a9e9cd'),at(x,y,n))
+}
+function turbine(x,y,n){
+ const k=edge('M0 0L-21 0L-3 -76H4L18 0Z','#a4895f',3)+line('M-13 -9L9 -20L-8 -28L7 -39L-4 -49',ink,2)
+ const sail=edge('M-2 -7L-6 -29L7 -33L3 -8Z','#ffdd8b')
+ return group(k+group('<g class="spin">'+repeat(8,i=>group(sail,rot(i*45)))+dot(0,0,7,'#e76739',ink,2)+'</g>',at(0,-73)),at(x,y,n))
+}
+function pump(x,y,n,on=false){
+ const c=on?'#58c8b1':'#407688'
+ return group(oval(2,-2,30,9,'#4a333b55')+line('M-18 0L-11 -56M18 0L11 -56M-12 -26L14 -9M12 -26L-14 -9',ink,4)+
+  rect(-23,-69,46,43,c,8,ink,3)+path('M-20 -47H20V-37H-20Z',white)+oval(0,-68,23,9,'#65a7ad',ink,3)+
+  edge('M-25 -68L-5 -84H6L25 -68Z','#df6b3d',2.5)+rect(-8,-57,16,17,c)+path('M0 -60Q-16 -44 0 -43Q16 -44 0 -60Z',white),at(x,y,n))
+}
+function landmark(slot,z,on=false){
+ const red=['#c74d33','#558698','#29786e','#c76247'][z]
+ const flag=line('M0 0V-60',ink,4)+edge('M1 -59L37 -53L30 -43L37 -32L1 -36Z',red)+path('M7 -53L26 -49L16 -42L8 -43Z',white)
+ let a=oval(2,0,52,13,'#4926364b')
+ if(slot===0)a+=pump(-15,0,.9,true)+turbine(28,-3,.85)+house(0,6,.9,red)+house(-33,5,.58,'#8a6654')
+ if(slot===1)a+=line('M-39 5L-30 -31L-8 -16L11 -34L35 1',ink,4)+group(sideBody('van'),at(-36,-33,.327)+rot(-12,90,67))+
+  group(rect(-14,-13,28,26,'#fdaf3f',4,ink,3)+line('M-8 -10V11M8 -10V11M-11 0H11',ink,3),at(25,-6))
+ if(slot===2)a+=group(flag,at(8,-15,.94))+edge('M-48 2L-24 -41L8 -33L35 1Z','#d47748',3)+
+  path('M-24 -36L-3 1H-43Z','#f4bd69')+path('M-21 -26L-8 2H-33Z',ink)+group(sideBody('buggy',true),at(3,-17,.21))
+ if(slot===3)a+=turbine(7,2,.88)+turbine(-25,-6,.5)+rect(11,-13,29,16,red,2,ink,2)+rect(17,-8,6,8,white)
+ if(slot===4)a+=house(25,-5,.82,red)+house(-27,0,.79,'#56878c')+house(0,5,1.05,red)+line('M27 -39V-64M18 -59H36M23 -66H32',ink,3)+dot(27,-67,4,'#f65839',ink)
+ if(slot===5)a+=pump(0,5,1.05,on)+house(30,3,.45,red)+line('M-30 1V-34H-17',ink,4)
+ if(slot===6)a+=group(flag,at(-27,-15,1.07))+group(flag,at(13,-11,.8))+
+  rect(-37,-27,74,32,'#844534',2,ink,3)+rect(-45,-41,22,44,'#49565b',2,ink,3)+rect(20,-41,23,44,'#49565b',2,ink,3)+
+  path('M-33 -32L-17 -21V-31L-4 -20V-31L12 -20V-30L26 -18','none','#ff9c3c',4)+
+  group(overhead({type:R.zones[z].boss,team:1}),at(-1,-10,.51))
+ if(slot===7)a+=line('M-37 0V-45H35V0',ink,7)+rect(-51,-61,102,35,'#236574',6,ink,3)+
+   path('M-36 -48H-5V-54L15 -43L-5 -33V-39H-36ZM11 -54L34 -43L12 -33L23 -43Z',white)
+ return a
+}
+function projection(s,portrait,wide){
+ const w=portrait?610:wide?1280:1100,h=portrait?700:568
+ const r=R.stream(s.seed+'-POINTS-'+s.region)
+ const raw=portrait?[[108,243],[228,135],[117,443],[307,311],[444,153],[288,535],[488,351],[486,530]]:
+  [[142,292],[306,148],[341,445],[525,293],[682,139],[704,446],[906,183],[951,415]]
+ if(s.world){
+  if(r()<.5)[raw[1],raw[2]]=[raw[2],raw[1]]
+  if(r()<.5)[raw[4],raw[5]]=[raw[5],raw[4]]
+ }
+ const points=raw.map(([x,y])=>[Math.round(x*(portrait?1:w/1100)+(r()-.5)*(portrait?21:50)),Math.round(y+(r()-.5)*(portrait?28:46))])
+ return {w,h,points}
+}
+const compass=group(dot(0,0,28,'#ffedbd80','#623b34',2)+dot(0,0,20,'none','#6d493e',2)+
+ path('M0 -34L8 0L0 34L-8 0Z','#f7db91',ink,2)+path('M0 -34L8 0H-8Z','#bb4836',ink,2)+line('M-11 0H-34M11 0H34',ink,3)+
+ dot(0,0,4,ink)+label(0,-39,'N',16,ink),rot(12))
+function atlas(s,selected,portrait=false,wide=false){
+ const {w,h,points}=projection(s,portrait,wide),z=s.region,art=R.landscape(s),district=R.district(s)
+ const next=R.neighbors(s).map(e=>e.id)
+ const via=R.pathTo(s,selected)
+ const goal=s.contracts.task?.to
+ const dscale=portrait?1.04:1
+ let a=underlay(s.seed,art,w,h)
+ const edges=R.roads(s.seed,s.world).filter(e=>R.zone(e.a)===z&&R.zone(e.b)===z)
+ const traces=edges.map(e=>{
+  const [x,y]=points[e.a%8],[X,Y]=points[e.b%8],r=R.stream(s.seed+e.key)
+  const cx=(x+X)*.5+(r()-.5)*93,cy=(y+Y)*.5+(r()-.5)*58
+  const d='M'+x+' '+y+'Q'+cx+' '+cy+' '+X+' '+Y
+  const live=e.a===s.at||e.b===s.at
+  const pair=[s.at,...via]
+  const chosen=pair.some((p,i)=>i&&R.linkId(p,pair[i-1])===e.key)
+  return {d,live,chosen,kind:e.kind}
+ })
+ traces.push({d:'M'+points[0][0]+' '+points[0][1]+'Q65 '+(points[0][1]+28)+' -20 '+(points[0][1]+15),live:false})
+ traces.push({d:'M'+points[7][0]+' '+points[7][1]+'Q'+(w-50)+' '+(points[7][1]-28)+' '+(w+26)+' '+(points[7][1]-2),live:false})
+ for(const {d,chosen} of traces)a+=line(d,chosen?'#fff4aa':'#643e36a6',chosen?28:23)
+ for(const {d,live,chosen,kind} of traces){
+  const width=chosen?18:15
+  a+=line(d,chosen?'#b63d21':live?'#354a50':kind===2?'#845044':'#5c4a43',width)+
+   '<path d="'+d+'" fill="none" stroke="'+(chosen?'#fff6b2':live?'#ffedb5':'#ecba86')+'" stroke-dasharray="'+(kind===0?'14 8':'7 8')+'" stroke-width="'+(chosen?4:2.7)+'" class="'+(chosen?'march':'')+'"/>'
+ }
+ a+=group(compass,at(w-57,66,portrait?.85:.95))
+ const ribbons=['鄉道','鹽道','潮道','山道']
+ a+=group(path('M0 0H248L225 74H0Z','#142f3ae8')+path('M248 0H255L232 74H225Z','#ffc655')+
+  label(19,24,String(z+1).padStart(2,'0')+'  /  '+ribbons[art]+'   ·   '+(s.world?R.guilds[district.faction].name:s.seed),15,'#ffd490','style="text-anchor:start"')+
+  label(18,56,district.name,27,white,'style="text-anchor:start;letter-spacing:3px"'),at(0,0,portrait?1.05:1))
+ for(const i of [1,2,3,4,5,6,7,0]){
+  const id=z*8+i,[x,y]=points[i],here=id===s.at,near=next.includes(id),chosen=selected===id
+  const complete=i===5?s.contracts.towers[z]:i===6?s.contracts.bosses[z]:false
+  const accent=chosen?'#ffda63':here?'#7df1e0':goal===id?'#fff4aa':i===6?'#ffa484':'#f5db9b'
+  const name=R.siteName(id,s),font=portrait?23:20
+  const badge=Math.max(102,name.length*font+29)
+  let mark=oval(1,-1,near||here?59:51,near||here?24:19,chosen?'#ffdf76aa':here?'#59d2cf91':'#76362547',near||chosen||here?accent:'#aa6349',chosen?5:2)
+  mark+=group(landmark(i,art,complete),at(0,2,near||here?1:.86))
+  mark+=rect(-badge/2,16,badge,35,here?'#07515b':chosen?'#983f23':i===6?'#6c2f33':'#183945',6,accent,chosen?3:2)+
+   label(0,41,name,font,chosen?'#fff9cf':white)+dot(-badge/2+6,33,1.8,accent)+dot(badge/2-6,33,1.8,accent)
+  if(complete||goal===id||chosen)mark+=group(dot(0,0,16,complete?'#21816c':chosen?'#f78035':'#fed35e',ink,3)+line(complete?'M-8 0L-2 6L9 -6':chosen?'M-7 -4L0 4L7 -4':'M-3 6V-8L8 -5L-2 -2',complete?white:ink,4),at(43,-54))
+  else if(near&&!here)mark+=dot(42,-51,9,'#ffe78b',ink,3)
+  // Allow the sails to turn inside a stable hit area.
+  const top=i===0||i===3?112:87
+  a+=group(mark+rect(-66,-top,132,top+54,'transparent'),at(x,y,dscale),'data-site="'+id+'" role="button" aria-label="'+name+'" tabindex="0" class="location"')
+ }
+ const [ax,ay]=points[s.at%8]
+ // Park the lead vehicle beside its current sign without covering a name.
+ const offsets=[[80,-72],[-80,-72],[112,6],[-112,6],[86,74],[-86,74],[0,-122],[0,93]]
+ const penalty=([dx,dy])=>{
+  const x=ax+dx,y=ay+dy
+  let n=x<65||x>w-65||y<38||y>h-55?900:0
+  if(x<280&&y<105||x>w-136&&y<124)n+=80
+  for(const [X,Y] of points){
+   if(Math.abs(x-X)<115&&y>Y-17&&y<Y+85)n+=60
+   if(Math.abs(x-X)<94&&y>Y-115&&y<Y+34)n+=8
+  }
+  return n
+ }
+ const [dx,dy]=offsets.reduce((best,p)=>penalty(p)<penalty(best)?p:best)
+ const dir=dx<0?-1:1
+ const pos=group(sideBody(s.fleet.find(v=>v.hp).type),at(-58*dir,-30,.55)+' scale('+dir+' 1)')
+ a+=group(oval(0,14,63,19,'#ffe990a6')+pos,at(ax+dx,ay+dy),'pointer-events="none" class="party"')
+ a+=rect(3,3,w-6,h-6,'none',4,'#ffedc560',3)
+ return '<svg class="world" role="group" aria-label="區域地圖" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+a+'</svg>'
+}
+
+
+const center=p=>[R.px(p)*112+56,R.py(p)*112+56]
+function battlefield(s,selected,moving=false,trace=false){
+ const b=s.battle,p=palette[R.landscape(s)],a=R.actor(b)
+ const r=R.stream(s.seed+'-fieldArt-'+s.at)
+ const reachable=moving?R.reach(b,a):[]
+ let tiles='',vehicles='',overlay=''
+ for(let i=0;i<40;i++){
+  const atTile=R.occupant(b,i),ground=b.tiles[i],road=ground===1
+  const [x,y]=center(i),allowed=reachable.includes(i)
+  const selectedHere=atTile&&atTile.id===selected
+  let cell=rect(-56,-56,112,112,road?'#555351':ground===3?p[2]:p[0])
+  cell+=repeat(14,()=>oval(r()*105-52,r()*110-55,1+r()*3,1+r()*2,r()>.5?'#fff1c85e':'#49243532'))
+  if(road)cell+=rect(-56,-50,112,4,'#ead1a2')+rect(-56,45,112,4,'#ead1a2')+rect(-38,-3,72,6,'#f9c573')
+  if(ground===4)cell+=group(mesa(R.landscape(s),0,0,.75,r),at(-40,-18))+edge('M-30 34L-39 12L-18 -3L-2 21L-6 37Z',p[3])
+  if(ground===3){
+   cell+=repeat(3,j=>group(path('M-44 8Q-14 -13 17 0L41 7L8 2Q-18 -2 -44 8Z',p[1])+line('M-40 11Q-14 3 19 6',p[4],2),at(0,j*21-26)))
+  }
+  if(ground===2)cell+=repeat(3,j=>group(rect(-13,-11,28,20,'#837256',4,ink,2)+rect(-9,-8,21,7,'#d7b57a',2),at(j*29-30,24)))+
+    line('M-25 -9V-25L-8 -34L9 -25V-12Q-1 -1 -7 3Q-16 -2 -25 -9',ink,4)
+  if(allowed)cell+=rect(-52,-52,104,104,'#24657287',10,'#83fff0',4)+dot(0,0,12,'#cafff6',ink,3)
+  else if(i===a.p||selectedHere)cell+=rect(-53,-53,106,106,i===a.p?'#fff7be59':'#f33d304a',10,i===a.p?'#fff9cd':'#ffe68d',5)
+  cell+=rect(-56,-56,112,112,'none',0,road?'#ffe8c656':'#41292864',1.6)
+  const info=atTile?R.troopName(atTile)+' 耐久 '+atTile.hp:R.tileInfo[ground][0]
+  tiles+=group(cell+rect(-56,-56,112,112,'transparent'),at(x,y),'data-cell="'+i+'" aria-label="'+info+'" class="square" tabindex="0" role="button"')
+ }
+ const live=b.units.filter(v=>v.hp)
+ for(const v of live){
+  const [x,y]=center(v.p),active=a.id===v.id,accent=v.team?'#be3926':'#136577',pick=b.focus===v.id
+  let car=oval(1,2,49,27,'#2816234d')+group(overhead(v),at(0,0,.9))+
+   rect(-44,31,88,17,'#192e33',4,ink,2)+rect(-42,33,84*v.hp/R.baseHP(v),13,v.hp<=R.baseHP(v)/2?'#ffbe4a':v.team?'#ff7156':'#80ead2',3)+
+   rect(-42,-50,84,28,accent,8,ink,2)+label(0,-29,(v.team?'敵':'我')+v.num+' '+v.hp,22,'#fff7d7')
+  if(v.guard)car+=group(path('M-15 -13L0 -20L15 -13V2L0 16L-15 2Z','#42a998',white,3)+line('M-8 -3L-1 4L8 -7',white,3),at(35,12))
+  if(active)car+=group(path('M-9 -12H9L0 3Z',amber,ink,2),at(-43,-29))
+  if(pick)car+=dot(0,0,48,'none','#ffea7d',4)+line('M-50 0h17M34 0h17M0 -48v15M0 32v16','#ffea7d',4)
+  vehicles+=group(car,at(x,y))
+ }
+ if(trace&&b.last){
+  const ev=b.last,[x,y]=center(ev.from),[X,Y]=center(ev.to)
+  const laser=ev.kind!=='move'&&ev.kind!=='guard'
+  overlay=group(line('M'+x+' '+y+'L'+X+' '+Y,laser?'#fff599':'#91fff5',laser?6:4)+
+   (laser?repeat(8,i=>group(line('M0 -10V-25','#ffeb86',5),at(X,Y)+rot(i*45)))+label(X,Y-3,'−'+ev.damage,33,'#ffed82','stroke="#70301b" stroke-width="5" paint-order="stroke"'):''),
+   '','class="flash"')
+ }
+ return '<svg viewBox="0 0 896 560" preserveAspectRatio="none" role="group" aria-label="八乘五方格道路戰場" class="battlefield">'+tiles+group(vehicles+overlay,'','pointer-events="none"')+'</svg>'
+}
+function vista(z,image,seed='post'){
+ const p=palette[z],r=R.stream(seed+'-vista')
+ let a=rect(0,0,600,160,'#f6b668')+rect(0,0,600,66,'#f59c5d')+dot(440,64,55,'#fff2bb')+
+  repeat(5,i=>group(mesa(z,0,0,.9+r()*.4,r),at(i*147-19,92+r()*6)))+rect(0,119,600,45,p[2])+
+  rect(0,136,600,24,'#665048')+repeat(10,i=>rect(i*64,151,39,3,'#ffc883'))+
+  group(landmark(image==='tower'?5:image==='ambush'?6:image==='camp'?2:3,z,true),at(488,128,1.08))+
+  group(turbine(0,0,.78),at(79,106))
+ if(image==='tower')a+=pump(283,142,1.65,true)+house(351,141,1.34,p[3])
+ else a+=group(sideBody(image==='truck'?'van':image==='speed'?'buggy':image==='ambush'?'ram':'pickup',image==='ambush'),at(119,17,1.21))
+ return svg(a,'0 0 600 160','vista')
+}
+// The overview shows one district per stop on the outer ring; tracing
+// only the selected port's express link keeps crossings legible on phones.
+function overview(s,focus){
+ const pts=[[85,81],[241,73],[399,81],[555,76],[555,207],[554,340],[556,471],[399,478],[239,469],[83,471],[88,340],[84,208]]
+ const {regions}=R.chart(s.seed),to=regions[focus].express
+ const c=s.contracts,rand=R.stream(s.seed+'-map')
+ let a=rect(0,0,640,548,'#e3b76f',18)+
+  path('M-5 386C76 413 95 292 158 333S335 402 475 372S615 274 659 249V553H-5Z','#9eab76')+
+  path('M-5 392C76 423 95 300 158 341S335 418 475 384S615 294 659 263V553H-5Z','#79a493')+
+  path('M423 -5Q395 85 418 178T480 277Q539 237 660 212V-5Z','#cb8052')+
+  repeat(100,()=>oval(rand()*640,rand()*548,rand()*12+2,rand()*3,'#66423b26'))+
+  repeat(11,i=>line('M'+(34+i*58)+' 0v550','#603b2930',1.3))+
+  repeat(9,i=>line('M0 '+(43+i*58)+'h640','#603b2930',1.3))
+ a+=group(compass,at(318,268,2.8),'opacity=".42"')
+ for(let i=0;i<12;i++){
+  const [x,y]=pts[i],[u,v]=pts[(i+1)%12]
+  const d='M'+x+' '+y+'L'+u+' '+v
+  a+=line(d,'#7d583c',19)+line(d,'#4e4641',13)+'<path d="'+d+'" fill="none" stroke="#ffe0a4" stroke-width="3" stroke-dasharray="7 9"/>'
+ }
+ const [x,y]=pts[focus],[u,v]=pts[to]
+ const track='M'+x+' '+y+'Q320 265 '+u+' '+v
+ a+=line(track,'#ffe58a',18)+line(track,'#903a27',12)+'<path class="march" d="'+track+'" fill="none" stroke="#fff8cc" stroke-width="4" stroke-dasharray="10 10"/>'
+ a+=repeat(12,i=>{
+  const info=regions[i],here=i===s.region,active=i===focus,picked=active||i===to,g=R.guilds[info.faction]
+  const [x,y]=pts[i],cleared=c.towers[i]&&c.bosses[i]
+  const visited=s.seen.slice(i*8,i*8+8).some(Boolean)
+  const accent=active?amber:here?blue:white
+  const base=rect(-65,-54,134,113,'#532f2899',13)+rect(-67,-58,134,111,ink,13,accent,picked||here?6:2.5)
+  const head=rect(-63,-54,126,73,['#d98a55','#a9ced4','#87ac87','#c16b47'][info.biome],10)+
+   group(landmark(cleared?5:0,info.biome,cleared),at(8,16,.67))+
+   edge('M-59 -52H-23V-8L-42 -18L-59 -8Z',g.color,2)+label(-41,-27,g.seal,20)+
+   rect(25,-53,37,26,ink,6)+label(43,-33,String(i+1).padStart(2,'0'),19,white)+
+   (here||visited?dot(48,2,10,here?blue:'white',ink,3)+line('M43 2L47 6L54 -2',ink,3):'')
+  const band=rect(-63,17,126,32,active?amber:here?'#0b5f62':'#1b4047',5)+label(0,42,info.short,25,active?ink:white)
+  return group(base+head+band+rect(-71,-61,142,120,'transparent'),at(x,y),'class="atlasStop" role="button" tabindex="0" data-district="'+i+'" aria-label="'+info.name+'" aria-pressed="'+active+'"')
+ })
+ return '<svg class="overview" role="group" aria-label="十二區環線地圖" viewBox="0 0 640 548">'+a+'</svg>'
+}
+// Cut-paper driving licences, with an individual scarf, hair and visor.
+function portrait(n){
+ const skin=['#d98e61','#b6754f','#ecb279','#f2c18c','#e7ad75','#ac6944','#cf8d62','#ecbd8b'][n]
+ const hair=['#793b2f','#68534b','#352c38','#0d343c','#443031','#a75137','#633728','#72787b'][n]
+ const color=['#cc5337','#347c87','#546596','#5c8755','#d28a29','#338a80','#a43532','#35648c'][n]
+ const eye=(x)=>group(line('M-4 -4L3 -3',ink,1.7)+oval(0,1,1.7,2.9,ink),at(x,37))
+ let a=dot(36,36,34,color,ink,2)+dot(36,36,31,'#ffdd95')+
+  edge('M11 58Q16 45 36 46T61 58Q38 80 11 58Z',color)+
+  dot(36,30,23,hair,ink,2)+
+  edge('M18 27Q20 17 36 14Q53 18 54 27L51 47Q42 58 35 58Q22 54 19 45Z',skin)+
+  dot(18,38,4,skin,ink,1.4)+dot(54,38,4,skin,ink,1.4)+
+  edge('M15 28Q22 7 39 11Q60 16 55 37L49 31L42 20Q34 28 24 29L27 24L16 35Z',hair)+
+  eye(28)+eye(44)+line('M32 46Q37 49 42 45','#7a4331',1.7)+
+  edge('M16 49Q35 56 53 49L51 58L34 66L20 60Z',color,1.7)+line('M22 54L34 59L46 55',white,1.7)
+ if(n===0||n===4||n===6){
+  a+=edge('M12 27Q14 5 34 6Q57 5 60 26L50 23L32 19L15 29Z',color)+
+   line('M13 22H58',ink,4)+rect(20,13,15,12,'#73c5cb',4,ink,2)+rect(38,13,15,12,'#73c5cb',4,ink,2)+line('M23 19L26 16M41 19L44 16',white,2.4)
+ }else if(n===1||n===5){
+  a+=edge('M16 22Q18 5 36 5Q51 6 57 21L63 24Q53 30 43 26L30 22Z',color)+line('M23 15L31 10',white,1.8)
+ }else if(n===7||n===2){
+  a+=rect(20,32,15,11,'#fff7c92d',4,ink)+rect(38,32,15,11,'#fff7c92d',4,ink)+line('M35 35H38')
+ }else a+=dot(55,17,8,hair,ink,2)+dot(53,16,2,white)
+ return svg(a,'0 0 72 72','portrait')
+}
+return {icon,logo,profile,atlas,battlefield,vista,overview,portrait}
+}
+
+// Forecast both sides with the same single-unit transactions as the market.
+// No turns, rewards, RNG, stock or save writes occur while browsing.
+function makeRoutes(R){
+  const signed=n=>n>0?'+'+n:String(n)
+  const tone=n=>n>0?'gain':n<0?'loss':'flat'
+  const byGain=(a,b)=>b.net-a.net||a.risk-b.risk||a.days-b.days||a.to-b.to
+  const orders={
+    profit:byGain,
+    safe:(a,b)=>a.risk-b.risk||byGain(a,b),
+    short:(a,b)=>a.days-b.days||byGain(a,b)
+  }
+  const ports=s=>s.seen.map((_,id)=>id).filter(to=>to!==s.at&&R.town(to))
+  const space=s=>R.room(s)-R.total(s.cargo)
+  function forecasts(s,held=false){
+    if(!s.world||s.phase!=='map')return []
+    const available=R.town(s.at)&&s.phase==='map'
+    const destinations=ports(s).map(to=>({to,...R.route(s,to)}))
+    const perOil=R.fuelPrice(s)
+    // Advance through the market calendar once for all goods and routes.
+    // Trades affect only the origin. Other cities begin at today's stocks.
+    const calendar=[s.world.stock],clock=R.copy(s)
+    for(let n=Math.max(...destinations.map(r=>r.days));n>0;n--){
+      R.advance(clock)
+      calendar.push(R.copy(clock.world.stock))
+    }
+    return R.goods.map((product,item)=>{
+      const origin=R.copy(s),n0=s.cargo[item],costs=[0]
+      if(held){
+        const sale=R.copy(s)
+        sale.at=destinations[0].to;sale.region=R.zone(sale.at)
+        for(let qty=1;qty<=n0;qty++){
+          if(!R.trade(sale,item,false))break
+          costs.push(s.world.cost[item]-sale.world.cost[item])
+        }
+      }else if(available){
+        while(costs.length<=space(s)&&R.trade(origin,item,true))costs.push(s.credits-origin.credits)
+      }
+      const max=costs.length-1
+      const offers=[]
+      if(max)for(const route of destinations){
+        // Auto-delivery removes freight and changes standing on the way.
+        // Don't advertise that cargo again as a resale opportunity.
+        const task=s.contracts.task
+        if(task?.kind==='ore'&&task.item===item&&route.path.includes(task.to))continue
+        const now=R.copy(origin)
+        now.at=route.to
+        now.region=R.zone(route.to)
+        const dest=R.copy(now)
+        dest.day+=route.days
+        dest.world.stock=R.copy(calendar[route.days])
+        const start=dest.credits,oil=perOil*route.fuel
+        for(let qty=1;qty<=max;qty++){
+          if(!R.trade(dest,item,false)||!R.trade(now,item,false))break
+          const revenue=dest.credits-start,cost=costs[qty]
+          offers.push({...route,item,qty,held,cost,revenue,today:now.credits-start,oil,net:revenue-cost-oil})
+        }
+      }
+      return {item,product,max,costs,offers}
+    })
+  }
+  function ranked(goods,qty=0,sort='profit'){
+    const best=new Map()
+    for(const offer of goods.offers){
+      if(qty&&qty!==offer.qty)continue
+      const other=best.get(offer.to)
+      if(!other||offer.net>other.net||offer.net===other.net&&offer.qty<other.qty)best.set(offer.to,offer)
+    }
+    return [...best.values()].sort(orders[sort]||byGain)
+  }
+
+  let mode='buy',item=-1,qty=0,sort='profit',port=null,showAll=false,confirm=null
+  let previous='',cache
+  // A tab can re-render many times without the market changing.
+  function view(s){
+    const stamp=JSON.stringify(s)
+    if(stamp!==previous){
+      previous=stamp
+      cache={}
+      item=-1;qty=0;port=null;showAll=false;confirm=null
+      mode=R.total(s.cargo)||!R.town(s.at)?'sell':'buy'
+    }
+    const held=mode==='sell'
+    const market=cache[mode]??=forecasts(s,held)
+    if(item===-1){
+      const best=market.flatMap(p=>ranked(p)).sort(byGain)[0]
+      item=best?.item??market.find(p=>p.max)?.item??0
+    }
+    const product=market[item],routes=ranked(product,qty,sort)
+    const best=routes.find(o=>o.to===port)||routes[0]
+    return {held,market,product,routes,best}
+  }
+  function handle(s,d){
+    if(!s.world||s.phase!=='map')return
+    const {held,market,product,routes,best}=view(s)
+    const n=Number(d.value)
+    const pending=confirm
+    confirm=null
+    switch(d.plan){
+      case 'source':
+        if(d.value==='sell'||d.value==='buy'){
+          mode=d.value;item=-1;qty=0;port=null;showAll=false
+        }
+        break
+      case 'item':
+        if(Number.isInteger(n)&&market[n]){item=n;qty=0;port=null;showAll=false}
+        break
+      case 'qty':
+        if(Number.isInteger(n)&&n>=0&&n<=product.max)qty=n
+        break
+      case 'sort':
+        if(Object.hasOwn(orders,d.value)){sort=d.value;port=null}
+        break
+      case 'more':showAll=!showAll;break
+      case 'pick':
+        if(routes.some(r=>r.to===n))port=n
+        break
+      case 'go':
+        if(best&&best.to===n)return n
+        break
+      case 'buy':
+        if(best&&!held&&R.town(s.at)&&best.to===n&&best.cost<=s.credits)confirm=best
+        break
+      case 'confirm':{
+        if(held||!pending||!best||best.to!==n||!R.town(s.at))break
+        if(pending.to!==n||pending.qty!==best.qty||pending.item!==item||pending.cost!==best.cost)break
+        // Re-quote the batch on a fresh copy. No partial purchase is possible.
+        const next=R.copy(s)
+        for(let i=0;i<best.qty;i++)if(!R.trade(next,item,true))return
+        if(s.credits-next.credits!==pending.cost||!R.valid(next))return
+        Object.assign(s,next)
+        return n
+      }
+    }
+  }
+  const css='<style>'+[
+    '.rp{font-variant-numeric:tabular-nums;color:#fff1cf;display:grid;gap:10px;font-size:14px;line-height:1.44}',
+    '.rp button{font-size:14px;min-width:0;min-height:42px;gap:4px;padding:6px}',
+    '.rp button[aria-pressed=true]{background:#325d62;border-color:#f7c477;color:#ffe29e;box-shadow:inset 0 -3px #ffc662}',
+    '.rp :is(.rp-row,.rp-line){display:flex;align-items:center;gap:6px;justify-content:space-between}',
+    '.rp-row>*{flex:1}.rp-line>*{min-width:0}.rp .rp-row button{flex-wrap:wrap}',
+    '.rp .rp-row button i{font:bold 12px system-ui;color:#bcdad6}.rp .rp-row button[aria-pressed=true] i{color:#ffc56d}',
+    '.rp .rp-qty{display:flex;align-items:center;gap:5px}.rp-qty button{min-width:40px}.rp-qty strong{text-align:center;min-width:31px}',
+    '.rp .rp-qty button:first-child{margin-left:auto;padding-inline:12px}.rp .rp-qty button:not(:first-child){font-size:21px;padding:3px}',
+    '.rp .rp-order{background:linear-gradient(130deg,#183e47,#09232f);border:1px solid #54878a;border-radius:11px;padding:12px;display:grid;gap:8px}',
+    '.rp h3{font-size:16px;color:#fff2cb;letter-spacing:.03em;margin:0}.rp .gain{color:#90f0bf}.rp .loss{color:#ffae86}.rp .flat{color:#fff1cf}',
+    '.rp .rp-net{font-size:22px;line-height:1.2}.rp .rp-cap{display:flex;gap:10px;align-items:center;justify-content:space-between}',
+    '.rp .rp-cap>span:last-child{text-align:right;flex-shrink:0}.rp .rp-cap small{color:#bcd6da}',
+    '.rp .rp-slip{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-block:1px dashed #55777e;padding:8px 0;text-align:center;color:#bcd6da}',
+    '.rp .rp-slip div+div{border-left:1px solid #315660}.rp .rp-slip b{display:block;line-height:1.24}',
+    '.rp .rp-way{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rp-way span{display:flex;gap:3px;align-items:center}.rp-way svg{width:19px;height:19px;color:var(--gold)}',
+    '.rp .rp-preview{display:flex;align-items:center;flex-wrap:wrap;gap:4px;line-height:1.6;color:#c9e3df}',
+    '.rp .rp-stop{display:inline-flex;gap:3px;align-items:center}.rp .rp-stop:before{content:"›";color:#e89f64;margin:0 4px}',
+    '.rp :is(.rp-preview,.rp-notes,small){font-size:13px}.rp .rp-notes{color:#c7dedf}.rp .rp-notes summary{cursor:pointer;color:#ffe1a4;min-height:36px;padding:6px 0}',
+    '.rp .rp-bill{padding:9px 11px;border:1px solid #bf9952;border-radius:7px;background:#4c422b;color:#ffe2a1}',
+    '.rp .rp-sorts{display:flex;gap:5px}.rp .rp-sorts button{font-size:13px;flex:1}',
+    '.rp .rp-pair button{box-shadow:none}.rp .rp-pair button:last-child{flex:1.8}',
+    '.rp-list{display:grid;gap:6px}.rp .rp-choice{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;text-align:left;line-height:1.4;background:#102f3a;padding:9px}',
+    '.rp-choice span:first-child{font-weight:700}.rp-choice span:last-child{font-weight:800;text-align:right;min-width:35px}.rp-choice small{color:#c8dce2}',
+    '.rp .rp-lot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;padding-top:8px;border-top:1px dashed #55777e}',
+    '.rp .rp-lot small{display:block;color:#c1dce0}.rp .rp-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.rp .rp-actions button{flex:none;padding-inline:12px;white-space:nowrap}',
+    '.rp .rp-more{color:#fbd795;background:none;box-shadow:none;border-color:#52747a}',
+    '@media(max-width:470px){.rp{gap:8px;font-size:13px}.rp .rp-order{padding:9px}.rp .rp-way{gap:6px}.rp .rp-way svg{width:15px}.rp :is(button,.rp-notes,small){font-size:12px}.rp .rp-qty button:first-child{padding:4px 8px}.rp .rp-choice{gap:5px;padding:7px}.rp .rp-net{font-size:19px}.rp .rp-slip b{font-size:15px}.rp h3{font-size:15px}}'
+  ].join('')+'</style>'
+  function btn(plan,value,label,on,extra='',locked=false){
+    const attr=on===undefined?'':' aria-pressed="'+on+'"'
+    return '<button type="button" data-plan="'+plan+'" data-value="'+value+'"'+attr+
+      (locked?' disabled':'')+(extra?' class="'+extra+'"':'')+'>'+label+'</button>'
+  }
+  function icon(name){
+    const shapes={
+      clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+      oil:'<path d="M5 21V4h10v17m-12 0h14M5 10h10m0 4h1a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9l-4-4"/>',
+      risk:'<path d="m6 3 11 12-2 2L3 6V3zm7 16 6-6m-3 3 5 5M8 16l-5 5M5 13l6 6m1-11 5-5h4v3l-6 6"/>'
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[name]+'</svg>'
+  }
+  const spot=(s,n)=>R.siteName(n,s)
+  function itinerary(s,o){
+    const stops=o.path.map(id=>'<span class="rp-stop">'+spot(s,id)+'</span>').join('')
+    return '<div class="rp-way"><span>'+icon('clock')+o.days+' 天</span><span'+(s.fuel<o.fuel?' class="loss"':'')+'>'+icon('oil')+o.fuel+' 油</span><span>'+
+      icon('risk')+(o.risk?o.risk+' 個敵站':'無敵站')+'</span></div>'+
+      '<div class="rp-preview">'+spot(s,s.at)+stops+'</div>'
+  }
+  function detail(s,o){
+    const name=R.goods[o.item].name
+    const cost=o.held?'原始成本':'採買支出'
+    const head='<div class="rp-cap"><span><small>'+R.district(s,R.zone(o.to)).name+'</small><h3>'+
+      spot(s,o.to)+' · '+name+' × '+o.qty+'</h3></span><span><small>估計淨利</small><strong class="rp-net '+tone(o.net)+'">'+signed(o.net)+' 枚</strong></span></div>'
+    const trend='<small>整批售價　今天 '+o.today+' 枚 → 第 '+(s.day+o.days)+' 天約 <strong class="'+tone(o.revenue-o.today)+'">'+o.revenue+' 枚</strong></small>'
+    const slip='<div class="rp-slip"><div>預估收入<b>'+o.revenue+'</b></div><div>'+cost+'<b>−'+o.cost+'</b></div><div>估計油費<b>−'+o.oil+'</b></div></div>'
+    const warning=o.fuel>s.fuel?'<small class="loss">比油箱現量多需 '+(o.fuel-s.fuel)+' 油，記得安排補給。</small>':''
+    const buttons=confirm?
+      '<div class="rp-bill">花 '+o.cost+' 枚買 '+o.qty+' 份'+name+'，並標路到'+spot(s,o.to)+'。買完餘 '+(s.credits-o.cost)+' 枚。</div>'+
+      '<div class="rp-row rp-pair">'+btn('cancel',0,'取消')+btn('confirm',o.to,'確認買入並標路',undefined,'gold')+'</div>':
+      '<div class="rp-row rp-pair">'+btn('go',o.to,o.held?'標路到'+spot(s,o.to):'只標路',undefined,o.held?'gold':'')+
+      (o.held?'':btn('buy',o.to,'買入並標路 · '+o.cost+' 枚',undefined,'gold'))+'</div>'
+    return '<div class="rp-order">'+head+trend+slip+itinerary(s,o)+warning+buttons+'</div>'
+  }
+  function render(s){
+    if(!s.world)return ''
+    const {held,market,product,routes,best}=view(s)
+    const source='<div class="rp-row">'+btn('source','buy','從這裡進貨',!held,'',!R.town(s.at))+
+      btn('source','sell','現貨找買家',held,'',!R.total(s.cargo))+'</div>'
+    const types='<div class="rp-row">'+market.map(p=>btn('item',p.item,p.product.name+'<i>×'+p.max+'</i>',item===p.item)).join('')+'</div>'
+    const bound=product.max,count=qty||best?.qty||bound
+    const choose=bound?'<div class="rp-line"><span>'+(held?'車上':'可買')+' '+bound+' 份</span><div class="rp-qty">'+
+      btn('qty',0,'最佳量',!qty)+btn('qty',count-1,'−',undefined,'',count<=1)+'<strong>'+count+'</strong>'+
+      btn('qty',count+1,'＋',undefined,'',count>=bound)+'</div></div>':''
+    const order='<div class="rp-sorts">'+[['profit','淨利優先'],['safe','少交戰'],['short','最少天數']].map(([id,t])=>btn('sort',id,t,sort===id)).join('')+'</div>'
+    let empty=''
+    if(!best){
+      if(bound)empty='送貨委託要先交付，請改試其他商品。'
+      else if(!R.town(s.at)&&!R.total(s.cargo))empty='沿途只能試算現貨。到城鎮後可以補貨。'
+      else if(held)empty='車上沒有'+product.product.name+'，試試其他現貨。'
+      else if(!R.town(s.at))empty='沿途只能試算現貨。到城鎮後可以補貨。'
+      else if(!space(s))empty='貨艙已滿，試算賣出現貨或先到市集騰出空間。'
+      else empty='目前現金或本地庫存不足，請換一種貨物。'
+    }
+    const options=routes.filter(o=>o!==best)
+    const compare=options.length?'<div class="rp-list">'+options.slice(0,showAll?options.length:3).map(o=>
+      btn('pick',o.to,'<span>'+spot(s,o.to)+' × '+o.qty+'</span><small>'+o.days+' 天 · '+o.fuel+' 油 · '+o.risk+' 敵站</small>'+
+        '<span class="'+tone(o.net)+'">'+signed(o.net)+'</span>',undefined,'rp-choice')).join('')+
+      (options.length>3?btn('more',0,showAll?'收合商路':'查看其餘 '+(options.length-3)+' 條商路',undefined,'rp-more'):'')+'</div>':''
+    const notice='<details class="rp-notes"><summary>試算方式與途中變數</summary>'+
+      '按每天一站推算抵達日的供需，每多買或賣一份都會重新計價。「最佳量」在可用貨位、庫存和現金限制內，替各城挑出淨利最高的份數。指定數量後，各城會用同樣份數比較。'+
+      '油費按每單位 '+R.fuelPrice(s)+' 枚扣除全程耗油，未計免費補給、修車、委託報酬與沿路事件。'+
+      '敵站數只計已知交戰風險，途中選擇仍可改變旅程。</details>'
+    const contract=s.contracts.task
+    const excluded=contract?.kind==='ore'&&contract.item===item?'<small>有跨區送貨委託，已排除會途經交貨城的路線。</small>':''
+    return css+'<div class="rp">'+source+types+choose+excluded+(best?order+detail(s,best)+compare:'<div class="info">'+empty+'</div>')+notice+'</div>'
+  }
+  // A batch is a series of ordinary sales. Reserve cargo promised to the
+  // courier guild and show the same rounded cost basis the game will use.
+  let receipt=null
+  function quoteBatch(s,item){
+    if(!s.world||!R.available(s)||!Number.isInteger(item)||!R.goods[item])return
+    const task=s.contracts.task
+    const keep=task?.kind==='ore'&&task.item===item?Math.min(2,s.cargo[item]):0
+    const qty=s.cargo[item]-keep
+    if(!qty)return
+    const next=R.copy(s)
+    for(let i=0;i<qty;i++)if(!R.trade(next,item,false))return
+    const cost=s.world.cost[item]-next.world.cost[item],revenue=next.credits-s.credits
+    return {next,qty,keep,cost,revenue,gross:revenue-cost}
+  }
+  function unload(s){
+    if(!s.world||!R.available(s)||!R.total(s.cargo))return ''
+    const stamp=JSON.stringify(s)
+    if(stamp!==receipt?.stamp)receipt=null
+    const action=(name,item,label,cl='')=>'<button class="'+cl+'" data-unload="'+name+'" data-item="'+item+'">'+label+'</button>'
+    const rows=R.goods.map((g,i)=>{
+      if(!s.cargo[i])return ''
+      const batch=quoteBatch(s,i)
+      if(!batch)return '<small>'+g.name+' × '+s.cargo[i]+' 已留給送貨委託。</small>'
+      const {qty,keep,cost,revenue,gross}=batch
+      const label=g.name+' × '+qty
+      const tip=keep?'　另留 '+keep+' 份交貨':''
+      const confirm=receipt?.item===i
+      const buttons=confirm?action('cancel',i,'取消')+action('confirm',i,'確認賣出 · '+revenue+' 枚','gold'):
+        action('review',i,'出貨 · '+revenue+' 枚')
+      return '<div class="rp-lot"><div><b>'+label+tip+'</b><small>成本 '+cost+'　毛利 <b class="'+tone(gross)+'">'+signed(gross)+'</b></small></div>'+
+        '<div class="rp-actions">'+buttons+'</div></div>'
+    }).join('')
+    return css+'<section class="rp info"><div class="rp-line"><h3>整批出貨</h3><small>逐份計價 · 毛利未扣油費</small></div>'+rows+'</section>'
+  }
+  function sell(s,d){
+    const item=Number(d.item),last=receipt
+    receipt=null
+    const batch=quoteBatch(s,item)
+    if(!batch)return
+    const stamp=JSON.stringify(s)
+    if(d.unload==='review'){receipt={stamp,item};return}
+    if(d.unload!=='confirm'||last?.item!==item||last.stamp!==stamp)return
+    const {next,qty,revenue,gross}=batch
+    const result=R.goods[item].name+' × '+qty+'，收入 '+revenue+' 枚，毛利 '+signed(gross)+' 枚。'
+    R.note(next,spot(s,s.at)+'出貨 · '+result)
+    if(!R.valid(next))return
+    Object.assign(s,next)
+    return result
+  }
+  return {render,handle,forecasts,ranked,unload,sell}
+}
+
+function mount(){
+const R=makeRules(),A=makeArt(R),$=id=>document.getElementById(id),I=A.icon
+const params=new URLSearchParams(location.search)
+const slot=params.get('slot')==='2'?2:1
+const key='redconvoy.run.v1'+(slot===2?'.2':'')
+const linked=document.querySelector('link[rel=home]')?.href
+const lobby=linked||params.get('lobby')==='1'?new URL(linked||'../../index.html',location.href):null
+if(lobby&&slot===2)lobby.searchParams.set('slot','2')
+const randomCode=()=>String.fromCharCode(65+Math.floor(Math.random()*26))+String.fromCharCode(65+Math.floor(Math.random()*26))+'-'+(1000+Math.floor(Math.random()*9000))
+let s=R.create(randomCode(),true),safe=true,saved=true
+try{
+ const raw=localStorage.getItem(key)
+ if(raw!==null)s=R.load(raw)
+}catch{
+ safe=false;saved=false
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const label=(icon,name)=>I(icon)+'<span>'+name+'</span>'
+const home=(id='home')=>lobby?'<a class="iconBtn" id="'+id+'" href="'+esc(lobby.href)+'" title="回遊戲大廳" aria-label="回遊戲大廳">'+I('home')+'</a>':''
+function button(id,text,style='',disabled=false,attrs=''){
+ return '<button type="button" '+(id?'id="'+id+'" ':'')+'class="'+style+'" '+(disabled?'disabled ':'')+attrs+'>'+text+'</button>'
+}
+const iconBtn=(id,ico,title)=>button(id,I(ico),'iconBtn',false,'title="'+title+'" aria-label="'+title+'"')
+const row=(tag,val,cls='')=>'<div class="row '+cls+'"><div>'+tag+'</div>'+val+'</div>'
+const copy=(title,tip)=>'<b>'+title+'</b><small>'+tip+'</small>'
+const para=t=>'<p>'+t+'</p>'
+const facts=(count,icon)=>'<span class="facts">'+I(icon)+count+'</span>'
+const bar=(v,color='')=>'<span class="meter"><i class="'+color+'" style="width:'+Math.min(100,v*100)+'%"></i></span>'
+const isPortrait=()=>innerWidth/innerHeight<1.05||innerWidth<570
+const isWide=()=>innerWidth/innerHeight>1.55&&innerHeight>550
+const status=v=>!v.hp?'停駛':[(v.broken&1?'爆胎':''),(v.broken&2?'砲損':''),(R.stats(v).worn?'重創':'')].filter(Boolean).join(' · ')||'良好'
+const titleOf=v=>s.world&&v.type===R.district(s).boss?R.district(s).bossName:R.cars[v.type].name
+const troop=v=>(v.team?'敵':'我')+v.num+' '+titleOf(v)
+let modal='',pick=s.fleet[0].id,tab='store',manual=null,moving=false,playing=false,timer=0,toastTimer=0,details=false,confirmSeed=''
+let planner=makeRoutes(R),frontier=!!s.world,focus=s.region,commodity=0,order='demand'
+function save(){
+ if(!safe)return
+ try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+}
+function tell(text){
+ $('toast').textContent=text;$('toast').hidden=false
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2450)
+}
+function stop(){
+ clearTimeout(timer);playing=false
+}
+function commit(ok=true,text=''){
+ if(!ok){tell('目前無法執行，請檢查資源和位置。');return}
+ if(!R.valid(s))throw Error('Invalid state following an action')
+ save();draw()
+ if(text)tell(text)
+}
+function show(id){
+ stop();modal=id;details=false;$('toast').hidden=true
+ if((id==='garage'||id==='market')&&!R.own(s,pick))pick=s.fleet[0].id
+ if(id==='market'){
+  tab=R.available(s)?'store':'quotes'
+  commodity=s.cargo.some(Boolean)?s.cargo.indexOf(Math.max(...s.cargo)):R.district(s).cheap
+ }
+ if(id==='atlas')focus=s.region
+ if(id==='setup')frontier=!!s.world
+ draw()
+ $('veil').scrollTop=0
+}
+function resources(){
+ const counter=(icon,n,unit,css='')=>'<div class="counter '+css+'" title="'+unit+'">'+I(icon)+'<strong>'+n+'</strong><span>'+unit+'</span></div>'
+ return '<div class="identity">'+A.logo+'<div><h1>赤砂車隊</h1><small>'+(s.world?'大 荒 原':'逐 水 公 路')+'</small></div></div>'+
+  '<div class="stocks">'+counter('sun',s.day,'天')+counter('fuel',s.fuel,'油',s.fuel<=4?'low':'')+
+   counter('parts',s.parts,'零件')+counter('coin',s.credits,'枚')+counter('bag',R.total(s.cargo)+'/'+R.room(s),'貨')+
+  '</div><div class="tools">'+(s.phase==='battle'?'':button('journal',label('note','委託'),'headBtn'))+
+   iconBtn('help','help','操作說明')+(s.phase==='battle'?'':iconBtn('setup','gear','路線碼與救援'))+home()+'</div>'
+}
+function targetOf(){
+ if(s.target!==null&&s.target!==s.at)return s.target
+ if(s.contracts.task&&s.contracts.task.to!==s.at)return s.contracts.task.to
+ if(s.at%8===7)return (s.at+1)%s.seen.length
+ if(s.at%8===0)return s.at+1
+ const steps=[1,3,3,4,5,7,7,0]
+ return s.region*8+steps[s.at%8]
+}
+function regions(){
+ if(s.world){
+  const n=s.world.members.filter(R.ready).length
+  const nav=(id,icon,title,sub,css='')=>button(id,I(icon)+'<span>'+title+'</span><small>'+sub+'</small>',css)
+  return '<nav class="areas frontier" aria-label="大荒原導航">'+nav('atlas','map','全境','12 區')+
+   nav('guild','flag','勢力',R.guilds[R.guildAt(s)].short)+nav('crew','crew','車手'+(n?' ↑':''),n?'可晉級':s.fleet.length+' 人',n?'levelUp':'')+
+   nav('quotes','coin','行情','24 城')+'</nav>'
+ }
+ const c=s.contracts
+ return '<nav class="areas" aria-label="區域導航">'+R.zones.map((z,i)=>{
+  const active=i===s.region
+  const icon=c.towers[i]&&c.bosses[i]?I('check'):'0'+(i+1)
+  return button('', '<em>'+icon+'</em><span>'+z.short+'</span><small>'+z.land+'</small>',active?'active':'',false,'data-region="'+i+'"')
+ }).join('')+'</nav>'
+}
+function fleetButton(){
+ const front=s.fleet.find(v=>v.hp)
+ const hp=R.total(s.fleet.map(v=>v.hp)),max=R.total(s.fleet.map(R.baseHP))
+ return button('garage',A.profile(front.type)+'<div><b>車隊 '+s.fleet.length+'/'+R.limit+'</b>'+bar(hp/max,hp/max<.4?'down':'')+
+  '<small>'+hp+' / '+max+' 耐久</small></div>','fleetBtn')
+}
+function mapScreen(){
+ const dest=targetOf(),path=R.pathTo(s,dest),to=path[0],edge=R.neighbors(s).find(e=>e.id===to)
+ const action=R.encounter(s,to)
+ const local=R.town(s.at)
+ const city=s.region*8
+ const needed=s.fuel<edge.fuel
+ const isTower=s.at%8===5&&!s.contracts.towers[s.region]
+ const next=edge.kind===3?'快道':action.key==='safe'?'通行哨':action.key==='battle'?(action.boss?'首領戰':'交鋒'):R.sites[to%8].name
+ const currentName=R.siteName(s.at,s)
+ const hint=path.length>1?'目的地 '+R.siteName(dest,s)+' · 還有 '+path.length+' 段':
+  action.key==='event'?action.label:action.key==='battle'?action.label:action.key==='tower'?(s.contracts.towers[R.zone(to)]?'已通水 · 補充 '+R.refill(s)+' 油':'帶 2 零件修復水塔'):action.key==='gate'?'驛站會補充 '+R.refill(s)+' 油':area(R.zone(to)).name
+ const direction='<div class="where"><span>'+I('pin')+currentName+'</span>'+I('arrow')+'<b>'+R.siteName(to,s)+'</b></div>'+
+  '<div class="preview"><span>'+next+'</span> '+hint+'</div>'
+ const station=local?button('market',label('garage','市集'),'marketBtn'):
+   isTower?button('tower',label('water','修水塔'),'marketBtn'):
+   button('market',label('garage','回城'),'marketBtn')
+ const travel=needed?button(local?'marketFuel':'tow',label(local?'fuel':'rescue',local?'補油':'救援'),'primary travel'):
+    button('travel','<strong>出發</strong><small>'+I('fuel')+'−'+edge.fuel+'</small>'+I('arrow'),'primary travel')
+ const back=s.at===city?button('west',I('left')+'往'+area((s.region+mapCount()-1)%mapCount()).short,'gate west'):''
+ const forward=s.at%8===4&&s.world?button('express','快道 '+area(area(s.region).express).short+I('right'),'gate east'):s.at%8===7?button('east','往'+area((s.region+1)%mapCount()).short+I('right'),'gate east'):''
+ const mission=s.contracts.task
+ const guide=needed?'油量不足，請補油或求援。':isTower?'修復水塔需要 2 零件。':
+  mission?'委託 · '+mission.title+' → '+R.siteName(mission.to,s):
+  s.day===1?'點地標選路，再按「出發」。':'已探訪 '+s.seen.filter(Boolean).length+' / '+s.seen.length
+ return '<div class="roadScreen">'+
+  '<div class="paper">'+A.atlas(s,dest,isPortrait(),isWide())+back+forward+
+   '<span class="mapHelp">'+guide+'</span></div>'+regions()+
+  '<div class="dock"><div class="manage">'+fleetButton()+station+'</div><div class="next">'+direction+'</div>'+travel+'</div></div>'
+}
+function unitInfo(v,showArt=false){
+ if(!v)return ''
+ const st=R.stats(v)
+ const state=v.guard?'掩護中':status(v)
+ return '<div class="unitInfo '+(v.team?'hostile':'')+'">'+(showArt?A.profile(v.type,!!v.team):'')+'<div>'+
+   '<b>'+troop(v)+'</b><small>'+state+' · '+v.hp+' / '+st.max+'</small>'+
+   bar(v.hp/st.max,v.team?'down':'')+'</div></div>'
+}
+function attributes(v){
+ const a=R.stats(v)
+ return '<div class="attributes">'+[['火力',a.power],['射程',a.min+'–'+a.range],['裝甲',a.plate],['機動',a.move],['先手',a.speed]].map(([k,n])=>'<div><span>'+k+'</span><b>'+n+'</b></div>').join('')+'</div>'
+}
+function describe(b,cmd){
+ const target=cmd.target?R.unit(b,cmd.target):null
+ const extra=target?' → '+(target.team?'敵':'我')+target.num:cmd.kind==='move'?' → '+String.fromCharCode(65+R.px(cmd.to))+(R.py(cmd.to)+1):''
+ return R.names[cmd.kind]+extra
+}
+function nextTarget(b){
+ const ai=R.recommend(b)
+ const until=R.actor(b)
+ const alive=R.live(b,1)
+ return alive.find(v=>v.id===manual)||alive.find(v=>v.id===ai.target)||alive.find(v=>v.id===b.focus)||
+   alive.slice().sort((x,y)=>R.dist(x.p,until.p)-R.dist(y.p,until.p))[0]
+}
+function tactical(b,a,t,proposal){
+ const enemy=a.team===1
+ const controls=['fire','tire','gun','ram','move','guard'].map(kind=>{
+  const cmd={kind,target:t.id}
+  const disabled=enemy||(kind==='move'?!R.reach(b,a).length:!R.legal(b,cmd))
+  const shot=disabled?null:R.estimate(b,cmd)
+  const sub=enemy?'待命':shot?'約 '+shot.damage+(shot.recoil?'／反震 '+shot.recoil:''):kind==='move'?(moving?'取消':'選格'):kind==='guard'?'代擋':kind==='ram'?'無直線':'射程外'
+  return button(kind,I(kind)+'<span>'+R.names[kind]+'<small>'+sub+'</small></span>',moving&&kind==='move'?'moveActive':'',disabled,'data-action="'+kind+'"')
+ }).join('')
+ return '<div class="fireControls">'+controls+'</div>'+
+  '<p class="tip">'+(enemy?'輪到敵方，按下方按鈕觀看這輛車行動。':moving?'點亮起的格子移動，按「機動」可取消。':'點敵車瞄準，再選招式。每輛車每輪行動一次。')+'</p>'+
+  button('suggest',(enemy?'敵方行動':'照建議')+' · '+describe(b,proposal)+I('arrow'),'primary wide')
+}
+function command(b){
+ const targets=R.live(b,1).map(v=>button('',(b.focus===v.id?I('aim'):'')+'敵'+v.num+' '+titleOf(v),b.focus===v.id?'chosen':'',false,'data-priority="'+v.id+'"')).join('')
+ return '<p class="tip">點敵車集火，直到目標停駛。</p>'+
+  '<div class="priorities">'+button('autoTarget','就近選敵',b.focus===null?'chosen':'')+targets+'</div>'+
+  button('advance',label('command','完成本輪'),'primary wide')
+}
+function battleScreen(trace){
+ const b=s.battle,a=R.actor(b),t=nextTarget(b),proposal=R.recommend(b)
+ const cues=Object.keys(R.modes).map(k=>button('',label(k,R.modes[k]),s.mode===k?'active':'',false,'data-mode="'+k+'"')).join('')
+ const fast='<p class="tip">跟著車手判斷逐步行動，隨時暫停或切換模式接手。</p>'+
+   button('advance',label(playing?'pause':'quick',playing?'暫停快算':'開始快算'),'primary wide')+
+   button('finish','直接看戰果','wide')
+ const legend='<div class="fieldKey"><span>柏油 · 衝撞 +2</span><span>殘牆 · 防射 +3</span><span>難行 · 耗 2</span><span>巨石 · 擋路</span></div>'
+ const roundLabel='<div class="turn"><b>第 '+b.round+' 輪</b><span>'+R.siteName(s.at,s)+'</span></div>'
+ const switcher='<div class="battleTop">'+roundLabel+'<div class="mode">'+cues+'</div>'+button('withdraw','撤離','retreat')+'</div>'
+ const history='<div class="logLine"><span>'+esc(b.record[0]||'雙方就位。橘藍為我方，紅色為敵方。')+'</span>'+button('record',label('note','戰報'),'flat')+'</div>'
+ const card='<div class="orders"><div class="acting">'+unitInfo(a,true)+attributes(a)+'</div>'+
+   (s.mode==='tactical'&&!a.team?'<div class="targetCard">'+I('aim')+unitInfo(t)+'</div>':'')+
+   (s.mode==='quick'?fast:s.mode==='command'?command(b):tactical(b,a,t,proposal))+'</div>'
+ return '<div class="combat">'+switcher+'<div class="fightBody"><div class="battleLeft"><div class="field">'+
+  A.battlefield(s,s.mode==='tactical'&&!a.team?t.id:b.focus,moving,trace)+'</div>'+legend+history+'</div>'+card+'</div></div>'
+}
+
+
+const info=(text,cls='')=>'<div class="info '+cls+'">'+text+'</div>'
+const tail=(id,text)=>button(id,text,'primary wide')
+const box=(title,body,force=false,kicker='赤砂車隊　／　'+R.siteName(s.at,s))=>
+ '<header class="panelHead"><div><small>'+kicker+'</small><h2 id="panelTitle">'+title+'</h2></div>'+
+ (force?home('modalHome'):iconBtn('close','close','返回'))+'</header><section class="content">'+body+'</section>'
+const budget=()=>'<div class="budget">'+facts(s.credits,'coin')+facts(s.parts,'parts')+facts(s.fuel+'/'+R.fuelCap,'fuel')+facts(R.total(s.cargo)+'/'+R.room(s),'bag')+'</div>'
+const tabButtons=(tabs,key,current)=>'<div class="tabs">'+tabs.map(([id,text])=>button('',text,current===id?'active':'',false,'data-'+key+'="'+id+'"')).join('')+'</div>'
+const mapCount=()=>s.contracts.towers.length
+const area=z=>R.district(s,z)
+const costText=i=>s.cargo[i]?'均本 '+(s.world.cost[i]/s.cargo[i]).toFixed(1):'尚未進貨'
+const flag=i=>'<span class="crest" style="background:'+R.guilds[i].color+'">'+R.guilds[i].seal+'</span>'
+const driver=v=>s.world?R.drivers[v.member]:R.crew[v.pilot].name
+const routeText=id=>{
+ const route=R.route(s,id)
+ return id===s.at?'所在位置':route.days+' 天 · '+route.fuel+' 油'+(route.risk?' · '+route.risk+' 戰':'')
+}
+function overview(){
+ const z=focus,a=area(z),b=area(a.express),g=R.guilds[a.faction],c=s.contracts
+ const mark=(id,description)=>button('',copy(R.siteName(id,s),description+' · '+routeText(id)),'markStop',s.at===id,'data-track="'+id+'"')
+ const top='<div class="districtName">'+flag(a.faction)+'<div>'+copy(a.name+'　'+R.goods[a.cheap].name+'產地',g.name+' · '+R.level(s.world.standing[a.faction])+'　敵情 '+['初探','戒備','險路','重兵'][a.power])+'</div></div>'
+ const links=mark(8*z,'主鎮')+mark(8*z+4,'商埠')+mark(8*z+5,c.towers[z]?'已通水':'水塔')+mark(8*z+6,c.bosses[z]?'已清剿':'首領')
+ return box('大荒原　全境圖',
+  '<div class="chartWrap">'+A.overview(s,z)+'</div>'+top+'<div class="waypoints">'+links+'</div>'+
+   button('expressView',label('arrow','商埠快道　'+a.sites[4]+' ⇄ '+b.sites[4]),'wide')+
+   para('點地區查看城鎮，再選目的地標路。青色是目前區域，紅線為兩座商埠間的快道，單程 4 油。天數和油量未計沿路補給及事件。'),
+   false,'路線 '+s.seed+'　／　已探索 '+s.seen.filter(Boolean).length+' / 96 站')
+}
+function guild(){
+ const w=s.world,i=R.guildAt(s),j=(i+1)%3,here=R.available(s)
+ const block=!here||w.meeting>s.day||s.credits<12
+ const stamp=(g,k)=>{
+  const points=w.standing[k],active=R.boon(s,k)
+  const title=flag(k)+'<div>'+copy(g.name+' · '+R.level(points)+' '+points,'偏好'+g.job+'委託 · '+R.chart(s.seed).regions.filter(z=>z.faction===k).map(z=>z.short).join('、'))+'</div>'
+  const action=button('',active?'已掛旗':points<3?'需聲望 3':'掛旗',active?'chosen':'gold',active||!here||points<3,'data-pledge="'+k+'"')
+  return '<div class="info guildCard"><div class="guildLine">'+title+action+'</div>'+bar((points+3)/15,points<0?'down':'')+
+   '<small>'+g.story+'</small><b>掛旗後'+g.boon+'。</b></div>'
+ }
+ return box('城市勢力',budget()+info(copy(R.guilds[i].name+'坐鎮'+area(s.region).name,
+   !here?'到任一城鎮就能參與議事與掛旗。':w.meeting>s.day?'第 '+w.meeting+' 天可再次議事。':'捐 12 枚選一方支持，受援方聲望 +3，另一方 −1。四天後再議。')+
+   '<div class="buttons">'+button('backLocal','挺'+R.guilds[i].short+' · 6 油','gold',block)+button('backGuest','挺'+R.guilds[j].short+' · 2 零件','',block)+'</div>')+
+   [i,j,(j+1)%3].map(k=>stamp(R.guilds[k],k)).join('')+
+   para('聲望低於 0 時進貨多花 2 枚。達 3 點成為熟客，進貨少 1 枚，可掛一面旗。換旗使前盟友 −1，低於 3 點自動撤旗。達 8 點成為盟友，收購價再加 1 枚，當地委託多付 20 枚。')+
+   para('修塔或完成當地委託 +2 聲望，迎合偏好或擊退首領 +3。每個地區的主鎮與商埠共用同一勢力。'))
+}
+function staffList(current){
+ const tabs=tabButtons(s.fleet.map((v,i)=>[v.id,'0'+(i+1)+' '+titleOf(v)]),'car',current.id)
+ return tabs+para('選擇車輛再派車手上任。原車手保留本領，回到候補名單。若兩人都在駕車，將交換座位。')+
+  s.world.members.map((m,n)=>{
+   const assigned=s.fleet.find(c=>c.member===n),active=current.member===n
+   const opt=active?'駕駛中':assigned?'換車':m.hired?'上任':'聘用 24'
+   const job=R.crew[R.role(n)],name=R.drivers[n]+' · '+(job.job||'車手')+' '+(m.skills.length+1)+' 級'
+   const tip=(assigned?titleOf(assigned)+'　':'')+(m.skills.length?m.skills.map((x,i)=>R.lessons[i][x][0]).join('、')+'。':'')+(job.job?job.tip:'')
+   const heavy=!assigned&&current.skills[0]===1&&m.skills[0]!==1&&R.total(s.cargo)>R.room(s)-2
+   return row(A.portrait(n)+copy(name,heavy?'更換後貨位不足，請先卸貨。':tip||'候補中，可隨時接手新車。'),
+    button('',opt,active?'chosen':'gold',active||heavy||!m.hired&&s.credits<24,'data-assign="'+n+'"'),'newHire')
+  }).join('')
+}
+function crewBoard(){
+ const list=s.world.members
+ const ids=[...s.fleet.map(v=>v.member),...list.flatMap((m,n)=>m.hired&&!s.fleet.some(v=>v.member===n)?[n]:[])]
+ const driverCard=n=>{
+  const m=list[n],job=R.crew[R.role(n)],grade=m.skills.length,to=R.grades[grade],promote=R.ready(m)
+  const v=s.fleet.find(v=>v.member===n)
+  const title=R.drivers[n]+'　'+(job.job||'車手')+' '+(grade+1)+' 級'
+  const hdr='<div class="license">'+A.portrait(n)+'<div>'+copy(title,(v?titleOf(v)+(v.hp?'':' · 停駛'):'候補中')+'　經驗 '+m.xp+(to?' / '+to:' · 已滿級'))+bar(to?m.xp/to:1)+'</div>'+(v?A.profile(v.type):'')+'</div>'
+  const skills=m.skills.map((x,i)=>'<small><b>'+R.lessons[i][x][0]+'</b>　'+R.lessons[i][x][1]+'</small>').join('')
+  const options=to?'<div class="learning"><small>'+(promote?'可晉級 · 選一項永久專長':'再得 '+(to-m.xp)+' 經驗即可擇一')+'</small><div class="waypoints">'+R.lessons[grade].map(([name,tip],k)=>
+   button('',copy(name,tip),'markStop',!promote,'data-study="'+n+'" data-pick="'+k+'"')).join('')+'</div></div>':''
+  return '<div class="info licenceCard '+(promote?'promote':'')+'">'+hdr+(job.job?'<small>'+job.tip+'</small>':'')+skills+options+'</div>'
+ }
+ return box('車手手冊',row(copy('六次晉級 · 本領跟著人走','行車 +1，修塔與完成委託 +3，勝戰 +4，首領戰勝利 +8。'),button('hire','調派','gold',!R.available(s)))+
+  ids.map(driverCard).join('')+para('候補車手不參戰，保留原有經驗與本領。新車優先交給空閒的候補車手，回到城鎮就能重新調派。'))
+}
+function quotes(){
+ const i=commodity,g=R.goods[i],today=R.price(s,i),here=R.available(s)
+ const ports=R.span(24,j=>({at:4*j,...R.price(s,i,j*4),...R.route(s,j*4)}))
+ const head=tabButtons(R.goods.map((item,k)=>[k,item.name]),'commodity',i)+
+  info(copy(g.name+' × '+s.cargo[i]+'　'+costText(i),here?'本站買入 '+today.buy+'，賣出 '+today.sell+'。電台每 6 天輪換一批急需與豐收消息。':'路上也能收聽電台。先標路進城，才能下單。'))+
+  tabButtons([['demand','高價收購'],['supply','低價供貨'],['near','鄰近城鎮']],'order',order)
+ const rows=ports.sort((a,b)=>(order==='demand'?b.sell-a.sell:order==='supply'?(!a.stock-!b.stock)||a.buy-b.buy:a.days-b.days)||a.fuel-b.fuel).map(q=>{
+  const stock=q.stock?'存 '+q.stock:'售罄',good=q.trend==='急需'||q.trend==='求購'
+  return row(copy(R.siteName(q.at,s)+'　<span class="'+(good?'hot':'fair')+'">'+q.trend+'</span>',routeText(q.at)+'<br>'+R.guilds[R.guildAt(s,q.at)].short+' · '+stock),
+   '<div class="bid"><b>賣 '+q.sell+'</b><small>買 '+(q.stock?q.buy:'—')+'</small></div>'+button('','標路','',q.at===s.at,'data-track="'+q.at+'"'),'quote')
+ }).join('')
+ return head+rows
+}
+function garage(){
+ const v=R.own(s,pick)||s.fleet[0],st=R.stats(v)
+ const local=R.available(s)
+ const tabs=tabButtons(s.fleet.map((c,i)=>[c.id,'0'+(i+1)+' '+titleOf(c)]),'car',v.id)
+ const summary='<div class="carSummary">'+A.profile(v.type)+'<div>'+copy(titleOf(v),R.cars[v.type].tip)+
+   bar(v.hp/st.max,v.hp/st.max<.5?'down':'')+'<small>'+status(v)+' · 耐久 '+v.hp+' / '+st.max+' · '+driver(v)+'</small></div></div>'
+ const buttons=button('fieldRepair','路邊修 +13 · 1 零件','',!R.worn(v)||!s.parts)+
+  (local?button('repair','整修 · '+R.fee(v)+' 枚','',!R.worn(v)||s.credits<R.fee(v))+
+   button('overhaul','全隊整修 · '+R.allFee(s)+' 枚','',!R.allFee(s)||s.credits<R.allFee(s)):'')
+ const upgrades=R.upgrades.map(u=>{
+  const cost=R.upgradeCost(v,u.key)
+  const lock=!local||!cost||cost.price>s.credits||cost.parts>s.parts||!v.hp
+  return row(I(u.icon)+'<span>'+copy(u.name+' +'+v[u.key],u.tip)+'</span>',button('',!cost?'已滿級':local?facts(cost.price,'coin')+facts(cost.parts,'parts')+' 改裝':'回城改裝','gold',lock,'data-tune="'+u.key+'"'))
+ }).join('')
+ const blocked=s.fleet.length<=1||!s.fleet.some(c=>c.id!==v.id&&c.hp)||R.total(s.cargo)>R.room(s)-(R.cars[v.type].ability==='haul'?4:0)-(v.skills?.[0]===1?2:0)
+ const workshop=local?'<div class="buttons">'+button('hire',label('crew',s.world?'調派車手':'招募車手'))+button('purchase','購買車輛')+
+   button('retire','售車 '+R.retireValue(v)+' 枚','warn',blocked)+'</div>':
+   info('路邊修復解除所有部件損傷，停駛車也能恢復。改裝與招募請到城鎮。')
+ return box('車隊整備',budget()+tabs+summary+attributes(v)+'<div class="buttons">'+buttons+'</div>'+upgrades+workshop)
+}
+function city(){
+ const local=R.available(s)
+ const tabs=s.world?(local?[['store','市集'],['quotes','行情'],['plan','試算'],['cars','買車'],['crew','調派']]:[['quotes','行情'],['plan','試算']]):[['store','貨物補給'],['cars','買車'],['crew','招募']]
+ const title=local?R.siteName(s.at,s)+'市集':'公路電台'
+ const top=budget()+tabButtons(tabs,'tab',tab)
+ if(s.world&&tab==='quotes')return box('全境行情',top+quotes())
+ if(s.world&&tab==='plan')return box('商路試算',top+planner.render(s))
+ const fuel=Math.min(6,R.fuelCap-s.fuel,Math.floor(s.credits/R.fuelPrice(s)))
+ const refuel=row(I('fuel')+'<span>'+copy('燃料 · '+s.fuel+' / '+R.fuelCap,'每單位 '+R.fuelPrice(s)+' 枚')+'</span>',
+  button('fuel',fuel?'補 '+fuel+' 油 · '+fuel*R.fuelPrice(s)+' 枚':s.fuel===R.fuelCap?'已加滿':'餘額不足','gold',!fuel))
+ const spares=row(I('parts')+copy('零件','路邊維修、接通水塔或改裝'),button('spare','買 1 份 · 8 枚','gold',s.credits<8))
+ const cargo=R.goods.map((g,i)=>{
+  const {buy,sell,stock,trend}=R.price(s,i)
+  return row(I(g.icon)+copy(g.name+' ×'+s.cargo[i],s.world?(area(s.region).cheap===i?'特產 · ':'')+trend+' · 存 '+stock+(s.cargo[i]?'<br>'+costText(i):''):R.district(s).cheap===i?'本區特產':'外區貨物'),
+   '<div class="buttons">'+button('','賣 '+sell,'',!s.cargo[i],'data-sell="'+i+'"')+
+   button('',stock===0?'售罄':'買 '+buy,'gold',stock===0||s.credits<buy||R.total(s.cargo)>=R.room(s),'data-buy="'+i+'"')+'</div>')
+ }).join('')
+ const shop=(s.world?row(flag(R.guildAt(s))+copy(R.guilds[R.guildAt(s)].name+' · '+R.level(s.world.standing[R.guildAt(s)]),'市場存貨隨買賣與時間變化。'),button('toGuild','議事'),'newHire')+cargo+(planner.unload?.(s)??'')+refuel+spares:refuel+spares+cargo)+
+  para(s.world?'可逐份買賣，整批出貨會預留委託用貨。進貨拉高當地報價，出貨壓低報價。回購價已計入交易費。打開「試算」比較跨城利潤。':'每四天調價。跨區出售特產能賺差價，買賣單位為一份。')+
+  '<div class="buttons">'+button('work','打工一天 · 9 枚、4 油、1 零件')+button('shopGarage','整備車隊')+'</div>'
+ const models=R.models.map(k=>{
+  const c=R.cars[k]
+  return row(A.profile(k)+copy(c.name,c.tip),button('','購入 '+c.cost+' 枚','gold',s.credits<c.cost||s.fleet.length>=R.limit,'data-buycar="'+k+'"'),'buyCar')
+ }).join('')+para('車隊最多四輛。可從「車隊整備」出售舊車。')
+ const current=R.own(s,pick)||s.fleet[0]
+ const staff=s.world?staffList(current):tabButtons(s.fleet.map((v,i)=>[v.id,'0'+(i+1)+' '+titleOf(v)]),'car',current.id)+
+  para('每輛車可聘一人。聘用新人時，原車手會留在鎮上。')+R.crew.slice(1).map((p,i)=>
+    row(I('crew')+copy(p.name+' · '+p.job,p.tip),button('',current.pilot===i+1?'已聘用':'雇用 24 枚','gold',s.credits<24||current.pilot===i+1,'data-pilot="'+(i+1)+'"'))).join('')
+ return box(title,top+
+   (tab==='store'?shop:tab==='cars'?models:staff))
+}
+function journal(){
+ const c=s.contracts,count=mapCount(),done=R.progress(s)===count*2
+ const detailsFor=t=>{
+  if(!s.world)return t.tip
+  const g=R.guildAt(s,t.from),pref=['camp','letter','ore'][g]===t.kind
+  return t.tip+'<br>'+R.guilds[g].short+'聲望 +'+(pref?3:2)+' · '+routeText(t.to)
+ }
+ const track=dest=>button('','標路','',dest===s.at,'data-track="'+dest+'"')
+ const task=c.task
+ const jobs=task?info(copy(task.title+' · '+R.wages(s,task)+' 枚',detailsFor(task))+
+  '<div class="buttons">'+(s.at===task.to&&task.kind==='ore'?button('deliver','交付貨物','gold',s.cargo[task.item]<2):track(task.to))+button('cancelJob','放棄委託','warn')+'</div>'):
+  R.available(s)?R.tasks(s).map((t,i)=>row(copy(t.title+' · '+R.wages(s,t)+' 枚',detailsFor(t)),button('','接下','gold',false,'data-task="'+i+'"'))).join(''):
+  info('到任一城鎮，就能接下一份沿路委託。')
+ const main=(!c.main?tail('campaign','接下長程委託'):done?button('campaign',R.available(s)?'完成交付 · 領取 '+(s.world?720:240)+' 枚':'前往任一城鎮領取報酬','primary wide',!R.available(s)):'')
+ const markers=(s.world?R.chart(s.seed).regions:R.zones).map((z,i)=>row(copy(z.name,'水塔 '+(c.towers[i]?'已通水':'未接通')+' · '+z.bossName+(c.bosses[i]?' 已擊退':'')),
+   '<div class="buttons">'+button('','水塔','',c.towers[i]||s.at===i*8+5,'data-track="'+(i*8+5)+'"')+
+   button('','首領','',c.bosses[i]||s.at===i*8+6,'data-track="'+(i*8+6)+'"')+'</div>')).join('')
+ return box('公路委託',tabButtons([['local','沿途 · '+c.jobs],['main','逐水公路 '+R.progress(s)+'/'+(count*2)],['log','行車簿']],'tab',tab)+
+  (tab==='main'?info(copy('跨越 '+count+' 區 · 已完成 '+c.cycles+' 趟','每座水塔需要 2 零件。接通所有水塔並擊退各區首領，就能回城領賞。先前完成的目標也算。'))+(s.world?main+markers:markers+main):
+   tab==='log'?s.notes.map(n=>para(esc(n))).join(''):jobs+info('想跑長途？在「逐水公路」查看各地首領和水塔。可同時接下沿途與長程委託。')))
+}
+function setup(){
+ return box('路線與存檔',info(copy('第 '+slot+' 份紀錄 · '+s.seed,saved?'已自動存在此瀏覽器。相同路線碼會產生相同的起始地圖與遭遇。':'無法讀寫進度，舊資料會保留。'))+
+   tabButtons([['1','大荒原 · 12 區'],['0','經典 · 4 區']],'world',frontier?'1':'0')+
+   '<label for="seed">輸入新路線碼</label><div class="seedEntry"><input id="seed" maxlength="16" inputmode="text" autocapitalize="characters" value="'+s.seed+'">'+
+   button('shuffle',label('die','隨機'))+'</div>'+button('newRoute','開始新旅程','wide')+
+   para('重開前會再次確認。接受英文、數字與連字號。同一路線碼可分別遊玩兩種地圖。')+
+   info(copy('救援拖車','花兩天返回本區主鎮，至多收 12 枚。油料不足或全隊重創時仍可求援。'))+
+   button('tow',label('rescue','呼叫救援'),'wide'))
+}
+function instructions(){
+ return box('上路指南',tabButtons([['road','探索'],['fight','交鋒'],['kit','整備']],'tab',tab)+
+  (tab==='road'&&s.world?info(copy('點地標選路，再按「出發」','一天走一段路。普通路段需 1 至 3 油，驛站可跨區，商埠之間另有 4 油的快道。「全境」能標路到十二區任一城鎮、水塔與首領。'))+
+   para('第一天可到市集買入'+R.goods[area(s.region).cheap].name+'，到「行情」找出高價收購的城鎮。「試算」會計算整批價差和路費。每次買賣都改變當地存量，缺貨會推升價格。')+
+   para('各城市都由勢力經營。到「勢力」議事或在「委託」幫忙送信、清營、運貨就能提高聲望。熟客可以掛旗，獲得對應旅程加成。')+
+   para('行車、完成委託、接通水塔與贏得戰鬥都能累積經驗。車手出現箭頭時，點開選擇戰鬥或商旅專長。專長會跟著車手留存。')+
+   para('可自由流浪，或接下「逐水公路」挑戰十二區首領。缺錢可到市集打工。拋錨時由設定呼叫救援。'):
+   tab==='road'?info(copy('點地圖上的招牌，再按「出發」','每次走一段路，耗一天和 1 至 3 油。選遠處會標出省油路線。點下方區名可標路到該區。'))+
+   para('第一趟先去斷橋場找物資，回銅井鎮買車、招募，再去遊騎營試身手。打贏能收編敵車。')+
+   para('「委託」能接送信、貿易和清剿。長程的逐水公路需要走遍四區，每區都有一座水塔和一位首領。')+
+   para('沒有油時可呼叫救援。城鎮市集裡的打工不用本金。出發後立即自動存檔。'):
+   tab==='fight'?info(copy('三種模式共用同一套行動','快算可暫停或看最終結果。指揮可選優先敵車，每次處理一輪。戰術能逐車操作敵我回合，按「照建議」會執行相同決策。'))+
+    para('每車每輪一次行動。車輛先手越高越早出手。點敵車後開火或瞄準。瞄輪減機動與先手，瞄砲減火力與射程，兩者傷害都比一般射擊低 2。')+
+    para('機動走到亮格，距離按橫直格數相加。直線衝撞會推開敵車，也有反震。重車和柏油路撞得更痛。掩護能減傷，替鄰近同伴承受一次射擊。')+
+    para('殘牆擋 3 點射擊傷害。巨石阻擋直射，砲車可以越過。難行地通常消耗 2 點機動。停駛和零件損傷要靠修理解除。'):
+    info(copy('保養比拖車划算','一份零件可在任何地方修 13 點耐久。鎮內花錢可完全整修。耐久低於或等於一半會降低火力與先手。'))+
+    para('砲座提高火力。鋼板增加耐久和裝甲。引擎改善先手、機動與衝撞。每輛車還能聘用一位車手。')+
+    para('最多四輛車。木箱貨車或長鯨水罐能增加貨位。戰後若已滿編可拆解殘車，或在下次戰鬥前於鎮內售車。')))
+}
+function pending(){
+ if(s.phase==='event'){
+  const ev=R.events[s.event]
+  return box(ev.title,A.vista(R.landscape(s),ev.img,s.seed)+para(ev.story)+ev.options.map(([name,tip],i)=>
+    button('',copy(name,tip)+I('right'),'choice',!R.canChoose(s,i),'data-choice="'+i+'"')).join(''),true)
+ }
+ if(s.phase==='salvage'){
+  const q=s.reward,full=s.fleet.length>=4
+  return box(q.boss?'首領退場':'公路暢通',info(copy('第 '+q.round+' 輪獲勝 · '+s.victories+' 勝','取得 '+q.money+' 枚、'+q.parts+' 零件和 '+q.fuel+' 油。'+(q.job?'委託報酬也已入帳。':'')))+
+    para(full?'車隊已滿編，將殘車拆成零件帶走。':'挑一輛收編，剩下的交給回收站。保留部分耐久和戰時故障。')+
+    (full?'':q.offers.map((v,i)=>row(A.profile(v.type)+copy(titleOf(v),Math.ceil(R.cars[v.type].hp*.58)+' 耐久'+(v.broken?' · 需要整修':'')),
+      button(i===0?'capture':'','收編','gold',false,'data-capture="'+i+'"'),'buyCar')).join(''))+
+    button('dismantle','拆解殘車 · 3 零件與 12 枚','primary wide')+
+    button('showLog',details?'收起戰報':'查看戰報','wide')+
+    (details?q.log.map(text=>para(esc(text))).join(''):''),true)
+ }
+ const water=s.report==='water'
+ const title=water?(s.world?'十二區通水！':'四區通水！'):s.report==='loss'?'回城整隊':s.report==='retreat'?'已經撤離':'救援抵達'
+ return box(title,A.vista(R.landscape(s),water?'tower':'truck',s.seed)+
+  (water?para('夕陽前，'+mapCount()+' 座水塔一起開了閥。你領到 '+(s.world?'720 枚、24':'240 枚、8')+' 份零件與滿箱燃油。車隊和裝備會留下，下一趟沿線敵車會更強。'):
+   para('拖車隊用兩天送你回到'+R.siteName(s.at,s)+'，收取至多 12 枚。故障已排除，耐久至少恢復一半。'))+
+  tail('continue',water?'繼續流浪':'回到地圖'),true)
+}
+function dialog(){
+ if(['event','salvage','report'].includes(s.phase))return pending()
+ if(modal==='garage')return garage()
+ if(modal==='market')return city()
+ if(s.world&&modal==='atlas')return overview()
+ if(s.world&&modal==='guild')return guild()
+ if(s.world&&modal==='crew')return crewBoard()
+ if(modal==='journal')return journal()
+ if(modal==='setup')return setup()
+ if(modal==='help')return instructions()
+ if(modal==='tower')return box(R.siteName(s.at,s),A.vista(R.landscape(s),'tower',s.seed)+
+   para('修好水泵，鎮民會給 22 枚和 5 油。這會記入「逐水公路」進度。')+budget()+
+   button('repairTower','使用 2 零件接通水塔','primary wide',s.parts<2))
+ if(modal==='record')return box('戰場紀錄',s.battle.units.map(v=>row(copy(troop(v),status(v)),v.hp+' / '+R.baseHP(v))).join('')+
+  s.battle.record.map(n=>para(esc(n))).join(''))
+ const confirms={
+  new:['換一條新路？',(frontier?'大荒原':'經典')+'新路線 '+confirmSeed+(safe?' 將取代第 '+slot+' 份車隊紀錄，原有進度無法復原。':' 僅供這次遊玩。原紀錄讀取失敗，這次不寫入存檔。'),'confirmNew',safe?'取代並出發':'暫時遊玩'],
+  tow:['呼叫救援？','兩天後回到'+R.district(s).sites[0]+'，最多扣 12 枚，清除故障並補充燃料。','confirmTow','呼叫救援'],
+  withdraw:['撤離戰場？','保留整支車隊，花兩天返回本區主鎮，最多扣 12 枚。','confirmWithdraw','確認撤離'],
+  retire:['確定出售？','出售後這輛車的改裝與車手都會留在鎮上。','confirmRetire','確認售車']
+ }
+ const data=confirms[modal]
+ return data?box(data[0],para(data[1])+tail(data[2],data[3])):''
+}
+
+
+let drawnMap=''
+function draw(trace=false){
+ const oldScroll=$('veil').scrollTop,oldMode=$('game').dataset.panel
+ const inFight=s.phase==='battle'
+ if(!inFight){stop();manual=null;moving=false}
+ $('game').dataset.phase=s.phase
+ $('head').innerHTML=resources()
+ // Opening a ledger or changing tabs should not rebuild the SVG landscape
+ // behind it, especially on tablet WebKit.
+ const snapshot=inFight?'':JSON.stringify([s,isPortrait(),isWide()])
+ if(inFight||drawnMap!==snapshot)$('screen').innerHTML=inFight?battleScreen(trace):mapScreen()
+ drawnMap=snapshot
+ const html=dialog()
+ $('panel').innerHTML=html
+ $('veil').hidden=!html
+ $('console').inert=!!html
+ $('game').dataset.panel=modal||s.phase
+ if(html)$('veil').scrollTop=(modal||s.phase)===oldMode?oldScroll:0
+}
+function runTurn(cmd){
+ if(!R.one(s,cmd))return
+ manual=null;moving=false
+ if(!R.valid(s))throw Error('Invalid combat state')
+ save();draw(true)
+}
+function tick(){
+ if(!playing||document.hidden||s.phase!=='battle'||s.mode!=='quick'){stop();return}
+ runTurn()
+ if(playing)timer=setTimeout(tick,480)
+}
+function follow(id){
+ if(s.phase!=='map'||id===s.at)return
+ s.target=id
+ modal=''
+ commit(true,'已標路到'+R.siteName(id,s)+'。')
+}
+function fieldTap(tile){
+ if(s.phase!=='battle')return
+ const b=s.battle,v=R.occupant(b,tile),cmd={kind:'move',to:tile}
+ if(moving&&R.legal(b,cmd)){runTurn(cmd);return}
+ if(v){
+  if(s.mode==='command'&&v.team){R.priority(s,v.id);commit();return}
+  if(s.mode==='tactical'&&v.team){manual=v.id;moving=false;draw();return}
+  tell(troop(v)+' · '+R.cars[v.type].tip);return
+ }
+ const data=R.tileInfo[b.tiles[tile]]
+ tell(data.join(' · '))
+}
+function handle(el){
+ const id=el.id,d=el.dataset
+ if(el.disabled)return
+ if(d.unload!==undefined){
+  const result=planner.sell(s,d)
+  if(result)commit(true,result)
+  else draw()
+  return
+ }
+ if(d.plan!==undefined){
+  const dest=planner.handle(s,d)
+  if(Number.isInteger(dest))follow(dest)
+  else{draw();if(d.plan==='pick')$('veil').scrollTop=0}
+  return
+ }
+ if(d.world!==undefined){
+  const seed=$('seed').value
+  frontier=d.world==='1';draw();$('seed').value=seed;return
+ }
+ if(d.district!==undefined){focus=+d.district;draw();return}
+ if(d.commodity!==undefined){commodity=+d.commodity;draw();return}
+ if(d.order!==undefined){order=d.order;draw();return}
+ if(d.assign!==undefined){commit(R.assign(s,pick,+d.assign),'已完成調派。');return}
+ if(d.study!==undefined){commit(R.study(s,+d.study,+d.pick),s.notes[0]);return}
+ if(d.pledge!==undefined){commit(R.pledge(s,+d.pledge),s.notes[0]);return}
+ if(d.site!==undefined){
+  const n=+d.site
+  if(s.at===n){if(R.available(s))show('market');else tell('目前位於'+R.siteName(n,s));return}
+  s.target=n;commit();return
+ }
+ if(d.region!==undefined){const n=+d.region;if(n===s.region)tell(R.zones[n].name+' · '+R.siteName(s.at,s));else follow(n*8);return}
+ if(d.cell!==undefined){fieldTap(+d.cell);return}
+ if(d.mode!==undefined){stop();moving=false;manual=null;commit(R.mode(s,d.mode));return}
+ if(d.action!==undefined){
+  if(R.actor(s.battle).team)return
+  if(d.action==='move'){moving=!moving;draw();return}
+  runTurn({kind:d.action,target:nextTarget(s.battle).id});return
+ }
+ if(d.priority!==undefined||id==='autoTarget'){commit(R.priority(s,id==='autoTarget'?null:+d.priority));return}
+ if(d.tab!==undefined){tab=d.tab;draw();return}
+ if(d.car!==undefined){pick=+d.car;draw();return}
+ if(d.tune!==undefined){commit(R.tune(s,pick,d.tune),'改裝完成。');return}
+ if(d.buy!==undefined||d.sell!==undefined){commit(R.trade(s,+(d.buy??d.sell),d.buy!==undefined));return}
+ if(d.pilot!==undefined){commit(R.recruit(s,pick,+d.pilot),'車手已到位。');return}
+ if(d.buycar!==undefined){
+  if(R.acquire(s,d.buycar)){pick=s.fleet.at(-1).id;modal='garage';commit(true,'新車已加入。')}
+  return
+ }
+ if(d.task!==undefined){modal='';commit(R.take(s,+d.task),'委託已記在行車簿。');return}
+ if(d.track!==undefined){follow(+d.track);return}
+ if(d.choice!==undefined){
+  const [,tip]=R.events[s.event].options[+d.choice]
+  commit(R.choose(s,+d.choice),s.phase==='map'?tip:'')
+  return
+ }
+ if(d.capture!==undefined){
+  if(R.capture(s,+d.capture)){pick=s.fleet.at(-1).id;commit(true,'收編成功。可從車隊整修。')}
+  return
+ }
+ switch(id){
+ case 'advance':
+  if(s.mode==='quick'){
+   if(playing){stop();draw()}else{playing=true;tick()}
+  }else{manual=null;moving=false;commit(R.round(s))}
+  break
+ case 'finish':stop();commit(R.fast(s));break
+ case 'suggest':runTurn();break
+ case 'withdraw':show('withdraw');break
+ case 'confirmWithdraw':modal='';commit(R.withdraw(s));break
+ case 'record':show('record');break
+ case 'dismantle':commit(R.dismantle(s),'收到 3 零件與 12 枚。');break
+ case 'showLog':details=!details;draw();break
+ case 'continue':commit(R.report(s));break
+ case 'atlas':case 'crew':case 'guild':show(id);break
+ case 'toGuild':show('guild');break
+ case 'backLocal':case 'backGuest':commit(R.audience(s,id==='backGuest'),'議事完成。聲望與物資已更新。');break
+ case 'quotes':case 'plan':show('market');tab=id;draw();break
+ case 'expressView':focus=area(focus).express;draw();break
+ case 'express':follow(area(s.region).express*8+4);break
+ case 'west':follow((s.at+s.seen.length-1)%s.seen.length);break
+ case 'east':follow((s.at+1)%s.seen.length);break
+ case 'travel':{
+  const id=R.pathTo(s,targetOf())[0]
+  const wasJob=!!s.contracts.task
+  const ok=R.travel(s,id)
+  const jobPaid=wasJob&&!s.contracts.task
+  const arrived=R.siteName(s.at,s)
+  const pump=s.at%8===5,refuel=s.at%8===7||(pump&&s.contracts.towers[s.region])
+  commit(ok,s.phase!=='map'?'':jobPaid?s.notes[0]:refuel?arrived+' · 補充 '+R.refill(s)+' 油':pump?'抵達'+arrived+'。可以按下方修水塔。':'抵達'+arrived+'。')
+  break
+ }
+ case 'market':case 'marketFuel':if(R.available(s))show('market');else follow(s.region*8);break
+ case 'garage':case 'shopGarage':show('garage');break
+ case 'purchase':case 'hire':show('market');tab=id==='hire'?'crew':'cars';draw();break
+ case 'fuel':commit(R.buy(s,'fuel'));break
+ case 'spare':commit(R.buy(s,'parts'));break
+ case 'work':commit(R.buy(s,'work'),'完成搬運 · 9 枚、4 油、1 零件。');break
+ case 'repair':case 'fieldRepair':commit(R.service(s,pick,id==='fieldRepair'),'已整修。');break
+ case 'overhaul':commit(R.overhaul(s),'車隊已整備完畢。');break
+ case 'retire':show('retire');break
+ case 'confirmRetire':{
+  const ok=R.retire(s,pick)
+  pick=s.fleet[0].id;modal='garage';commit(ok,'售車完成。')
+  break
+ }
+ case 'tower':show('tower');break
+ case 'repairTower':modal='';commit(R.tower(s),'接通水塔，獲得 22 枚和 5 油。');break
+ case 'journal':tab='local';show('journal');break
+ case 'campaign':commit(R.campaign(s));if(s.phase==='report'){modal='';draw()}break
+ case 'deliver':commit(R.deliver(s),'貨物已送達。');break
+ case 'cancelJob':commit(R.cancel(s),'已解除委託。');break
+ case 'setup':show('setup');break
+ case 'shuffle':$('seed').value=randomCode();break
+ case 'newRoute':
+  confirmSeed=R.code($('seed').value)
+  if(confirmSeed)show('new');else tell('請輸入英文或數字。')
+  break
+ case 'confirmNew':
+  s=R.create(confirmSeed,frontier);pick=s.fleet[0].id;modal='';planner=makeRoutes(R);commit(true,safe?'踏上新的公路。':'新旅程僅限這次遊玩，原紀錄已保留。');break
+ case 'tow':show('tow');break
+ case 'confirmTow':modal='';commit(R.rescue(s));break
+ case 'help':tab=s.phase==='battle'?'fight':'road';show('help');break
+ case 'close':show('');break
+ }
+}
+$('game').addEventListener('click',e=>{
+ const el=e.target.closest('button,[data-site],[data-cell],[data-district]')
+ if(el&&($('veil').hidden||$('veil').contains(el)))handle(el)
+})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.isComposing)return
+ if(e.key==='Escape'){if(modal)show('');else if(moving){moving=false;draw()}else if(playing){stop();draw()}}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-site],[data-cell],[data-district]')){e.preventDefault();handle(e.target)}
+})
+let lastPortrait=isPortrait(),lastWide=isWide()
+window.addEventListener('resize',()=>{
+ if(lastPortrait!==isPortrait()||lastWide!==isWide()){
+  lastPortrait=isPortrait();lastWide=isWide()
+  if(!modal)draw()
+ }
+})
+function pause(){
+ if(playing){stop();save();draw()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.addEventListener('pagehide',pause)
+window.addEventListener('blur',pause)
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+save();draw()
+const preview=document.querySelector('meta[name="trial-panel"]')?.content
+if(s.phase==='map'&&s.world&&['atlas','guild','crew','market','quotes','plan'].includes(preview))handle({id:preview,dataset:{}})
+if(!saved)tell('紀錄無法讀取或寫入，舊檔已保留。')
+}
+mount()
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='6e66f8de0e105ccde7'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
