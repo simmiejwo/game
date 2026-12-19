@@ -1,12 +1,12 @@
 // Replaced at build time. Cache names include the project path because
 // several GitHub Pages projects can share an origin.
-const version='57f448f682dec12056'
+const version='6e66f8de0e105ccde7'
 const scope=self.registration.scope
 // Keep the original scope and namespace so a successful upgrade replaces
 // the old single-game cache. Never clear unrelated Pages projects or saves.
 const prefix='grayford:'+scope+':'
 const cacheName=prefix+version
-const files={"manifest.webmanifest":"sha256-AUhi8ro5cW3mGE7TdbRzsgibABRkE7eLaBV1NOtuzOo=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-kl7zxplul1NdHYeL95jKphgvSBatg5ysou7PUfuuqqA=","bellpost/index.html":"sha256-tPB86f39yKUN14iy0Gs9CHN+sVdsfg8UxBPRsCE7LI0=","tidebound/index.html":"sha256-qr0+ElMEolzrkIfXzAAlyl1DiWMTC1wXs0LkLvrqNtw=","grayford/index.html":"sha256-TcOw8RNspD1zhVB2hs8/wGs4e5dwLQE44I46boJb8mw="}
+const files={"manifest.webmanifest":"sha256-CUdQEg8TdKzXP7YTL73bRmww3Nijm3N67yJK6np5aUs=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-oOf4fRmoG8lapJ56A8eb59Eky3K8uwJNp1wRgpaeypI=","redconvoy/index.html":"sha256-C2rzPkEFkHcuyYgvfu+rmQ1+qiFmS3+4WZcDFsByX+Q=","mosswatch/index.html":"sha256-Ieh7S8EYMXDXu50A1gJIIMi9soLtbaYVXFf2o8b3Soo=","bellpost/index.html":"sha256-T0LX5GGbgCVqqDqeWmg1kIYBE6lluJ/KBlywuEJNqxI=","tidebound/index.html":"sha256-zQPg9gr2ccZTkajYU41LrHaH0YGX+uoWTbhure1wfM0=","grayford/index.html":"sha256-eT0s9HEWnTQvqyhgE9SCquCiiT1z5ihXSwxmE5OaHlc="}
 const checksums=new Map(Object.entries(files).map(([file,hash])=>[new URL(file,scope).href,hash]))
 const urls=[...checksums.keys()]
 const request=url=>new Request(url,{cache:'reload',integrity:checksums.get(url)})
