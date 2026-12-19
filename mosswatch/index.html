@@ -1,0 +1,2186 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1732">
+<title>苔光守夜</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--honey:#ffe591;--cream:#fff4d1;--green:#95ffd4;--soft:#bad4de;--rim:#54828c;--ink:#121a34;--serif:"Songti TC","Noto Serif TC","PMingLiU",serif;--screen:min(100%,1240px)}
+body{margin:0;background:#0b1d33;color:var(--cream);font:600 16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) max(15px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left))}
+[hidden]{display:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif)}
+svg{display:block}
+button,a,input{font:inherit;color:inherit}
+button,a{border:1px solid #577c8a;background:linear-gradient(#203f57f5,#122d44fa);border-radius:13px;min-height:44px;display:inline-flex;justify-content:center;align-items:center;padding:8px 14px;gap:8px;cursor:pointer;touch-action:manipulation;text-decoration:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 2px #b4fff40b,0 4px 8px #070f2838}
+button svg,a svg{width:24px;height:24px;flex:none}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffe688;outline-offset:2px}
+button:active:enabled:not(.cell),a:active{translate:0 2px}
+@media(hover:hover){button:hover:enabled:not(.cell),a:hover{border-color:#ffe899;filter:brightness(1.1)}}
+.action{background:linear-gradient(#ffec9a,#fac469 70%,#f3aa54);border:1px solid #ffe8ad;color:#342438;font-weight:900;box-shadow:inset 0 0 0 3px #99542b3b,0 3px 0 #904648,0 6px 12px #0811266e}
+#library{position:absolute;pointer-events:none}
+#forest,#motes{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:-1}
+#motes{overflow:hidden}
+#motes i{width:5px;height:5px;background:#ecff9c;box-shadow:0 0 13px 4px #bcff4f74;position:absolute;border-radius:100%;animation:drift 8s infinite alternate ease-in-out}
+@keyframes drift{0%{opacity:.14;transform:translateY(20px)}50%{opacity:1}100%{opacity:.21;transform:translate(28px,-45px)}}
+#game{width:var(--screen);margin:0 auto;min-height:90svh;display:flex;flex-direction:column;justify-content:center}
+.mast,nav,#title,#journey,#vitals,#life,#round,.legend,.legend span,#heroes,#guide,.controls,.heading,.skillName,.dialogTitle,.options,.sceneRow,.rows,.codeLine,.legendTitle{display:flex;align-items:center}
+.mast{justify-content:space-between;gap:16px;padding:4px 14px 6px;min-height:clamp(74px,10.5svh,110px);text-shadow:0 2px 8px #081123}
+#title{font-size:clamp(27px,3vw,42px);color:var(--honey);letter-spacing:.12em;font-weight:900;gap:9px;line-height:1.2;text-shadow:0 3px #381c35,0 0 24px #f9c0523d}
+#title svg{width:1.54em;height:1.54em;filter:drop-shadow(0 5px 5px #09162799)}
+nav{gap:10px}
+nav button{width:48px;height:48px;background:linear-gradient(#1f3756f5,#142840f5);color:var(--cream);border-color:#72888d;box-shadow:inset 0 0 0 3px #07142c50,0 4px 12px #0416268a}
+#journey{background:#0d243dd9;border-color:#79a3ab66;min-width:270px;padding:6px 22px;gap:14px;border-radius:30px}
+#journey b{color:#c3ffe6}
+#journey strong{font-size:15px}
+.trail{display:flex;gap:8px;align-items:center}
+.trail i{display:block;width:8px;height:8px;background:#193145;border:1px solid #74a5b6;rotate:45deg;border-radius:1px}
+.trail i:nth-child(4n){width:11px;height:11px;border-radius:50%;margin-right:3px;border-color:#deb693}
+.trail .complete{background:var(--green);border-color:#b7fcf5}
+.trail .current{background:var(--honey);box-shadow:0 0 6px #fff491;border-color:#ffe094;outline:1px solid var(--honey);outline-offset:2px}
+#watch{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,29.5vw,365px);align-items:center;gap:clamp(12px,1.6vw,25px);padding-bottom:6px}
+.arena{min-width:0;filter:drop-shadow(0 13px 13px #04102a65)}
+#field{position:relative;aspect-ratio:722/554;isolation:isolate;user-select:none;-webkit-user-select:none}
+#land,#cells,#bursts{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#land{filter:drop-shadow(0 4px 0 #081b2d80)}
+#cells{overflow:visible}
+.cell{display:block;position:absolute;width:13.85%;height:15.52%;padding:0;min-height:0;background:none;border:0;border-radius:13%;box-shadow:none}
+.cell:focus-visible{outline-offset:-4px}
+@media(hover:hover){.cell:hover{background:#b9ffed1a;box-shadow:inset 0 0 0 2px #caffdc55}.cell[data-target]:hover{background:#ffe39526}}
+#bursts{pointer-events:none}
+#bursts i{position:absolute;font-style:normal;font:900 clamp(22px,2.4vw,38px)/1 system-ui,sans-serif;color:var(--honey);text-shadow:0 2px 4px #30112e,0 1px 10px #a23b4a;animation:float .88s forwards}
+@keyframes float{0%{opacity:0;transform:translate(-50%,0) scale(.7)}18%{opacity:1;transform:translate(-50%,-18px) scale(1.17)}100%{opacity:0;transform:translate(-50%,-75px) scale(.97)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes glow{0%,100%{opacity:.65}50%{opacity:1}}
+#land .tired{opacity:.78;filter:saturate(.6)}
+#land .activeBeast{animation:breathe 2.7s ease-in-out infinite}
+#land .focusRing,#land .brackets{animation:glow 1.7s infinite ease-in-out}
+#vitals{justify-content:space-between;margin:0 10px 2px;padding:4px 15px 4px 9px;gap:8px;background:linear-gradient(110deg,#0a2b3aeb,#13243fec);border:1px solid #619599;border-radius:20px 20px 9px 9px;box-shadow:inset 0 0 0 3px #08537125}
+#life{gap:8px;color:var(--green)}
+#life>svg{width:47px;height:47px}
+#life b{font-size:17px;white-space:nowrap}
+#life strong{font-family:Georgia,serif;font-size:19px;color:#caffed;white-space:nowrap}
+.hp{display:flex;gap:3px;align-items:center;margin-left:3px}
+.hp i{display:block;width:clamp(7px,1.1vw,15px);height:18px;border-radius:12px 2px 12px 2px;background:#23464c;border:1px solid #416778;rotate:9deg}
+.hp .live{background:linear-gradient(125deg,#dcff93,#66eaa2 56%,#24a48c 57%);border-color:#c5ffbf}
+.hp .threat{border:2px solid #ffb696;background:#da676a;animation:glow 1.7s infinite}
+#round{gap:6px;white-space:nowrap}
+#round svg{width:24px;height:24px;color:var(--honey)}
+#danger{font-size:15px;min-height:40px;background:#1f4e48;color:#a7ffdc;border:1px solid #709b80;border-radius:12px;padding:5px 12px}
+#danger.harm{color:#ffcfac;background:#542b42;border-color:#b7616a}
+#danger svg{width:19px;height:19px}
+.legend{justify-content:center;gap:clamp(10px,2vw,26px);width:max-content;max-width:100%;margin:3px auto 0;padding:0 4px 0 18px;color:#c5e3ed;background:#0e223ce0;border:1px solid #7192a56b;border-radius:22px;font-size:14px}
+.legend span{gap:7px;white-space:nowrap}
+.legend i{display:block;width:14px;height:14px}
+.legend .step{background:#83fdeb;border:3px solid #16304a;border-radius:50%;outline:1px solid #adffe2}
+.legend .aim{border:2px solid #ffe589;border-radius:3px}
+.legend .ray{background:#ff896f;clip-path:polygon(100% 50%,0 0,20% 50%,0 100%)}
+#inspect{font-size:14px;padding:0 9px;min-height:40px;border-radius:20px;background:none;border:none;box-shadow:none;color:#ffe5ab}
+#inspect[aria-pressed=true]{color:#152947;background:#ffe38a}
+#inspect svg{width:19px;height:19px}
+#crew{position:relative;display:flex;flex-direction:column;gap:clamp(11px,1.8svh,20px);padding:clamp(14px,1.7vw,25px);border:1.5px solid #8fa692;border-radius:35px 35px 24px 24px;background:radial-gradient(ellipse at 55% 7%,#21565f9e,transparent 44%),linear-gradient(155deg,#132d47f5,#111934f7 80%);box-shadow:inset 0 0 0 5px #06192b9e,inset 0 0 0 6px #60979345,0 14px 28px #03122a7a}
+.heading{justify-content:center;text-align:center}
+#objective{width:100%}
+#objective h2{color:var(--honey);letter-spacing:.1em;font-size:clamp(20px,2vw,26px)}
+#objective p{font-size:14px;color:#c4e5e4;font-weight:500}
+#heroes{gap:10px}
+.hero{position:relative;flex:1;display:flex;flex-direction:column;gap:1px;padding:6px 2px 9px;border-radius:16px;background:radial-gradient(ellipse at 50% 36%,#3d6575,#122941 80%);border:1px solid #51818f;color:var(--soft)}
+.hero.selected{color:var(--honey);background:radial-gradient(ellipse at 50% 32%,#8a7457,#29354b 89%);border-color:#ffe689;box-shadow:inset 0 0 0 2.5px #f3bc6c40,0 0 18px #ffc27c2a}
+.hero>svg{width:clamp(64px,min(8.6vw,10svh),96px);height:clamp(64px,min(8.6vw,10svh),96px);filter:drop-shadow(0 3px 4px #0714226b)}
+.hero.completed{opacity:.75}
+.hero.completed>svg{filter:saturate(.62)}
+.hero b,.hero small{display:block}
+.hero b{font-size:18px}
+.hero small{font-size:12px;padding-top:1px;color:#b8dedb}
+.hero.selected small{color:#f6e8bb}
+.hero .player{position:absolute;right:8px;top:7px;background:#091e37;border-radius:9px;color:var(--green);font-size:12px;padding:2px 6px}
+#guide{min-height:64px;gap:9px;color:#fff1c5;font-weight:600;font-size:15px;line-height:1.54;background:linear-gradient(125deg,#11233a,#1022379c);border-radius:13px;padding:9px 10px;border:1px solid #466373}
+#guide.emphasis{background:linear-gradient(125deg,#47364a,#29344b);border-color:#b4906a;color:#ffe39d}
+#guide svg{color:var(--honey);width:21px;height:21px;flex:none}
+#skills{display:grid;gap:10px}
+.skill{justify-content:start;text-align:left;gap:13px;min-height:70px;line-height:1.4;background:linear-gradient(105deg,#164058,#162941);border-color:#416985;border-radius:15px}
+.skill.on{background:linear-gradient(100deg,#1a655d,#145858 50%,#184054);border-color:#94f1bd;box-shadow:inset 0 0 0 2.5px #c7ffab23,0 2px 9px #06192c60}
+.skill>i{display:grid;place-items:center;background:#13243de0;color:#8cffe0;width:42px;height:42px;flex:none;border-radius:14px;border:1px solid #78a1a9}
+.skill.on>i{color:#faffae;background:#20504b;border-color:#beffac}
+.skill>i svg{width:29px;height:29px}
+.skill b{font-size:17px;display:block}
+.skill small{display:block;color:#bcdbe7;font-size:13px;font-weight:500}
+.skill.on small{color:#bffde2}
+#recap{font-size:13px;color:#b1cbd5;font-weight:500;text-align:center;min-height:1.5em}
+.controls{gap:10px}
+.controls button{min-height:54px}
+.controls .action{flex:1}
+#undo{color:#d0e7ee}
+#interlude{width:min(880px,100%);margin:8px auto 24px;background:linear-gradient(150deg,#173f50f7,#101c39f9);border:1px solid #a3b491;border-radius:25px;padding:clamp(16px,3vw,34px);text-align:center;box-shadow:0 12px 30px #1013278c,inset 0 0 0 5px #031b303b}
+#interlude h2{color:var(--honey);font-size:clamp(26px,3.5vw,39px)}
+#interlude p{color:#cbe4ea;margin:6px 0}
+#interlude>svg{width:min(100%,390px);height:auto;margin:0 auto}
+.blessings{display:flex;gap:15px;margin:24px auto}
+.blessings button{display:flex;flex-direction:column;gap:10px;flex:1;background:linear-gradient(#255560,#172644);min-height:206px;border-color:#82b3a2;padding:20px}
+.blessings i{width:60px;height:60px;display:grid;place-items:center;border:1px solid #8bf4c3;border-radius:50%;background:radial-gradient(#387a66,#184350);color:#c5ffae;box-shadow:0 0 18px #57dfbd30}
+.blessings button:nth-child(2) i{color:#ffe6a8;border-color:#ffdf93;background:radial-gradient(#855c4c,#512f4a)}
+.blessings button:nth-child(3) i{color:#edd5ff;border-color:#d5b7ff;background:radial-gradient(#6b568d,#2e3b74)}
+.blessings svg{width:34px;height:34px}
+.blessings b{font:800 22px var(--serif);color:var(--honey)}
+.blessings small{font-size:15px;line-height:1.6;color:#dcf2ef;font-weight:500}
+.options{justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.options button,.options a{flex:1 1 32%;min-height:48px}
+dialog{padding:0 22px 24px;width:min(590px,95vw);max-width:96vw;max-height:88svh;overscroll-behavior:contain;background:#112840;color:#fff1cd;border:1px solid #86a898;border-radius:21px;box-shadow:0 12px 55px #061227c9}
+dialog::backdrop{background:#020a22ad;backdrop-filter:blur(4px)}
+.dialogTitle{min-height:68px;background:#112840;border-bottom:1px solid #375673;justify-content:space-between;position:sticky;top:0;z-index:1;margin-bottom:12px}
+.dialogTitle h2{font-size:24px;color:var(--honey)}
+.dialogTitle button{width:44px;padding:0}
+dialog h3{font-size:18px;color:var(--green);margin:19px 0 5px}
+dialog p{color:#cee6e7;font-weight:500;line-height:1.65;margin:8px 0}
+dialog .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #345068}
+.row>svg,.row>i{width:48px;height:48px;flex:none}
+.row>i{display:grid;place-items:center;color:var(--green)}
+.row>i svg{width:30px;height:30px}
+.row b{font-size:16px;color:#ffe394}
+.row small{font-size:14px;color:#c3dce6;line-height:1.5;display:block;font-weight:500}
+.row .right{margin-left:auto;white-space:nowrap;font-size:13px}
+.codeLine{justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.codeLine b{color:var(--green);letter-spacing:.05em;user-select:text;-webkit-user-select:text}
+input{width:100%;background:#0a1a2d;color:var(--honey);border:1px solid #6796a2;border-radius:8px;padding:12px;font-size:17px;margin:8px 0}
+#error{color:#ffada3}
+@media(min-width:951px) and (min-height:620px){
+  #game{width:min(100%,1240px,calc(128svh + 12vw))}
+  #watch{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,365px)}
+  .arena{width:min(100%,calc(116svh - 156px));justify-self:end}
+}
+@media(min-width:851px) and (max-height:755px){
+  #crew{gap:9px;padding:16px}
+  .hero>svg{height:65px;width:65px}
+  .skill{min-height:64px;padding:7px 9px}
+  #guide{min-height:54px;padding:6px 9px}
+  .controls button{min-height:50px}
+  .mast{min-height:66px}
+}
+@media(max-width:1050px){
+  .mast{padding-inline:8px}
+  #life{gap:6px}
+  .hp{gap:2px}
+  .hp i{height:15px;width:9px}
+  #vitals{padding-inline:7px}
+  #life>svg{width:42px;height:42px}
+  #life b,#life strong{font-size:15px}
+  #danger,#round{font-size:14px}
+  #danger{padding-inline:8px}
+  #round svg{display:none}
+}
+@media(max-width:950px),(max-aspect-ratio:1/1){
+  #game{max-width:770px;justify-content:flex-start}
+  #watch{grid-template-columns:1fr;gap:9px}
+  .mast{min-height:68px;gap:8px}
+  #crew{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px 17px;border-radius:20px}
+  .heading{display:none}
+  #heroes{grid-column:1;grid-row:1/3;align-self:stretch}
+  .hero{align-self:stretch;justify-content:center}
+  .hero>svg{width:69px;height:69px}
+  #guide{grid-column:2;grid-row:1;font-size:14px;min-height:58px}
+  #skills{grid-column:2;grid-row:2;grid-template-columns:1fr 1fr;gap:6px}
+  .skill{padding:6px;min-height:64px;gap:6px;justify-content:center}
+  .skill b{font-size:16px}
+  .skill small{font-size:12px}
+  .skill>i{width:32px;height:32px;border-radius:10px}
+  .skill>i svg{width:22px;height:22px}
+  #recap{grid-column:1;text-align:center}
+  .controls button{min-height:49px}
+  .legend{margin-top:1px}
+  #journey{gap:8px;min-width:0;padding:7px 12px}
+  .trail{gap:6px}
+  .trail i{width:6px;height:6px}
+  nav{gap:6px}
+  nav button{width:44px;height:44px}
+}
+@media(max-width:730px){
+  body{padding-left:max(7px,env(safe-area-inset-left));padding-right:max(7px,env(safe-area-inset-right))}
+  .mast{min-height:59px;padding-inline:4px}
+  #title{font-size:clamp(21px,4.75vw,27px);letter-spacing:.06em;gap:3px}
+  #journey{font-size:14px}
+  #journey .trail{display:none}
+  .hero{flex-direction:row;align-items:center;padding:4px;gap:6px;min-height:60px}
+  .hero>svg{width:52px;height:52px}
+  .hero .player{right:auto;left:1px;top:2px;font-size:10px;padding:1px 4px}
+  #crew{grid-template-columns:1fr;gap:7px;padding:11px}
+  #heroes,#skills,#guide,#recap,.controls{grid-column:auto;grid-row:auto}
+  #guide{gap:5px;padding:6px 10px;min-height:46px}
+  #guide svg{width:16px}
+  #recap{display:none}
+  #skills .skill{justify-content:start;padding-left:12px}
+  #watch{gap:7px}
+  .controls button{min-height:48px}
+  #life b{display:none}
+  #vitals{margin-inline:4px;gap:4px;padding:1px 9px 1px 4px}
+  #life>svg{width:36px;height:36px}
+  .hp i{width:7px;height:13px}
+  #danger,#round{font-size:13px}
+  #round{gap:3px}
+  #danger svg{width:17px;height:17px}
+  #danger{gap:4px;padding:3px 7px;min-height:36px}
+  .legend{font-size:12px;gap:18px;padding-left:12px}
+  .legend i{width:11px;height:11px}
+  #inspect{padding:0 7px;min-height:36px;font-size:13px;gap:5px}
+  .blessings{flex-direction:column;gap:10px;margin:14px 0}
+  .blessings button{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;text-align:left;gap:4px 12px;min-height:80px;padding:12px}
+  .blessings i{grid-column:1;grid-row:1/3;width:54px;height:54px}
+  .blessings b{font-size:18px}
+  .blessings small{font-size:14px}
+  .blessings svg{width:28px;height:28px}
+  #interlude>svg{width:min(80%,270px)}
+  dialog{padding:0 15px 16px}
+  dialog p{font-size:15px}
+}
+@media(max-width:475px){
+  #journey b{display:none}
+  #journey strong{font-size:13px}
+  #title{font-size:21px}
+  .hero b{font-size:16px}
+  #life{gap:3px}
+  #life strong{font-size:14px}
+  .hp i{width:6px;height:12px}
+  #watch{gap:5px}
+  #skills .skill{padding:6px 7px;gap:6px;min-height:59px}
+  #guide{font-size:13px;line-height:1.45}
+  .skill small{font-size:11px}
+  .legend{gap:13px}
+  .legend span{gap:5px}
+  #interlude h2{font-size:24px}
+  #interlude p{font-size:14px}
+  .options button{font-size:14px}
+}
+@media(max-width:369px){
+  #title{font-size:18px}
+  #book{display:none}
+  #crew{padding:8px;gap:4px}
+  .hero{gap:3px;min-height:52px}
+  .hero>svg{width:45px;height:45px}
+  .hero small{font-size:11px}
+  .skill>i{width:28px;height:28px}
+  .skill small{font-size:11px}
+  .skill b{font-size:14px}
+  #skills .skill{padding:4px;min-height:52px}
+  .hp{display:none}
+  .legend{gap:9px}
+  #guide{padding:5px 6px}
+  .controls button{font-size:14px;min-height:44px}
+  .mast{min-height:49px;padding-block:1px}
+}
+@media(max-height:570px) and (orientation:landscape){
+  #game{max-width:100%;min-height:0;justify-content:flex-start}
+  #watch{grid-template-columns:minmax(310px,1fr) minmax(255px,34vw);gap:10px}
+  .mast{min-height:48px;padding:0 4px 3px}
+  #title{font-size:22px}
+  #journey{padding:2px 12px;min-height:38px}
+  .trail{display:none}
+  .arena{width:min(100%,calc(125svh - 125px));min-width:305px;justify-self:center}
+  #crew{display:flex;gap:6px;padding:9px;border-radius:17px}
+  .heading,#recap,.legend{display:none}
+  .hero{flex-direction:row;gap:2px;padding:4px}
+  .hero>svg{width:38px;height:38px}
+  .hero b{font-size:14px}
+  .hero small{font-size:11px}
+  #heroes{align-self:stretch}
+  #skills{grid-template-columns:1fr;gap:6px}
+  #skills .skill{min-height:45px;padding:4px 8px;gap:7px}
+  .skill b,.skill small{display:inline}
+  .skill b{font-size:14px;margin-right:5px}
+  #guide{font-size:12px;padding:4px 6px;min-height:43px}
+  .controls button{min-height:44px;padding:4px 10px;font-size:14px}
+  #vitals{margin:0 3px;padding:0 4px}
+  .hp{display:none}
+  #danger{min-height:34px;padding-block:4px}
+  #life>svg{width:31px;height:31px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important}
+  #bursts,#motes{display:none}
+}
+#watch[hidden]{display:none}
+.check{display:flex;align-items:center;gap:9px;margin:10px 0}
+.check input{width:22px;height:22px;accent-color:var(--green)}
+.cell.tipCell:after{content:"";position:absolute;inset:-2% -1%;border:2px solid #ffef86;border-radius:15%;box-shadow:inset 0 0 10px 2px #ffe46a55,0 0 9px #ffde6a66;animation:glow 1s infinite}
+@media(max-width:730px) and (min-height:740px) and (orientation:portrait){
+  #recap{display:block;line-height:1.4;min-height:1.4em}
+  #crew{gap:8px}
+  .controls button{min-height:50px}
+  .mast{min-height:64px}
+}
+
+.trail.extended{gap:6px}
+.trail.extended i{width:6.5px;height:6.5px}
+.trail.extended i:nth-child(4n){width:10px;height:10px}
+.modeCheck{color:var(--honey)}
+#interlude.daytime{width:min(900px,100%);padding:clamp(14px,2.4vw,26px);margin-block:0 14px;background:linear-gradient(160deg,#174653fa,#0c213dfc 69%);box-shadow:0 16px 34px #040d25a8,inset 0 0 0 5px #06192b91,inset 0 0 0 6px #71bfc129}
+#interlude.daytime h2{font-size:clamp(25px,2.75vw,34px);line-height:1.4}
+#interlude.daytime p{font-weight:500;margin:4px 0;text-wrap:balance}
+#interlude.daytime .blessings{margin:17px 0 0}
+.daytime .blessings button{padding:10px 12px;min-height:170px;gap:6px}
+.trailInfo{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--green);gap:16px}
+.trailInfo b,.trailInfo span{display:inline-flex;align-items:center;gap:5px}
+.trailInfo b{letter-spacing:.06em}
+.trailInfo svg{width:19px;height:19px;color:#ffa49e}
+.starMap{position:relative;isolation:isolate;border-radius:18px;border:1px solid #92b9b29e;box-shadow:0 6px 14px #06112c69;overflow:hidden;margin:16px auto 0;width:min(100%,103svh)}
+.starMap>svg{width:100%;height:auto;stroke-linejoin:round;stroke-linecap:round}
+.starMap .point{position:absolute;left:44%;top:5%;width:25%;height:39%;min-height:44px;border-radius:45px;background:none;border:1px solid transparent;box-shadow:none}
+.starMap .point+.point{top:56%}
+.starMap .point:focus-visible{outline-offset:-1px}
+@media(hover:hover){.starMap .point:hover:enabled{background:#e3ffba17}}
+.routeChoices,.classroom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;margin-top:16px}
+.routeChoice{--route:#ffe088;background:radial-gradient(ellipse at 0 0,#8751417f,transparent 76%),linear-gradient(135deg,#46354a,#16243e);border-color:#d9a66d;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:16px 20px;gap:5px;border-radius:16px;font-weight:500;font-size:15px;line-height:1.45;color:#e2ece7}
+.routeChoice:nth-child(2){--route:#99ffdc;background:radial-gradient(ellipse at 0 0,#38857b75,transparent 70%),linear-gradient(135deg,#134750,#112a44);border-color:#61c295}
+.roadHead{display:flex;align-items:center;gap:10px;width:100%;font-size:20px;color:var(--route)}
+.roadHead em{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font:800 17px Georgia,serif;background:var(--route);color:#1b2740}
+.roadHead b{font:900 23px var(--serif)}
+.roadHead svg{margin-left:auto;width:22px}
+.routeChoice strong{font-size:17px;color:var(--cream)}
+.routeChoice small{color:var(--route);font-size:14px;padding-top:9px;border-top:1px solid #e6f8d43d;margin-top:auto;width:100%}
+.routeChoice>span:not(.roadHead){margin-bottom:4px}
+.classroom{margin-bottom:14px}
+.student{--tone:#ffdc8c;padding:14px 13px;border:1px solid #c5956d;border-radius:20px;display:flex;flex-direction:column;gap:11px;justify-content:center;background:radial-gradient(ellipse at 36% 0,#95694485,transparent 67%),linear-gradient(135deg,#422f48,#16243e)}
+.student+.student{--tone:#97ffdb;background:radial-gradient(ellipse at 36% 0,#44976c60,transparent 67%),linear-gradient(135deg,#123f48,#10223e);border-color:#71bba4}
+.student>div:first-child{display:flex;align-items:center;justify-content:center;gap:15px}
+.student>div>svg{width:clamp(85px,14svh,129px);height:auto;filter:drop-shadow(0 5px 2px #070d3266)}
+.student h3{font-size:26px;color:var(--tone);margin-bottom:3px}
+.student>small{margin:auto auto 0;color:var(--tone);font-size:14px}
+.student button{display:flex;justify-content:flex-start;gap:12px;text-align:left;padding:12px;background:linear-gradient(125deg,#275066,#16293e);border-color:#87a6a6;flex:1}
+.student button i{flex:none;display:grid;place-items:center;width:45px;height:45px;border-radius:50%;color:var(--tone);background:#081c34a8;border:1px solid #89adb2}
+.student button b{font-size:18px;color:var(--cream)}
+.student button small{display:block;font-size:14px;font-weight:500;color:#d9ebef}
+.situation{min-height:0;margin-top:5px;padding:4px 13px;line-height:1.4;background:#112a44;color:var(--green);font-size:13px}
+.situation svg{width:16px;height:16px}
+@media(min-width:951px) and (max-height:820px){
+  #interlude.daytime{padding:15px 22px}
+  #interlude.daytime h2{font-size:27px}
+  .starMap{margin-top:10px;width:min(100%,99svh)}
+  .routeChoice{padding:13px 16px;gap:4px}
+  .routeChoices,.classroom{margin-top:13px}
+  .daytime .blessings button{min-height:154px;gap:4px}
+  #crew:has(.situation){gap:9px;padding-block:14px}
+}
+@media(max-width:950px){
+  .trail.extended{gap:5px}
+  .trail.extended i{width:5px;height:5px}
+  .trail.extended i:nth-child(4n){width:7px;height:7px}
+  .routeChoice{padding:13px 16px}
+  .student>div>svg{width:105px}
+}
+@media(max-width:730px){
+  #interlude.daytime{padding:17px 12px;border-radius:20px}
+  .trailInfo{font-size:13px;gap:6px;margin:0 4px 10px}
+  .trailInfo svg{width:15px;height:15px}
+  .starMap{margin-top:12px;border-radius:11px}
+  .routeChoices,.classroom{grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .routeChoice{padding:11px 15px;gap:3px;font-size:14px}
+  .roadHead b{font-size:20px}
+  .routeChoice strong{font-size:16px}
+  .routeChoice small{padding-top:6px;font-size:13px}
+  .routeChoice>span:not(.roadHead){margin-bottom:2px}
+  .daytime .blessings button{min-height:80px}
+  .classroom{margin-bottom:10px}
+  .student{padding:9px;gap:7px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:14px}
+  .student>div:first-child{grid-column:1/3;gap:12px}
+  .student>div>svg{width:61px}
+  .student>div>div{display:flex;align-items:center;gap:17px}
+  .student h3{font-size:21px;margin:0}
+  .student>small,.student>p{grid-column:1/3;font-size:13px}
+  .student button{position:relative;display:block;padding:8px;align-self:stretch;text-align:left}
+  .student button i{display:none}
+  .student button b{font-size:16px;color:var(--tone)}
+  .student button small{font-size:13px;margin-top:4px}
+}
+@media(max-width:475px){
+  #journey{padding-inline:7px;white-space:nowrap}
+  .starMap .point{left:42%;width:29%;top:2%}
+  .starMap .point+.point{top:53%}
+  #interlude.daytime p{font-size:14px}
+  #interlude.daytime h2{font-size:23px}
+}
+@media(max-width:369px){
+  .starMap .point{top:0}
+  .starMap .point+.point{top:50%}
+  .trailInfo{font-size:12px}
+  .routeChoice{padding:10px}
+  .student button small{font-size:12px}
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<svg id="library" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs id="symbols"></defs></svg>
+<canvas id="forest" aria-hidden="true"></canvas>
+<div id="motes" aria-hidden="true"></div>
+<main id="game">
+  <header class="mast">
+    <h1 id="title">苔光守夜</h1>
+    <button id="journey" data-panel="journey" aria-label="查看路線與祝福"></button>
+    <nav>
+      <button id="book" data-panel="guide" aria-label="查看守夜圖鑑"></button>
+      <button id="menu" data-panel="menu" aria-label="選單與存檔"></button>
+    </nav>
+  </header>
+  <section id="watch" aria-label="守護燈樹">
+    <div class="arena">
+      <div id="vitals">
+        <div id="life"></div>
+        <button id="danger" data-panel="forecast" aria-label="查看每道攻擊的預告"></button>
+        <div id="round"></div>
+      </div>
+      <div id="field">
+        <svg id="land" viewBox="-11 -15 722 554" aria-hidden="true"></svg>
+        <div id="cells" role="group" aria-label="林地棋盤"></div>
+        <div id="bursts" aria-hidden="true"></div>
+      </div>
+      <div class="legend">
+        <span><i class="step"></i>可移動</span>
+        <span><i class="aim"></i>可施術</span>
+        <span><i class="ray"></i>敵襲</span>
+        <button id="inspect" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div id="crew">
+      <div class="heading"><div id="objective"></div></div>
+      <div id="heroes"></div>
+      <div id="guide" role="status"></div>
+      <div id="skills"></div>
+      <div id="recap"></div>
+      <div class="controls">
+        <button id="undo" data-action="undo"></button>
+        <button id="end" class="action" data-action="end"></button>
+      </div>
+    </div>
+  </section>
+  <section id="interlude" hidden aria-live="polite"></section>
+  <noscript>請啟用瀏覽器的 JavaScript 來玩苔光守夜。</noscript>
+</main>
+<dialog id="panel" aria-labelledby="dialogTitle"></dialog>
+<script>
+(()=>{
+'use strict'
+// One model for simulation, move highlighting, forecasts and resolving enemy fire.
+function mosswatch(){
+  const W=7,H=6,N=W*H
+  const region=['芽燈谷','琉璃溪','霜鈴峰','霞葉原','星眠海']
+  const areas=['芽燈谷口','刺莓草甸','彈菇坡','古榕的夢','晶石河灘','螢藻曲流','琉光瀑布','水鏡殿','初雪林','冰藍小徑','極光石陣','月梟峰頂',
+    '金葉林道','楓火溪床','夕照鹽池','赤楓社','碎星海灘','珊瑚沙洲','飛鯨海峽','星燈島']
+  const beasts={
+    nut:{name:'栗尾',skills:['push','wall'],text:'松鼠能推撞敵人，也能種下反彈攻擊的橡果。'},
+    dew:{name:'芽耳',skills:['pull','turn'],text:'雪兔能用藤蔓拉近敵人，或轉動敵人的攻擊方向。'}
+  }
+  const abilities={
+    push:{name:'松果推',text:'直線擊退一格',action:'推'},
+    wall:{name:'反光果',text:'種下反彈盾',action:'種'},
+    pull:{name:'藤蔓拉',text:'直線拉近一格',action:'拉'},
+    turn:{name:'風鈴轉',text:'順時針轉向',action:'轉'}
+  }
+  const enemies={
+    shroom:{name:'絨夜菇',hp:2,hit:1,text:'沿箭頭射出一顆孢子。'},
+    bug:{name:'鐵角蟲',hp:3,hit:2,text:'直線重擊。移不動時，碰撞仍能造成傷害。'},
+    moth:{name:'迷光蛾',hp:2,hit:1,text:'每回合能飛兩步，會越過石頭和水晶。'},
+    mink:{name:'影尾貂',hp:3,hit:1,text:'朝前後各發射一束暗光。'},
+    snail:{name:'苔冠蝸王',hp:6,hit:2,boss:true,text:'前方重擊，背後另有一束微光。把前方轉向反光果。'},
+    stag:{name:'琉璃兜王',hp:7,hit:2,boss:true,text:'同時攻擊正面與右側。用風鈴轉改變兩條光路。'},
+    owl:{name:'食月巨梟',hp:9,hit:2,boss:true,text:'同時攻擊正面與兩側。兩旁的光束也能反彈。'},
+    coal:{name:'楓火球',hp:3,hit:2,text:'會分出一束火光攻擊左側。轉動牠，試著一次打中兩個敵人。'},
+    ray:{name:'飛星魟',hp:3,hit:2,text:'能飛兩步，正面和後方都會射出星光。'},
+    fox:{name:'緋尾狐王',hp:11,hit:3,boss:true,text:'扇開三條尾巴，攻擊正面、後方和左側。左側的火光打 2 點。'},
+    whale:{name:'噬星鯨',hp:14,hit:3,boss:true,text:'朝四面放出潮光。轉向只能移開主砲，要用反光果或守護獸擋住側翼。'}
+  }
+  const terrain={
+    grass:{name:'苔地',text:'可移動或種下反光果。'},
+    rock:{name:'岩石',text:'擋住移動與光束。敵人撞上岩石受 1 傷。'},
+    thorn:{name:'刺莓',text:'敵人被推拉到這裡，額外受 2 傷。守護獸可安全通過。'},
+    cap:{name:'彈簧菇',text:'被推拉到此的敵人沿原方向再彈一格。'},
+    heart:{name:'露花',text:'守護獸停在花上，燈樹回復 1 點。每朵只能採一次。'},
+    spark:{name:'星螢',text:'守護獸停在這裡就能救出星螢。燈樹回復 2 點，從此刻起，本夜合擊額外 +2 傷。'},
+    slash:{name:'斜面晶石',text:'光束碰到斜面後轉彎。可用風鈴轉切換斜面。'},
+    back:{name:'反面晶石',text:'光束碰到斜面後轉彎。可用風鈴轉切換斜面。'},
+    wall:{name:'反光果',text:'本回合擋路，讓所有光束原路彈回，回合結束消失。'},
+    tree:{name:'燈樹',text:'霧林的心。保護它到天亮，或提前趕跑所有敵人。'}
+  }
+  const perks={
+    acorn:{name:'金橡實',icon:'push',text:'栗尾的松果推傷害 +1。'},
+    vine:{name:'棘藤環',icon:'pull',text:'芽耳的藤蔓拉傷害 +1。'},
+    boot:{name:'飛葉靴',icon:'walk',text:'兩位守護獸的移動距離 +1。'},
+    echo:{name:'回音殼',icon:'wall',text:'光束經反光果或晶石擊中敵人，傷害 +1。'},
+    heart:{name:'露珠瓶',icon:'heart',text:'燈樹上限 +3，立即回復 3 點。'},
+    feather:{name:'晨光羽',icon:'feather',text:'替燈樹擋下攻擊後，移動距離不再減少。'},
+    horn:{name:'碎石角',icon:'impact',text:'敵人碰撞或落入刺莓時，額外受 1 傷。'},
+    bell:{name:'風雷鈴',icon:'turn',text:'風鈴轉也會對目標造成 1 傷。'},
+    dew:{name:'露花蜜',icon:'flower',text:'每夜多開一朵露花，採花多回復 1 點。'},
+    light:{name:'月光繭',icon:'moon',text:'每夜燈樹第一次受攻擊時，減少 1 點傷害。'},
+    prism:{name:'螢石片',icon:'prism',text:'反光果和風鈴轉的距離 +2 格。'},
+    spike:{name:'刺蝟針',icon:'thorn',text:'守護獸用身體擋下光束，攻擊者受 1 傷。'},
+    reach:{name:'長枝弓',icon:'range',text:'松果推和藤蔓拉的距離 +2 格。'},
+    pearl:{name:'星辰種',icon:'star',text:'每夜守住燈樹後多回復 1 點。'},
+    rime:{name:'霜花印',icon:'snow',text:'每夜開場，最耐打的敵人先失去 1 點生命。'}
+  }
+  const dirs=['上','右','下','左']
+  const dx=[0,1,0,-1],dy=[-1,0,1,0]
+  const x=i=>i%W,y=i=>Math.floor(i/W)
+  const at=(a,b)=>a>=0&&a<W&&b>=0&&b<H?b*W+a:-1
+  const distance=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b))
+  const step=(i,d)=>at(x(i)+dx[d],y(i)+dy[d])
+  const toward=(a,b)=>Math.abs(x(a)-x(b))>=Math.abs(y(a)-y(b))?x(a)<x(b)?1:3:y(a)<y(b)?2:0
+  const straight=(a,b)=>x(a)===x(b)||y(a)===y(b)
+  const chapter=night=>Math.floor((night-1)/4)
+  const isBoss=night=>night%4===0
+  const boss=night=>['snail','stag','owl','fox','whale'][chapter(night)]
+  const has=(s,key)=>s.perks.includes(key)
+  const long=s=>s.mode==='trail'
+  const nights=s=>long(s)?20:12
+  const lessonNights=[2,5,8,11,14,17]
+  const lessons={
+    acornStrike:{name:'重松果',icon:'push',text:'松果推的直接傷害 +1。'},
+    dash:{name:'疾風步',icon:'walk',text:'栗尾每回合可多走 1 格。'},
+    shell:{name:'琥珀盾',icon:'wall',text:'反光果反彈的光束多打 2 點。'},
+    crash:{name:'破岩角',icon:'impact',text:'松果推造成的碰撞或刺莓傷害 +2。'},
+    bloom:{name:'長青果',icon:'heart',text:'每夜第一次種反光果，燈樹回復 2 點。'},
+    burst:{name:'爆裂果',icon:'star',text:'松果推落點周圍 4 格的敵人各受 2 傷。'},
+    thornLace:{name:'刺莓索',icon:'pull',text:'藤蔓拉的直接傷害 +1。'},
+    breeze:{name:'遠風鈴',icon:'range',text:'風鈴轉的距離 +2 格。'},
+    thunder:{name:'落雷鈴',icon:'turn',text:'風鈴轉對敵人多打 1 點。'},
+    bloomStep:{name:'踏花步',icon:'flower',text:'芽耳多走 1 格，採露花多回復 2 點。'},
+    storm:{name:'旋風鈴',icon:'feather',text:'風鈴轉目標周圍 4 格的敵人各受 2 傷。'},
+    harvest:{name:'回春藤',icon:'leaf',text:'每夜第一次使用藤蔓拉，燈樹回復 2 點。'}
+  }
+  const paths=[
+    [['acornStrike','dash'],['shell','crash'],['bloom','burst']],
+    [['thornLace','breeze'],['thunder','bloomStep'],['storm','harvest']]
+  ]
+  const knows=(s,key)=>Array.isArray(s.learned)&&s.learned.includes(key)
+  const training=(s,i)=>paths[i].flat().filter(id=>knows(s,id))
+  const offers=(s,i)=>paths[i][training(s,i).length]||[]
+  const routes={
+    shrine:{name:'星砂祠',icon:'star',benefit:'三選一，祝福帶到終點',risk:'敵人多 1 點生命，地上多兩顆晶石。'},
+    camp:{name:'月莓營地',icon:'camp',benefit:'補血、護盾或一夜強攻',risk:'營火旁休息，商量今晚的打法。'},
+    spark:{name:'迷螢小徑',icon:'spark',benefit:'救星螢補血，強化合擊',risk:'走到金色星螢上，本夜合擊再加 2 傷。'},
+    thorn:{name:'刺莓捷徑',icon:'thorn',benefit:'少守一回合，多兩叢刺莓',risk:'小心荊棘，敵人正面多打 1 點。'},
+    spring:{name:'風羽吊橋',icon:'feather',benefit:'兩位都能多走一格',risk:'地上多兩朵彈簧菇，每回合可能增援。'}
+  }
+  const meals=[
+    {name:'月莓湯',icon:'heart',text:'立即回復 5 點燈樹生命。'},
+    {name:'月光盾',icon:'wall',text:'今晚抵擋共 3 點傷害，能分回合使用。'},
+    {name:'烤橡果',icon:'push',text:'今晚松果推、藤蔓拉各多打 1 點。'}
+  ]
+  // Routes are generated from the code and the edges already taken. Looking
+  // ahead must never advance combat RNG, even from the journal mid-turn.
+  function trailSeed(s,edges){
+    let value=s.origin
+    for(const edge of edges)value=(Math.imul(value,1664525)+1013904223+Math.imul(edge+1,0x9e3779b1))>>>0
+    return value
+  }
+  function fork(s,edges=s.routes){
+    const night=edges.length+1
+    if(night===1)return ['shrine','camp']
+    if(night>=20)return []
+    const dice={seed:trailSeed(s,edges)}
+    // Each chapter guarantees a shrine, a rescue and a rest before its boss.
+    // The alternate path varies with the previous branch. Never offer more
+    // than two blessings per chapter so three rewards remain even at the end.
+    const a=['shrine','shrine','spark','camp'][night%4]
+    const other=night%4===2?['thorn','spring','camp']:night%4===3?['thorn','spark','spring']:['spring','camp','thorn','spark']
+    const b=night===2?other[(random({seed:s.origin},other.length)+edges[0])%other.length]:other[random(dice,other.length)]
+    return random(dice,2)?[a,b]:[b,a]
+  }
+  const arrival=(s,n=s.night)=>n>1&&long(s)?fork(s,s.routes.slice(0,n-2))[s.routes[n-2]]:null
+  function learn(s,id){
+    if(s.phase!=='lesson'||![...offers(s,0),...offers(s,1)].includes(id))return
+    s.learned.push(id)
+    s.phase='trail'
+  }
+  function advance(s,meal=null){
+    s.night++
+    if(long(s))s.meal=meal
+    build(s)
+  }
+  function route(s,i){
+    if(s.phase!=='trail'||![0,1].includes(i))return
+    const path=fork(s)[i]
+    s.routes.push(i)
+    if(path==='camp')s.phase='camp'
+    else if(path==='shrine')blessings(s)
+    else advance(s)
+  }
+  function camp(s,i){
+    if(s.phase!=='camp'||![0,1,2].includes(i))return
+    if(i===0)heal(s,5)
+    advance(s,i)
+  }
+  const linkBonus=(s,e)=>long(s)&&e&&s.mark===e.id?2+(s.lit?2:0):0
+  const enemyAt=(s,c)=>s.enemies.find(e=>e.cell===c)
+  const heroAt=(s,c)=>s.heroes.find(h=>h.cell===c)
+  const mirror=t=>t==='slash'||t==='back'
+  const solid=t=>mirror(t)||['tree','rock','wall'].includes(t)
+  const walkable=(s,c)=>c>=0&&c<N&&!solid(s.tiles[c])&&!enemyAt(s,c)&&!heroAt(s,c)
+  const cells=Array.from({length:N},(_,i)=>i)
+  const heal=(s,n)=>{const value=Math.min(n,s.max-s.hp);s.hp+=value;return value}
+  function random(s,n){
+    s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0
+    return Math.floor(s.seed/4294967296*n)
+  }
+  function mix(s,items){
+    const out=[...items]
+    for(let i=out.length-1;i>0;i--){
+      const j=random(s,i+1)
+      ;[out[i],out[j]]=[out[j],out[i]]
+    }
+    return out
+  }
+  function forestCode(seed){return 'M-'+(seed>>>0).toString(36).toUpperCase().padStart(7,'0')}
+  function parseCode(value){
+    const match=/^M-?([A-Z0-9]{7})$/.exec(String(value).trim().toUpperCase())
+    if(!match)return
+    const n=parseInt(match[1],36)
+    if(n<=0xffffffff)return n
+  }
+  function start(seed,players=1,clears=0,challenge=false,mode='classic'){
+    const origin=seed>>>0
+    const s={version:1,origin,seed:origin,code:forestCode(origin),players,clears,challenge,night:1,hp:10,max:10,perks:[],saved:0}
+    if(mode==='trail')Object.assign(s,{mode,routes:[],learned:[],combos:0,rescues:0,meal:null})
+    build(s)
+    return s
+  }
+  function spawn(s,kind,cell){
+    const hp=enemies[kind].hp+(s.challenge&&s.night>1?(enemies[kind].boss?3:1):0)+Number(s.road==='shrine')+Number(s.night>=13)
+    const hit=enemies[kind].hit+Number(s.challenge&&s.night>=5)+Number(s.road==='thorn')
+    s.enemies.push({id:s.serial++,kind,hp,max:hp,hit,cell,dir:toward(cell,s.tree)})
+  }
+  function choose(s,i){
+    if(s.phase!=='battle'||!s.heroes[i]||s.heroes[i].done||s.players===2&&s.selected!==i)return
+    s.selected=i
+    s.skill=beasts[s.heroes[i].kind].skills[0]
+    s.note=''
+  }
+  function arm(s,id){
+    const hero=s.heroes[s.selected]
+    if(s.phase==='battle'&&hero&&!hero.done&&beasts[hero.kind].skills.includes(id)){
+      s.skill=id
+      s.note=''
+    }
+  }
+  function build(s){
+    // Each night gets its own random stream, so a code recreates the same
+    // layout even if two players finished the previous battle differently.
+    const night=s.night,act=chapter(night)
+    s.seed=((long(s)?trailSeed(s,s.routes):s.origin)^Math.imul(2654435761,night))>>>0
+    Object.assign(s,{round:1,limit:night<=3?3:night<=8?4:5,phase:'battle',history:[],serial:0,selected:0,skill:'push',ward:has(s,'light'),tiles:Array(N).fill('grass'),enemies:[],note:'',injury:0})
+    if(long(s)){
+      Object.assign(s,{road:arrival(s),mark:null,lit:false,shield:s.meal===1?3:0,bloomed:false,harvested:false})
+      if(s.road==='thorn')s.limit--
+    }
+    delete s.rewards
+    delete s.recovery
+    s.tree=night===1?at(3,3):at(3,2+random(s,2))
+    s.tiles[s.tree]='tree'
+    const placeHeroes=(a,b)=>s.heroes=[{kind:'nut',cell:a,moved:false,done:false,slow:false},{kind:'dew',cell:b,moved:false,done:false,slow:false}]
+    if(night===1){
+      placeHeroes(at(1,1),at(5,5))
+      spawn(s,'shroom',at(3,1))
+      spawn(s,'bug',at(6,3))
+      for(const [a,b,t] of [[1,3,'rock'],[4,5,'rock'],[4,1,'thorn'],[0,4,'thorn'],[2,4,'cap'],[5,1,'heart']])s.tiles[at(a,b)]=t
+      return
+    }
+    const offset=random(s,2)?1:-1
+    placeHeroes(at(1,y(s.tree)-offset),at(5,y(s.tree)+offset))
+    const axes=mix(s,[0,1,2,3])
+    const types=act===0?['shroom','bug','moth']:act===3?['coal','bug','moth','coal']:act===4?['ray','mink','coal','ray']:['bug','mink','shroom','moth']
+    const count=night<=2?2:night<=8?3:4
+    const bag=mix(s,types)
+    for(let i=0;i<count;i++){
+      const dir=axes[i]
+      let c=step(step(s.tree,dir),dir)
+      if(step(c,dir)>=0&&(i%2||random(s,2)))c=step(c,dir)
+      spawn(s,i===0&&isBoss(night)?boss(night):bag[i%bag.length],c)
+    }
+    const terrainCells=mix(s,cells.filter(c=>walkable(s,c)))
+    const put=(type,filter=()=>true)=>{
+      const i=terrainCells.findIndex(filter)
+      if(i>=0)s.tiles[terrainCells.splice(i,1)[0]]=type
+    }
+    // Keep the tree's four lanes open. Hazards are useful when immediately
+    // beside a foe, while there is always a way around a permanent obstacle.
+    const free=c=>!straight(c,s.tree)&&distance(c,s.heroes[0].cell)>1&&distance(c,s.heroes[1].cell)>1
+    put('rock',free)
+    if(act<2)put('rock',free)
+    if(act>0){
+      put(random(s,2)?'slash':'back',free)
+      put(random(s,2)?'slash':'back',free)
+      if(act===2)put('slash',free)
+    }
+    if(s.road==='shrine'){put('slash',free);put('back',free)}
+    for(const type of ['thorn','cap','thorn'])put(type,c=>s.enemies.some(e=>distance(e.cell,c)===1)&&!straight(c,s.tree))
+    if(s.road==='thorn'||s.road==='spring'){
+      const type=s.road==='thorn'?'thorn':'cap'
+      for(let i=0;i<2;i++)put(type,c=>s.enemies.some(e=>distance(e.cell,c)<=2))
+    }
+    if(s.road==='spark')put('spark',c=>s.heroes.some(h=>distance(h.cell,c)===1))
+    put('heart',c=>distance(c,s.heroes[0].cell)<=2||distance(c,s.heroes[1].cell)<=2)
+    if(has(s,'dew'))put('heart')
+    if(has(s,'rime')){
+      const toughest=s.enemies.reduce((a,b)=>a.hp>=b.hp?a:b)
+      toughest.hp--
+    }
+  }
+  function directions(e){
+    const base={dir:e.dir,hit:e.hit??enemies[e.kind].hit}
+    const extra={owl:[1,3],stag:[1],mink:[2],snail:[2],coal:[3],ray:[2],fox:[2,3],whale:[1,2,3]}[e.kind]||[]
+    return [base,...extra.map(k=>({dir:(e.dir+k)%4,hit:e.kind==='fox'&&k===3?2:1}))]
+  }
+  function trace(s,e,dir,hit){
+    const path=[],visited=new Set(),first=dir
+    let bounced=false,cell=e.cell
+    const finish=(type,id=null)=>({source:e.id,first,hit,path,type,id,bounced})
+    for(;;){
+      cell=step(cell,dir)
+      if(cell<0||visited.has(cell*4+dir))return finish('empty')
+      visited.add(cell*4+dir)
+      const tile=s.tiles[cell],piece=enemyAt(s,cell),hero=heroAt(s,cell),enter=dir
+      if(tile==='wall'){bounced=true;dir=(dir+2)%4}
+      if(mirror(tile)){bounced=true;dir=(tile==='slash'?1-dir:3-dir)+4;dir%=4}
+      path.push({cell,enter,dir})
+      if(piece)return finish('enemy',piece.id)
+      if(hero)return finish('hero',hero.kind)
+      if(tile==='tree'||tile==='rock')return finish(tile)
+    }
+  }
+  function forecast(s){
+    const rays=[],hits={},blocked=[]
+    let harm=0
+    const strike=(id,n)=>hits[id]=(hits[id]||0)+n
+    for(const e of s.enemies){
+      for(const line of directions(e)){
+        const ray=trace(s,e,line.dir,line.hit)
+        rays.push(ray)
+        if(ray.type==='tree')harm+=ray.hit
+        if(ray.type==='enemy'){
+          const shell=knows(s,'shell')&&ray.path.some(p=>s.tiles[p.cell]==='wall')
+          strike(ray.id,ray.hit+(ray.bounced&&has(s,'echo')?1:0)+(shell?2:0))
+        }
+        if(ray.type==='hero'){
+          if(!blocked.includes(ray.id))blocked.push(ray.id)
+          if(has(s,'spike'))strike(e.id,1)
+        }
+      }
+    }
+    const ward=s.ward&&harm?1:0
+    const shield=Math.min(s.shield||0,harm-ward)
+    return {rays,hits,blocked,harm:harm-ward-shield,prevented:ward+shield,shield}
+  }
+  function pace(s,hero){
+    if(hero.slow&&!has(s,'feather'))return 1
+    return 2+Number(has(s,'boot'))+Number(s.road==='spring')+(knows(s,hero.kind==='nut'?'dash':'bloomStep')?1:0)
+  }
+  function reachable(s){
+    const hero=s.heroes[s.selected]
+    if(s.phase!=='battle'||!hero||hero.done||hero.moved||s.skill==='wall')return []
+    let wave=[hero.cell]
+    const seen=new Set(wave)
+    for(let n=0;n<pace(s,hero);n++){
+      const queue=[]
+      for(const c of wave)for(let d=0;d<4;d++){
+        const dest=step(c,d)
+        if(!seen.has(dest)&&walkable(s,dest)){seen.add(dest);queue.push(dest)}
+      }
+      wave=queue
+    }
+    seen.delete(hero.cell)
+    return [...seen]
+  }
+  const range=(s,id)=>id==='push'||id==='pull'?4+2*Number(has(s,'reach')):3+2*Number(has(s,'prism'))+(id==='turn'&&knows(s,'breeze')?2:0)
+  function damage(s,id){
+    if(id==='push')return 1+Number(has(s,'acorn'))+(knows(s,'acornStrike')?1:0)+Number(s.meal===2)
+    if(id==='pull')return 1+Number(has(s,'vine'))+(knows(s,'thornLace')?1:0)+Number(s.meal===2)
+    if(id==='turn')return Number(has(s,'bell'))+(knows(s,'thunder')?1:0)
+    return 0
+  }
+  function targets(s){
+    const hero=s.heroes[s.selected],id=s.skill
+    if(s.phase!=='battle'||!hero||hero.done)return []
+    const r=range(s,id)
+    if(id==='wall')return cells.filter(c=>s.tiles[c]==='grass'&&walkable(s,c)&&distance(c,hero.cell)<=r)
+    if(id==='turn')return cells.filter(c=>(mirror(s.tiles[c])||enemyAt(s,c))&&distance(c,hero.cell)<=r)
+    const options=[]
+    for(let d=0;d<4;d++){
+      let c=hero.cell
+      for(let n=0;n<r;n++){
+        c=step(c,d)
+        if(c<0||solid(s.tiles[c])||heroAt(s,c))break
+        if(enemyAt(s,c)){options.push(c);break}
+      }
+    }
+    return options
+  }
+  // Simulate a shove without mutating the board. Reused for visual previews.
+  function slide(s,cell){
+    const hero=s.heroes[s.selected]
+    let d=toward(hero.cell,cell)
+    if(s.skill==='pull')d=(d+2)%4
+    let dest=cell,extra=0,bump=null,reason=''
+    const route=[]
+    for(;;){
+      const next=step(dest,d),other=enemyAt(s,next)
+      if(next<0||other||solid(s.tiles[next])||heroAt(s,next)){
+        extra=1+Number(has(s,'horn'))
+        reason='碰撞'
+        if(other)bump=other.id
+        break
+      }
+      route.push(next)
+      dest=next
+      if(s.tiles[dest]==='thorn'){
+        extra=2+Number(has(s,'horn'))
+        reason='刺莓'
+      }
+      if(s.tiles[dest]!=='cap')break
+    }
+    if(extra&&s.skill==='push'&&knows(s,'crash'))extra+=2
+    return {dest,d,extra,bump,reason,route}
+  }
+  function snapshot(s){
+    const {history,...before}=s
+    history.push(JSON.stringify(before))
+  }
+  function undo(s){
+    if(s.phase!=='battle'||!s.history.length)return
+    const players=s.players,saved=JSON.parse(s.history.pop())
+    Object.assign(s,saved,{players})
+    s.note='已復原上一步'
+  }
+  function complete(s){
+    if(s.hp<=0){
+      s.hp=0;s.phase='loss';s.history=[]
+      return true
+    }
+    if(s.enemies.length&&(!isBoss(s.night)||s.enemies.some(e=>enemies[e.kind].boss))&&s.round<=s.limit)return false
+    s.round=Math.min(s.round,s.limit)
+    s.history=[]
+    s.saved++
+    if(s.night===nights(s)){s.phase='win';s.clears++;return true}
+    s.recovery=heal(s,(isBoss(s.night)?3:s.challenge?0:1)+Number(has(s,'pearl')))
+    if(long(s))s.phase=lessonNights.includes(s.night)?'lesson':'trail'
+    else blessings(s)
+    return true
+  }
+  function blessings(s){
+    s.phase='reward'
+    const seed=long(s)?trailSeed(s,s.routes):s.origin
+    const bag=mix({seed:seed^Math.imul(s.night,1013904223)},Object.keys(perks).filter(k=>!has(s,k)))
+    s.rewards=bag.slice(0,3)
+  }
+  function finish(s){
+    s.heroes[s.selected].done=true
+    const next=s.heroes.findIndex(h=>!h.done)
+    if(next!==-1){
+      s.selected=next
+      s.skill=beasts[s.heroes[next].kind].skills[0]
+    }
+  }
+  function tap(s,c){
+    if(s.phase!=='battle'||!Number.isInteger(c)||c<0||c>=N)return
+    const ally=s.heroes.findIndex(h=>h.cell===c)
+    if(ally>=0){choose(s,ally);return}
+    const h=s.heroes[s.selected]
+    if(h.done)return
+    const id=s.skill
+    if(reachable(s).includes(c)){
+      snapshot(s)
+      h.moved=true;h.cell=c
+      s.note=beasts[h.kind].name+'就位'
+      if(s.tiles[c]==='heart'){
+        const n=heal(s,1+Number(has(s,'dew'))+(h.kind==='dew'&&knows(s,'bloomStep')?2:0))
+        s.tiles[c]='grass'
+        s.note='採到露花 · 燈樹回復 '+n+' 點'
+      }else if(s.tiles[c]==='spark'){
+        const n=heal(s,2)
+        s.tiles[c]='grass';s.rescues++;s.lit=true
+        s.note='救出星螢 · 燈樹回復 '+n+' · 本夜合擊 +4'
+      }
+      return {move:true}
+    }
+    if(!targets(s).includes(c))return
+    snapshot(s)
+    const target=enemyAt(s,c)
+    let result={id,c}
+    const bonus=linkBonus(s,target)
+    if(id==='wall'){
+      s.tiles[c]='wall'
+      s.note='反光果會讓光束原路彈回'
+      if(knows(s,'bloom')&&!s.bloomed){s.bloomed=true;s.note+=' · 回復 '+heal(s,2)}
+    }else if(id==='turn'&&mirror(s.tiles[c])){
+      s.tiles[c]=s.tiles[c]==='slash'?'back':'slash'
+      s.note='晶石改向'
+    }else{
+      const hit=damage(s,id)+bonus
+      target.hp-=hit
+      if(id==='turn'){
+        target.dir=(target.dir+1)%4
+        s.note=enemies[target.kind].name+'轉向了'+(hit?' · 受 '+hit+' 傷':'')
+        result.hit=hit
+      }else{
+        const move=slide(s,c)
+        target.cell=move.dest
+        target.hp-=move.extra
+        if(move.bump!==null)s.enemies.find(e=>e.id===move.bump).hp-=move.extra
+        const total=hit+move.extra
+        s.note=(move.reason?move.reason+'！':'')+enemies[target.kind].name+'受 '+total+' 傷'
+        result={id,c,hit:total,move}
+        if(id==='pull'&&knows(s,'harvest')&&!s.harvested){s.harvested=true;s.note+=' · 回復 '+heal(s,2)}
+      }
+    }
+    if(id==='push'&&knows(s,'burst')||id==='turn'&&knows(s,'storm')){
+      const neighbors=s.enemies.filter(e=>distance(e.cell,target?.cell??c)===1)
+      for(const e of neighbors)e.hp-=2
+      if(neighbors.length)s.note+=' · 波及 '+neighbors.length+' 隻'
+    }
+    if(bonus){s.combos++;result.bonus=bonus;s.note='雙星合擊 +'+bonus+' · '+s.note}
+    s.enemies=s.enemies.filter(e=>e.hp>0)
+    if(long(s))s.mark=!s.heroes[1-s.selected].done&&target?.hp>0?target.id:null
+    finish(s)
+    complete(s)
+    return result
+  }
+  // Once all previous rays have resolved, creatures take a short step toward
+  // a lane to the tree. The player always sees their final aim before acting.
+  function reposition(s,e){
+    const from=e.cell
+    const options=[from,...[0,1,2,3].map(d=>step(from,d)).filter(c=>walkable(s,c))]
+    if(e.kind==='moth'||e.kind==='ray')for(const c of cells)if(distance(c,from)===2&&walkable(s,c))options.push(c)
+    const score=c=>{
+      const d=distance(c,s.tree)
+      const aim=straight(c,s.tree)
+      let value=(aim?16:0)-Math.abs(d-2)
+      if(aim){
+        let middle=c
+        while(distance(middle,s.tree)>1){
+          middle=step(middle,toward(middle,s.tree))
+          if(solid(s.tiles[middle])||enemyAt(s,middle)&&middle!==from)value-=8
+        }
+      }
+      return value
+    }
+    e.cell=options.reduce((best,c)=>score(c)>score(best)?c:best)
+    e.dir=toward(e.cell,s.tree)
+  }
+  function incoming(s){
+    if(s.challenge&&s.night>1||s.road==='spring')return s.round<s.limit
+    return s.night>=3&&s.round===1||s.night>=8&&s.round===3
+  }
+  function end(s){
+    if(s.phase!=='battle')return
+    if(s.players===2&&s.heroes.every(h=>!h.done)){
+      snapshot(s);finish(s);s.note='換另一位守護獸行動'
+      return {pass:true}
+    }
+    const out=forecast(s),more=incoming(s)
+    s.history=[]
+    s.hp-=out.harm;s.injury+=out.harm
+    if(long(s)){s.shield-=out.shield;s.mark=null}
+    if(out.prevented)s.ward=false
+    for(const e of s.enemies)e.hp-=out.hits[e.id]||0
+    s.enemies=s.enemies.filter(e=>e.hp>0)
+    s.tiles=s.tiles.map(t=>t==='wall'?'grass':t)
+    for(const h of s.heroes){
+      h.slow=out.blocked.includes(h.kind)&&!has(s,'feather')
+      h.done=false;h.moved=false
+    }
+    s.round++
+    if(complete(s))return out
+    for(const e of s.enemies)reposition(s,e)
+    if(more){
+      const open=cells.filter(c=>walkable(s,c)&&distance(c,s.tree)>=2&&straight(c,s.tree)&&s.tiles[c]==='grass')
+      if(open.length)spawn(s,s.night>=17?'ray':s.night>=13?'coal':s.night>7?'moth':'shroom',open[random(s,open.length)])
+    }
+    s.selected=s.players===2?(s.round+1)%2:0
+    s.skill=beasts[s.heroes[s.selected].kind].skills[0]
+    s.note=out.harm?'燈樹受 '+out.harm+' 傷':'燈樹平安'
+    if(Object.keys(out.hits).length)s.note+=' · 敵人被光束擊中'
+    return out
+  }
+  function pick(s,i){
+    if(s.phase!=='reward'||!Number.isInteger(i))return
+    if(i===-1)heal(s,4)
+    else if(s.rewards[i]){
+      const perk=s.rewards[i]
+      s.perks.push(perk)
+      if(perk==='heart'){s.max+=3;heal(s,3)}
+    }else return
+    advance(s)
+  }
+  function restore(s){
+    const valid=b=>{if(!b)throw Error('無法辨識森林紀錄')}
+    const nat=n=>Number.isSafeInteger(n)&&n>=0
+    const cell=c=>nat(c)&&c<N
+    const keys=(values,catalog)=>Array.isArray(values)&&values.every(k=>typeof k==='string'&&Object.hasOwn(catalog,k))
+    valid(s?.version===1&&nat(s.origin)&&s.origin<=0xffffffff&&s.code===forestCode(s.origin)&&nat(s.seed)&&[1,2].includes(s.players))
+    valid(s.challenge===undefined||typeof s.challenge==='boolean')
+    valid(s.mode===undefined||s.mode==='classic'||long(s))
+    valid(nat(s.clears)&&nat(s.night)&&s.night>=1&&s.night<=nights(s))
+    valid(['battle','reward','win','loss'].includes(s.phase)||long(s)&&['lesson','camp','trail'].includes(s.phase))
+    valid(s.phase!=='win'||s.night===nights(s))
+    valid(['battle','loss','win'].includes(s.phase)||s.night<nights(s))
+    valid(nat(s.hp)&&nat(s.max)&&s.hp<=s.max&&s.max<=13&&keys(s.perks,perks)&&nat(s.round)&&nat(s.limit)&&s.round<=s.limit+1)
+    valid(s.round>0&&s.limit>0&&s.max>0&&(s.phase==='loss')===(s.hp===0))
+    valid(s.note===undefined||typeof s.note==='string')
+    valid(long(s)||s.routes===undefined&&s.road===undefined&&s.learned===undefined)
+    valid(keys(s.tiles,terrain)&&s.tiles.length===N&&cell(s.tree)&&s.tiles[s.tree]==='tree')
+    valid(Array.isArray(s.heroes)&&s.heroes.length===2&&s.heroes[0].kind==='nut'&&s.heroes[1].kind==='dew')
+    valid([0,1].includes(s.selected)&&beasts[s.heroes[s.selected].kind].skills.includes(s.skill))
+    valid(Array.isArray(s.enemies)&&s.enemies.every(e=>typeof e.kind==='string'&&Object.hasOwn(enemies,e.kind)&&nat(e.id)&&nat(e.hp)&&(e.hit===undefined||nat(e.hit))&&nat(e.dir)&&e.dir<4))
+    valid(new Set(s.enemies.map(e=>e.id)).size===s.enemies.length)
+    const units=[...s.heroes,...s.enemies]
+    valid(units.every(u=>cell(u.cell)&&!solid(s.tiles[u.cell]))&&new Set(units.map(u=>u.cell)).size===units.length)
+    valid(Array.isArray(s.history)&&s.history.length<=4)
+    if(long(s)){
+      const selected=['camp','reward'].includes(s.phase)
+      valid(s.saved===s.night-Number(['battle','loss'].includes(s.phase)))
+      valid(Array.isArray(s.routes)&&s.routes.length===s.night-1+Number(selected)&&s.routes.every(i=>i===0||i===1))
+      valid(s.road===arrival(s))
+      if(selected)valid(arrival(s,s.night+1)===(s.phase==='camp'?'camp':'shrine'))
+      valid(s.road==='camp'?[0,1,2].includes(s.meal):s.meal===null)
+      valid(nat(s.shield)&&s.shield<=(s.meal===1?3:0))
+      valid(nat(s.combos)&&nat(s.rescues)&&s.rescues<=s.night)
+      valid([s.lit,s.harvested,s.bloomed].every(f=>typeof f==='boolean'))
+      valid(s.mark===null||s.enemies.some(e=>e.id===s.mark))
+      valid(keys(s.learned,lessons)&&s.learned.length===lessonNights.filter(n=>n<=s.saved).length-Number(s.phase==='lesson'))
+      valid(s.phase!=='lesson'||lessonNights.includes(s.night))
+      const student={learned:[]}
+      for(const id of s.learned){
+        valid(offers(student,0).includes(id)||offers(student,1).includes(id))
+        student.learned.push(id)
+      }
+    }
+    for(const entry of s.history){
+      valid(typeof entry==='string')
+      const old=JSON.parse(entry)
+      valid(old?.history===undefined&&old.origin===s.origin&&old.night===s.night&&old.round===s.round&&long(old)===long(s))
+      restore({...old,history:[]})
+    }
+    if(s.phase==='reward')valid(keys(s.rewards,perks)&&s.rewards.length===3)
+    return s
+  }
+  return {W,H,N,region,areas,beasts,abilities,enemies,terrain,perks,dirs,cells,x,y,at,step,distance,toward,chapter,isBoss,boss,has,enemyAt,heroAt,mirror,forestCode,parseCode,start,restore,choose,arm,forecast,pace,reachable,range,damage,targets,slide,undo,tap,end,pick,incoming,directions,
+    nights,long,arrival,fork,route,camp,learn,offers,training,knows,lessons,routes,meals,linkBonus,lessonNights}
+}
+
+// Original forest residents. Symbols share a 100 × 100 canvas so the same
+// drawing can be used in the woodland, on a portrait and in the trail guide.
+const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const svg=(box,inner,attrs='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" aria-hidden="true" ${attrs}>${inner}</svg>`
+const use=(name,x=0,y=0,w=100,h=w)=>`<use href="#mw-piece-${name}" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+const sprite=name=>svg('0 0 100 100',use(name))
+const glitter=(x,y,size=4,c='#fff6b0')=>`<path transform="translate(${x} ${y}) scale(${size/6})" fill="${c}" stroke="none" d="M0-9Q0-1 7 0Q0 1 0 9Q0 1-7 0Q0-1 0-9Z"/>`
+const ink='#192039'
+const shades={
+  fur:['#ffdb83','#ff9d37','#d4572d'],cream:['#fffce3','#ffe4a8','#f3b36a'],
+  snow:['#fffef1','#d6f6ff','#78bded'],blue:['#74edff','#48a9f4','#5355aa'],
+  leaf:['#dafb73','#58da84','#13866d'],jade:['#84ffbf','#24bf9d','#126071'],
+  pink:['#ffbdc9','#fd7699','#ac477b'],berry:['#ffb6df','#b87bf0','#67329d'],
+  shell:['#947ff1','#6346bc','#39276f'],plum:['#8466b8','#473472','#251c51'],
+  bark:['#d9a06c','#80515a','#452c48'],moon:['#fffbd4','#ffe071','#eb842e'],
+  glass:['#e2ffff','#69f8ff','#5fa6f9','#5946ac'],bronze:['#ffdd86','#e38b46','#85415b'],
+  teal:['#a8ffea','#47cece','#29668d'],door:['#adff92','#61ebad','#149d9d'],
+  cap:['#ffb595','#fc5a80','#b3418a'],stone:['#8297b1','#485983','#29385b']
+}
+const linear=(k,stops,x2='.17')=>`<linearGradient id="mw-${k}" x1=".34" y1="0" x2="${x2}" y2="1">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+const glow=(k,c)=>`<radialGradient id="mw-${k}"><stop stop-color="${c}" stop-opacity=".97"/><stop offset=".43" stop-color="${c}" stop-opacity=".53"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+const fill=(id)=>id[0]==='#'?id:'url(#mw-'+id+')'
+const path=(d,c='none',stroke=ink,w=2.8)=>`<path d="${d}" fill="${c==='none'?c:fill(c)}" stroke="${stroke}" stroke-width="${w}"/>`
+const dot=(x,y,r,c,stroke='none',w=1.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill(c)}" stroke="${stroke}" stroke-width="${w}"/>`
+const ellipse=(x,y,rx,ry,c,stroke='none',w=2)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill(c)}" stroke="${stroke}" stroke-width="${w}"/>`
+const eye=(x,y,r=6,color='#b76a42')=>`<g transform="translate(${x} ${y}) scale(${r/6})">
+  ${ellipse(0,0,6,7.1,'#201833')}
+  ${path('M-5 2Q0 6 5 1Q2 10-4 4Z',color,'none')}
+  ${dot(-1.9,-2.7,2.4,'#fffefa')}${dot(2.8,1.1,1.1,'#fff6dc')}</g>`
+const leaf=(x,y,rot=0,scale=1,type='leaf')=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${scale})">
+  ${path('M0 2Q-20-9 1-31Q19-9 0 2Z',type,'#143f53',1.8)}
+  ${path('M0 0Q-3-12 1-26','none','#d0ffab',1.6)}</g>`
+const capes=()=>path('M22 61Q14 73 8 77L17 80 13 88 35 81 61 83 73 91 77 80 90 84Q71 68 70 57Z','jade')+path('M25 61Q51 72 71 60L70 72 48 83 25 71Z','leaf')+dot(48,72,5.2,'moon','#79472b')
+function squirrel(){
+  return path('M55 85Q101 81 96 33C94 11 76 1 61 7Q36 16 51 38Q37 36 40 59Z','fur')+
+    path('M54 17Q70 2 87 19Q95 26 94 45L87 35 84 47 76 33Q84 21 66 22Z','cream','none')+
+    path('M66 68Q100 46 78 27Q64 16 58 31Q55 43 65 45Q74 45 72 36','none','#ae4b36',3)+
+    path('M26 71Q13 95 35 92L46 86 55 92Q72 94 61 69Z','fur')+
+    ellipse(44,75,17,14,'cream',ink,2.3)+capes()+
+    path('M14 32Q4 23 12 9Q19 5 29 17L47 15Q62 3 70 10Q74 20 66 33Z','fur')+
+    path('M17 27Q9 18 15 13Q21 11 26 23ZM55 20Q64 8 67 15L64 26Z','#cd5a4d','none')+
+    path('M10 45Q9 21 34 18L31 11 42 15 43 7 51 18Q70 20 71 41L78 50 71 51 76 58Q67 69 45 69H31Q11 68 5 57L10 53 3 51Z','fur')+
+    path('M10 50Q17 46 30 53Q37 45 46 54Q58 47 71 50L67 54 72 56Q66 66 44 67L30 66Q13 64 9 58L14 54Z','cream','none')+
+    path('M22 29Q28 19 41 21M48 21L53 24','none','#ffdf8c',3.2)+
+    eye(24,42,6.7)+eye(55,42,6.7)+ellipse(15,51,5.2,2.9,'#ff8b80')+ellipse(64,51,5.2,2.9,'#ff8b80')+
+    path('M35 48Q39 46 43 48Q40 54 35 48Z','#2b1830',ink,1.5)+
+    path('M33 54Q37 57 39 52Q42 57 46 53','none','#653445',1.8)+
+    path('M29 82Q16 74 18 85Q20 93 32 86M59 78Q72 73 71 84L58 86','fur')+
+    path('M22 74Q22 91 32 91Q42 91 42 74Z','bronze',ink,2)+
+    path('M19 75Q22 66 30 69L32 64 35 68Q45 67 45 76Z','bark',ink,2.1)+
+    leaf(30,68,-50,.39)+glitter(80,24,4)
+}
+function rabbit(){
+  return path('M31 42Q6 16 20 4Q34-5 41 35L56 37Q66 0 82 6Q97 12 69 46Z','snow')+
+    path('M33 32Q16 13 22 9Q29 6 37 31ZM63 38Q73 7 80 11Q84 16 68 38Z','blue','none')+
+    ellipse(76,74,11,10,'snow',ink,2)+path('M31 69L25 79Q15 96 37 92L46 88Q55 94 67 91L68 72Z','snow')+
+    capes()+path('M21 41Q26 28 41 28L39 22 48 27 54 23 55 29Q76 30 77 52L82 59 76 59Q72 72 50 71Q28 73 19 62L12 64 17 55Q15 48 21 41Z','snow')+
+    path('M21 44Q24 30 41 30L35 34 45 36Q28 35 21 44Z','#ffffff','none')+
+    eye(34,51,6.2,'#4c9bd0')+eye(61,51,6.2,'#4c9bd0')+ellipse(25,58,5,3,'#ffaaa9')+ellipse(70,58,5,3,'#ffaaa9')+
+    path('M44 55Q47 53 50 55L47 58Z','#ec7893','#974b6a',1.2)+path('M42 59Q45 63 47 58Q50 62 53 59','none','#624453',1.7)+
+    path('M44 62L47 65 49 62','#fffff4','#87a5b6',1)+
+    path('M72 85L85 40','none',ink,6)+path('M72 85L85 40','none','#f3ac60',3)+
+    leaf(81,52,67,.54)+path('M74 38L86 23 96 40 84 51Z','glass',ink,2)+glitter(85,37,7,'#fff')+
+    path('M65 75Q75 66 80 74Q85 84 69 85M25 73Q15 78 25 85Q34 88 35 79','snow',ink,2.2)+
+    leaf(30,33,-66,.43)+leaf(29,33,-25,.34)
+}
+function lanternTree(){
+  const bunch=`<path fill="#0c6256" stroke="#11364a" stroke-width="3" d="M13 47Q1 32 18 26Q19 13 34 16Q41 0 55 5Q66 7 71 20Q91 15 86 33Q104 48 84 53L54 60Z"/>`
+  const leaves=[[16,50,-46,.63],[30,41,-82,.86],[24,36,-14,.81],[42,31,-51,.85],[52,27,13,.8],[63,36,29,.98],[73,36,65,.63],[78,47,84,.65],[40,42,-26,.79],[55,43,40,.71],[29,55,-43,.57],[74,56,40,.58]]
+  return dot(50,41,48,'greenGlow')+
+    path('M31 68Q35 53 12 45L26 43 40 47 48 29 54 45 82 39 84 46Q62 58 66 70L82 86 65 85 57 91 45 86 32 92 29 86 14 87Z','bark')+
+    path('M45 49Q38 67 27 83M57 56Q67 81 69 82','none','#dfa762',2.4)+
+    bunch+leaves.map(([x,y,r,s],i)=>leaf(x,y,r,s,i%3?'leaf':'jade')).join('')+
+    path('M13 50V68M84 48V63','none','#fddd88',1.1)+
+    dot(13,68,7,'goldGlow')+dot(13,68,3.2,'moon')+dot(84,63,8,'goldGlow')+dot(84,63,3.3,'moon')+
+    dot(50,45,31,'goldGlow')+path('M38 32H62L66 48 50 64 34 48Z','moon','#8b5437',2.1)+
+    path('M34 33L45 24H55L66 33Z','door','#214443',2)+path('M48 59L42 37H59L52 59Z','#fffcd0','none')+
+    glitter(51,44,11,'#fff')+eye(40,68,3.5)+eye(58,68,3.5)+
+    path('M46 73Q49 76 52 73','none',ink,1.6)+
+    [[16,29],[34,12],[66,20],[72,46],[28,53],[87,37]].map(([x,y])=>glitter(x,y,3.5)).join('')
+}
+const glare=(x,y,r=7,mirror=false)=>`<g transform="translate(${x} ${y}) scale(${mirror?-r/7:r/7} ${r/7})">
+  ${ellipse(0,0,7,8,'#241531')}${ellipse(.6,.2,5,5.4,'#ffcc72')}${ellipse(2,0,2.7,4,'#301934')}${dot(-1,-2.5,1.6,'#fff8cb')}
+  ${path('M-10-8L7-4','none',ink,3.4)}</g>`
+function shroom(){
+  return path('M33 50Q30 65 22 79Q17 93 37 88L50 82 64 90Q83 93 76 75L67 46Z','berry')+
+    path('M17 57Q35 69 44 62L47 76 57 64 69 73 74 58Z','plum')+
+    path('M7 52Q5 35 22 28Q31 7 49 10L68 23Q89 22 94 49L87 55 68 52 55 59 43 54 30 59Z','berry')+
+    path('M10 46Q20 29 35 29L43 19Q47 14 57 19L60 25Q51 21 47 26L34 38Z','#ffd0ec','none')+
+    ellipse(30,42,8,5,'#ffebc2')+ellipse(59,31,7,6,'#ffcad0')+dot(76,42,4,'#ffebe1')+
+    path('M45 14Q45 5 60 6L54 15Z','plum',ink,2)+
+    glare(37,66,6.2)+glare(62,66,6.2,true)+
+    path('M46 75Q50 70 54 75','none',ink,2)+glitter(47,36,4)
+}
+function beetle(king=false){
+  const a=king?'bronze':'cap',b=king?'moon':'pink'
+  const shell=rep(2,i=>`<g transform="translate(${i?100:0} 0) scale(${i?-1:1} 1)">
+    ${path('M19 61L6 73 9 80 26 68 10 87 23 87 36 73Z','plum')}
+    ${path('M49 68Q27 76 12 55Q2 24 32 21Q48 22 49 45Z',a)}
+    ${path('M17 48Q9 29 31 27L39 32 23 35Z','#fff6dc','none')}
+    ${dot(24,48,5,'#612c63')}${dot(34,58,3.5,'#612c63')}
+    </g>`)
+  const antlers=king?`<g>${rep(2,i=>`<g transform="translate(${i?100:0} 0) scale(${i?-1:1} 1)">
+    ${path('M41 54L16 35 7 6 23 22 35 25 32 8 46 22 44 37 52 45Z',b)}</g>`)}</g>`:path('M43 46L37 13 49 23 61 13 57 44Z',b)
+  return shell+path('M19 66Q10 33 48 33Q84 32 83 61L73 78 63 81 57 92 51 83 39 91 36 80 24 78Z','plum')+
+    antlers+glare(35,61,8)+glare(65,61,8,true)+path('M39 73Q52 78 61 73L57 82 50 78 44 83Z','#eee3e1',ink,1.8)+
+    (king?path('M42 32L50 18 59 32 51 44Z','glass')+glitter(50,31,5):'')
+}
+function moth(){
+  const wings=rep(2,i=>`<g transform="translate(${i?100:0} 0) scale(${i?-1:1} 1)">
+    ${path('M44 47Q32 12 4 14Q0 46 19 56Q-2 75 20 83L19 94Q43 86 43 62Z','shell')}
+    ${path('M35 51Q17 48 10 23Q29 27 35 51M36 63Q15 60 14 76Q28 86 36 63Z','teal',ink,1.8)}
+    ${glitter(21,37,4,'#fff')}${dot(22,71,4,'#fff395')}
+    ${path('M44 35Q46 15 30 12','none',ink,3)}${dot(30,12,4.5,'moon',ink)}
+    </g>`)
+  return wings+path('M39 55Q38 84 50 91Q62 86 62 56Z','berry')+path('M43 73L51 80 59 73','none','#ffc59d',3)+
+    ellipse(50,48,23,20,'plum',ink,2.5)+glare(40,50,6)+glare(60,50,6,true)+glitter(50,35,6,'#aaffea')+
+    path('M34 61L35 68 44 66 50 70 57 66 64 69 67 60 50 63Z','snow',ink,2)
+}
+function mink(){
+  return path('M76 80Q98 60 73 39L83 37Q90 23 76 9Q113 29 85 86Z','plum')+
+    path('M82 39Q91 29 80 16Q96 25 95 39L86 34Z','berry','none')+
+    path('M24 58Q13 91 26 90L44 85 62 90Q79 89 68 70Z','shell')+
+    path('M12 46L10 11 32 24Q46 18 56 25L80 10 77 46 85 56 66 66 71 73 30 77 8 61 16 57Z','plum')+
+    path('M16 34L15 19 31 31ZM61 31L75 19 73 35Z','pink','none')+
+    path('M18 49L33 56 45 45 57 57 75 47 72 60 48 72 22 63Z','berry','none')+
+    glare(32,46,7)+glare(58,46,7,true)+
+    path('M36 58Q45 53 53 58L46 65Z',ink,'none')+
+    path('M28 71L40 70 46 76 59 69 61 78 46 85Z','teal',ink,1.8)
+}
+function snail(){
+  return ellipse(59,49,36,35,'teal',ink,3)+
+    path('M84 72Q58 79 44 63Q28 41 51 28Q76 13 83 46Q86 67 67 63Q45 59 56 42Q64 32 72 47','none','#1f4f76',6)+
+    path('M85 72Q58 79 44 63Q28 41 51 28Q76 13 83 46Q86 67 67 63Q45 59 56 42Q64 32 72 47','none','#b5fff5',2.1)+
+    path('M13 78Q5 65 17 51L40 43 50 57Q55 71 78 76L95 83Q53 97 16 89L5 85Z','shell')+
+    path('M22 47L17 28M41 45L49 24','none',ink,6)+
+    path('M14 35L7 11 20 17 30 3 38 17 54 8 50 31Z','moon')+
+    dot(30,23,5,'berry',ink)+glare(20,46,9)+glare(47,44,9,true)+
+    path('M25 61Q32 54 38 61','none',ink,3)+glitter(78,27,6)
+}
+function owl(){
+  const wings=rep(2,i=>`<g transform="translate(${i?100:0} 0)scale(${i?-1:1} 1)">
+   ${path('M35 53L7 15 4 44 12 52 3 51 17 67 8 66 29 84Z','shell')}
+   ${path('M7 31L25 57 10 47 20 59 15 58 24 67','none','#98dedb',2.7)}</g>`)
+  return wings+ellipse(50,67,26,25,'berry',ink,2.8)+ellipse(50,71,16,15,'snow','#654b93')+
+    path('M19 41L13 9 37 19 48 11 64 18 87 7 82 43Q83 63 50 69Q19 66 19 41Z','shell')+
+    path('M21 33Q36 24 49 38Q65 21 80 31L76 52 50 63 26 53Z','snow','none')+
+    glare(35,42,10)+glare(65,42,10,true)+path('M44 51L50 47 56 51 50 59Z','moon',ink,1.5)+
+    path('M39 18L50 1 63 18 50 31Z','moon',ink,2.2)+glitter(50,17,6,'#fff')+
+    path('M32 72l8 6 10-8 9 8 9-6M36 83l14 5 14-6','none','#4b4298',2.3)
+}
+function groundSymbols(){
+  const thorn=path('M12 79L16 46 27 59 32 19 51 46 65 20 73 56 88 47 84 81Z','jade')+
+    path('M13 69Q29 40 50 69Q64 38 88 60','none','#a7f36e',4)+
+    [[30,52],[67,52],[48,67]].map(([x,y])=>dot(x,y,13,'cap','#602350',2.5)+dot(x-4,y-4,3.3,'#ffe6c6')+path(`M${x-5} ${y-12}l-2-11 9 10Z`,'#ffd288','#673054',2)).join('')
+  const rock=path('M7 74L12 40 31 18 65 20 88 43 96 75 73 86 21 84Z','stone')+
+    path('M13 42L30 20 66 22 86 44 55 50 33 38Z','#86b0bb','none')+
+    path('M42 42L53 50 67 49 55 81 37 83Z','#56678b','none')+
+    path('M11 59L15 39 37 19 64 18 78 34 64 31 56 38 45 35 41 46 28 45 26 56Z','jade','#1c4451',2)+leaf(47,27,60,.55)
+  const cap=path('M38 58Q40 73 23 81Q49 92 75 82Q58 73 60 59Z','cream')+
+    path('M8 57Q26 19 52 22Q82 25 92 58Q70 76 8 57Z','bronze')+
+    path('M25 50L50 34 73 50M33 57L50 47 65 57','none','#fff29c',5)
+  const flower=dot(50,53,42,'greenGlow')+leaf(50,81,-65,.9)+leaf(50,81,60,.9)+
+    rep(5,i=>`<g transform="rotate(${i*72} 50 49)">${ellipse(50,31,10,17,'snow','#155d79',2)}</g>`)+dot(50,49,12,'moon','#ba5859',2)+glitter(49,46,6,'#fff')
+  const prism=path('M10 66L19 40 60 14 88 26 89 56 44 82Z','glass','#213b65',3)+
+    path('M22 74L29 50 79 24 84 57 46 83Z','#594ac0','#84eaff',2)+
+    path('M16 76L85 21','none','#ffffff',7)+glitter(79,21,7,'#e2ffff')
+  const wall=dot(50,50,43,'goldGlow')+path('M19 42L80 43 75 69 48 89 24 69Z','moon')+
+    path('M12 43Q22 21 53 24Q77 23 88 42Z','bark')+leaf(46,27,54,.86)+
+    path('M54 51L37 62 55 77M40 62H68','none','#89423f',5.3)
+  return {thorn,rock,cap,heart:flower,slash:prism,back:`<g transform="translate(100 0) scale(-1 1)">${prism}</g>`,wall}
+}
+function symbols(){
+  const art={nut:squirrel(),dew:rabbit(),tree:lanternTree(),shroom:shroom(),bug:beetle(),stag:beetle(true),moth:moth(),mink:mink(),snail:snail(),owl:owl(),...groundSymbols(),...trailSymbols()}
+  return Object.entries(shades).map(([k,v])=>linear(k,v)).join('')+glow('greenGlow','#c4ff68')+glow('goldGlow','#ffc946')+
+    Object.entries(art).map(([name,body])=>`<symbol id="mw-piece-${name}" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">${body}</symbol>`).join('')
+}
+function icon(name){
+  const shapes={
+    menu:'M5 6H27M5 16H27M5 26H27',
+    close:'M7 7L25 25M25 7 7 25',
+    book:'M16 8Q11 3 2 5V25Q8 23 16 28Q25 23 30 25V5Q21 3 16 8ZM16 8V28M6 10l6 2M20 12l6-2',
+    undo:'M12 5L3 13 12 21M4 13H20Q36 13 25 27',
+    end:'M5 16H27M18 6L28 16 18 26',
+    check:'M4 16L12 25 28 6',
+    push:'M2 14h11m-8-5h7m-5 10h6M15 10q5-8 12-2l2 4q-2 13-13 12-6-3-1-14ZM14 13q9-3 15-1M24 6l1-4',
+    pull:'M5 27Q1 2 21 4Q33 9 21 20Q14 26 11 17Q10 10 18 11L17 16M6 21 2 19M7 22l6-3M9 8 7 4M24 6l4-3',
+    wall:'M16 2 28 7 26 19 16 30 6 19 4 7ZM21 17H10M15 12 10 17 15 21',
+    turn:'M5 21A12 12 0 1 1 27 14L27 21M21 14 27 21 31 13M6 25Q17 34 22 22',
+    walk:'M16 8Q26 4 21 15L15 21 9 16ZM10 21l4 4-6 4-4-4ZM20 25l9-4M2 14l7-6',
+    impact:'M16 2L21 10 29 7 26 16 31 23 21 23 17 30 11 23 2 25 7 15 3 6 12 10Z',
+    heart:'M16 28Q-3 16 4 7Q10 1 16 10Q23 1 29 8Q35 16 16 28Z',
+    feather:'M5 28Q6 6 27 3L27 13 19 15 23 17 19 23 9 24ZM5 29 21 10',
+    prism:'M16 2L28 11 22 26 16 30 8 26 3 11ZM3 11 16 17 28 11M16 17V30M16 2V17',
+    range:'M4 16H28M10 10 4 16 10 22M22 10 28 16 22 22',
+    star:'M16 2L20 12 30 16 20 20 16 30 12 20 2 16 12 12Z',
+    spark:'M16 10Q0 1 3 15L13 18M16 10Q32 1 29 15L19 18M16 10 11 3M16 10 21 3M10 21a6 8 0 1 0 12 0 6 8 0 1 0-12 0ZM10 20H22',
+    leaf:'M4 27Q1 7 28 4Q29 27 5 27L18 14',
+    camp:'M3 28 16 5 29 28ZM12 27l4-9 4 9M16 5 13 1M16 5 19 1',
+    snow:'M16 2V30M4 9 28 23M28 9 4 23M10 5 16 10 22 5M10 27 16 22 22 27M3 15 9 12 8 6M29 17 23 20 24 26',
+    moon:'M23 24Q7 21 13 3A13 13 0 1 0 28 22ZM21 3v9M17 8h9',
+    flower:'M16 7C8-5 1 10 9 14Q-5 20 10 24Q15 35 20 24Q34 24 24 14Q30 1 16 7ZM13 15a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z',
+    thorn:'M5 23 4 8 11 16 16 3 21 16 28 8 27 23 16 29Z',
+    sound:'M4 12H9L16 5V27L9 20H4ZM20 11Q25 16 20 21M24 6Q32 16 24 26',
+    mute:'M4 12H9L16 5V27L9 20H4ZM22 12L30 20M22 20 30 12',
+    eye:'M2 16Q16-4 30 16Q16 36 2 16ZM11 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0Z',
+    friends:'M12 7a5 5 0 1 0 .1 0M3 28Q4 13 20 19L22 28ZM21 8q10 1 4 8M25 20q5 0 5 8'
+  }
+  return svg('0 0 32 32',`<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d="${shapes[name]}"/>`)
+}
+
+// Painted in fixed layers. The canopy, distant firs, fireflies and lamplight
+// are regenerated only for a new region or a different viewport.
+function paintForest(canvas,act){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,1.8)
+  if(!w||!h)return
+  canvas.width=Math.round(w*dpr)
+  canvas.height=Math.round(h*dpr)
+  const p=canvas.getContext('2d')
+  p.scale(dpr,dpr)
+  let seed=3567+act*3671
+  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const gradients=(brush,colors)=>{
+    colors.forEach((c,i)=>brush.addColorStop(i/(colors.length-1),c))
+    return brush
+  }
+  const shade=(y0,y1,colors)=>gradients(p.createLinearGradient(0,y0,0,y1),colors)
+  const oval=(x,y,a,b,c,rot=0)=>{
+    p.beginPath();p.ellipse(x,y,a,b,rot,0,Math.PI*2)
+    p.fillStyle=c;p.fill()
+  }
+  const haze=(x,y,r,c)=>{
+    const g=gradients(p.createRadialGradient(x,y,0,x,y,r),[c+'de',c+'4f',c+'00'])
+    oval(x,y,r,r,g)
+  }
+  const shape=(d,c)=>{p.fillStyle=c;p.fill(new Path2D(d))}
+  const line=(d,c,width=1)=>{p.strokeStyle=c;p.lineWidth=width;p.stroke(new Path2D(d))}
+  const sky=[
+    ['#12183a','#394780','#465b90','#27697d','#143957','#091b38'],
+    ['#061832','#124865','#408c95','#409e98','#185467','#0a233b'],
+    ['#101433','#313663','#656394','#637eb0','#385681','#0c2449'],
+    ['#21183b','#8e4563','#f39866','#ac484e','#501f44','#26132b'],
+    ['#0e0f3a','#2c286b','#326ea0','#2c8da5','#16426b','#081335']
+  ][act]
+  const forest=[
+    ['#29315f','#152d50','#0d233d','#0e3e4b','#2f766d'],
+    ['#19415f','#0f3649','#092237','#074849','#207a6c'],
+    ['#303058','#232952','#111d42','#29506a','#5693ab'],
+    ['#793356','#512443','#241832','#883c47','#df6a48'],
+    ['#413b84','#272555','#0c1537','#273e7f','#457fbb']
+  ][act]
+  p.fillStyle=shade(0,h,sky);p.fillRect(0,0,w,h)
+  const scale=Math.max(.56,Math.min(1.6,w/1150,h/780))
+  const mx=act===1?w*.4:w*.64,my=h*.13
+  haze(mx,my,295*scale,act===2?'#8fe6f0':act===3?'#ff9043':'#a9b4ff')
+  for(let i=0;i<175;i++){
+    const x=roll()*w,y=roll()*h*.53,r=roll()*1.7
+    oval(x,y,r,r,'#f3fffe99')
+    if(r>1.57){line('M'+(x-4)+' '+y+'h8m-4-4v8','#caf8ea99')}
+  }
+  oval(mx,my,52*scale,52*scale,act===3?'#fff097':'#e5fafa')
+  if(act!==3)oval(mx+14*scale,my-12*scale,44*scale,44*scale,'#6a8abd')
+  if(act===4){
+    p.save();p.translate(mx,my);p.scale(scale,scale);p.rotate(-.25)
+    line('M-48-14C-196-11 8 46 95 7Q110-7 47-12','#b6faffcc',4)
+    line('M-45-19C-194-10 9 57 100 7','#a9ceff88',1.5)
+    p.restore()
+  }
+  if(act===2){
+    p.save();p.scale(w/1300,h/800)
+    shape('M0 118Q218 50 372 94T770 75T1300 28V139Q980 85 830 173T441 193T0 296Z',shade(30,230,['#69fff321','#86fff057','#ccb8ff0a']))
+    p.restore()
+  }
+  const sprig=(x,y,sz,c)=>{
+    p.save();p.translate(x,y);p.scale(sz,sz)
+    shape('M0-130L-13-100-6-103-31-68-15-74-42-35-22-39-56 6 0-7 48 11 22-39 38-32 15-77 28-71 8-104 15-99Z',c)
+    p.restore()
+  }
+  for(let j=0;j<3;j++){
+    p.globalAlpha=.52+j*.16
+    for(let x=-40;x<w+70;x+=18+roll()*55){
+      const y=h*(.6+j*.12)
+      sprig(x,y,(.58+roll()*1.33)*h/640,forest[j])
+    }
+  }
+  p.globalAlpha=1
+  haze(w*.38,h*.54,w*.44,'#5094ac')
+  function canopy(x,y,width,dark,lighter){
+    for(let i=0;i<20;i++){
+      const r=width*(.16+roll()*.26)
+      const tx=x+(roll()-.5)*width,ty=y+(roll()-.5)*width*.53
+      oval(tx,ty,r,r*.77,dark)
+      oval(tx-r*.2,ty-r*.41,r*.75,r*.23,lighter,-.22)
+    }
+    for(let i=0;i<48;i++){
+      const tx=x+(roll()-.5)*width*1.4,ty=y+(roll()-.5)*width*.78
+      oval(tx,ty,width*(.023+roll()*.058),width*.017,roll()<.25?lighter:dark,roll()*2-1)
+    }
+  }
+  for(let side=0;side<2;side++){
+    p.save();p.translate(side?w:0,0);p.scale(side?-1:1,1)
+    for(let i=0;i<8;i++){
+      const x=w*(.05+roll()*.26),width=(18+roll()*34)*scale
+      p.globalAlpha=.33+roll()*.21
+      p.save();p.translate(x,0);p.rotate(roll()*.22-.1)
+      p.fillStyle=shade(0,h,[forest[0],forest[1],forest[3]])
+      p.fillRect(-width/2,-100,width,h+210)
+      p.restore()
+    }
+    p.globalAlpha=.76
+    for(let i=0;i<6;i++)canopy(roll()*w*.32,h*(i*.13+roll()*.1),200*scale,forest[1],forest[0])
+    p.globalAlpha=1
+    p.save();p.scale(scale,h/850)
+    shape('M-40 895Q72 713 35 560T27 281Q43 236-37 175L-42 24Q24 135 65 168L105-22H191Q144 60 111 157L294 6H365Q93 188 98 304Q96 351 183 272L266 188 209 299Q100 373 99 494T157 747L246 914Z',shade(10,840,[forest[2],forest[1],forest[2]]))
+    shape('M68 198Q89 105 112 69L90 160 109 133ZM66 641Q82 543 65 460L76 345Q68 471 99 568L92 598 101 675Z','#28406296')
+    line('M89 322Q102 191 183 112M93 467Q81 381 151 341M54 625Q74 555 47 428M178 272L246 225 296 207','#39708773',3)
+    p.restore()
+    for(let i=0;i<6;i++)canopy(i*76*scale,-24+roll()*34,180*scale,forest[2],forest[1])
+    for(let i=0;i<3;i++){
+      const x=(51+i*63+roll()*34)*scale,y=h*(.13+roll()*.34),s=(.55+roll()*.5)*scale
+      const string='M'+(x-15)+' 0Q'+(x+9)+' '+y*.45+' '+x+' '+y
+      line(string,'#225451',3)
+      for(let j=0;j<10;j++)oval(x+(j%2?10:-7),y*(.11+j*.083),11*s,4.1*s,forest[j%3?3:4],j%2?-.83:.83)
+      haze(x,y,51*s,act===3?'#ff9a3f':act===4?'#9dceff':'#bffe62')
+      oval(x,y,8*s,15*s,act===3?'#ffbf61':act===4?'#91fffd':'#daff8b')
+      oval(x,y-10*s,12*s,6*s,forest[4])
+      oval(x+2*s,y+2*s,4*s,7*s,'#fffbd0')
+    }
+    p.restore()
+  }
+  for(let i=0;i<32;i++)canopy(roll()*w,h-(roll()**3)*h*.19,155*scale,forest[2],forest[3])
+  for(let j=0;j<165;j++){
+    const x=roll()*w,y=h*(.8+roll()*.25),r=(8+roll()*30)*scale
+    oval(x,y,r,r*.24,forest[roll()>.64?4:3],roll()*2.9)
+    if(j%7===0){
+      const tone=act===2?'#accbff':act===3?'#ffbe69':act===4?'#b5abff':'#78ffcd'
+      haze(x,y,60*scale,tone)
+      oval(x,y+11*scale,3.3*scale,13*scale,'#73c6b3')
+      oval(x,y,15*scale,8*scale,tone)
+      oval(x,y+4*scale,14*scale,3*scale,'#35858d')
+      oval(x-6*scale,y-3*scale,3*scale,2*scale,'#f1ffdd')
+    }
+  }
+  p.fillStyle=shade(0,h,['#030b2494','#03122100','#03122100','#100f301d','#030c218c'])
+  p.fillRect(0,0,w,h)
+  for(let i=0;i<122;i++){
+    const x=roll()*w,y=roll()*h,r=(.8+roll()*1.9)*scale
+    if(i%2===0)haze(x,y,7*r,act===3?'#ffb852':act===4?'#90afff':i%4?'#64ffbe':'#dcfc70')
+    oval(x,y,r,r,'#eaffadcf')
+  }
+}
+
+const tileX=c=>g.x(c)*100+50
+const tileY=c=>g.y(c)*86+46
+const originAt=(c,contents,cls='')=>`<g class="${cls}" transform="translate(${tileX(c)} ${tileY(c)})">${contents}</g>`
+const tileColors=[
+  [['#639f86','#488977','#36766d'],['#589680','#438673','#317267'],'#205a5c','#75c999','#abe589'],
+  [['#4fa7a6','#408f9a','#357588'],['#46a49d','#388b8f','#246978'],'#185567','#8cdcbc','#a3f6e5'],
+  [['#929fd0','#718dba','#5975a5'],['#8696c6','#6581b5','#516799'],'#405780','#bcdaff','#d3e8ff'],
+  [['#ce996e','#ab675c','#704259'],['#c28a67','#a05e56','#633a53'],'#5d354c','#ffd796','#ffd87f'],
+  [['#6788b5','#56659f','#424c8e'],['#607cb4','#4d639a','#374385'],'#242d65','#97e4ff','#a6f2fd']
+]
+function boardFloor(s){
+  const act=g.chapter(s.night),palette=tileColors[act]
+  let seed=s.night*413+9
+  const rnd=n=>Math.floor(n*((seed=seed*16807%2147483647)/2147483647))
+  const defs=linear('moss0',palette[0],'.61')+linear('moss1',palette[1],'.8')+
+    linear('rockEdge',[palette[2],'#112d46','#091b32'])+
+    linear('beam',['#f98264','#bc465d'])+glow('halo','#ebfc96')
+  const tiles=g.cells.map(c=>{
+    const color=(g.x(c)+g.y(c))%2,lift=g.y(c)===5?13:7
+    const rim=`<path d="M-49-26L-40-37 37-37 49-27V${29+lift}L39 ${39+lift}H-39L-49 ${29+lift}Z" fill="url(#mw-rockEdge)" stroke="#0d2639" stroke-width="2.6"/>
+      <path d="M-48-32L-39-42H40L49-33V28L39 38H-40L-49 29Z" fill="url(#mw-moss${color})" stroke="${palette[2]}" stroke-width="2"/>
+      <path d="M-46-24L-45-32-37-39H38L44-33M-46-22V19" fill="none" stroke="${palette[3]}" stroke-width="2.5" opacity=".82"/>
+      <path d="M-45 23L-38 32H36L45 24 40 36H-40Z" fill="#062e4547"/>`
+    const grass=rep(3,i=>{
+      const x=rnd(72)-36,y=rnd(52)-27
+      return i===0?`<path transform="translate(${x} ${y})" d="M-4 2l-4-7 6 3 2-8 2 7 5-5-3 9Z" fill="${palette[4]}" opacity=".39"/>`:
+        `<ellipse cx="${x}" cy="${y}" rx="${rnd(6)+3}" ry="${rnd(3)+2}" fill="${color?'#bff5dc':'#123b5b'}" opacity=".12"/>`
+    })
+    const border=g.y(c)===5?rep(5,i=>{
+      const x=i*15-33
+      return `<path transform="translate(${x} 34)" d="M-6 0Q-1 5 2 ${rnd(10)+5}L9 0Z" fill="${palette[2]}"/>`
+    }):''
+    const flower=rnd(5)===0?`<g transform="translate(${rnd(2)?-34:31} ${rnd(2)?-25:20})">
+      ${leaf(0,0,-52,.28)}${leaf(0,0,62,.31)}${dot(0,-5,3.1,'#f8ea92')}${dot(-7,-1,1.6,'#fbffe4')}</g>`:''
+    const edge=g.x(c)===0||g.x(c)===6
+    const ivy=edge?`<g transform="translate(${g.x(c)?46:-46} 18) scale(${g.x(c)?-1:1} 1)">
+      ${leaf(0,0,-8,.45,'jade')}${leaf(0,1,36,.36)}${leaf(1,3,78,.24)}
+      ${dot(0,-4,2.1,palette[4])}</g>`:''
+    return originAt(c,rim+grass+border+flower+ivy)
+  }).join('')
+  return `<defs>${defs}</defs>
+    <path d="M-3 11L13-5H688L704 11V511L689 530H11L-4 517Z" stroke="#10182d" stroke-width="4" fill="#152e42"/>
+    ${tiles}`
+}
+const arrowShape=(x,y,d,c,scale=1)=>`<g transform="translate(${x} ${y}) rotate(${90*d}) scale(${scale})">
+  <path d="M0-10L10 6 0 2-10 6Z" fill="${c}" stroke="#341e34" stroke-width="3.3" stroke-linejoin="round"/>
+  <path d="M0-8L8 5 0 2-8 5Z" fill="${c}"/></g>`
+function beamArt(s,report){
+  let underneath='',markers=''
+  const cells=new Map()
+  for(const ray of report.rays){
+    const enemy=s.enemies.find(e=>e.id===ray.source)
+    const color=ray.type==='enemy'?'#d7ff6c':ray.type==='tree'?'#ff765d':ray.type==='hero'?'#78edff':'#ffb878'
+    const line=[enemy.cell,...ray.path.map(p=>p.cell)]
+    for(const v of ray.path){
+      if(!cells.has(v.cell)||ray.type==='tree')cells.set(v.cell,color)
+    }
+    const d=line.map((cell,i)=>(i?'L':'M')+tileX(cell)+' '+tileY(cell)).join('')
+    underneath+=`<path d="${d}" stroke="#4a253d" stroke-width="8" opacity=".82" fill="none"/>
+      <path d="${d}" stroke="${color}" stroke-width="4.5" stroke-dasharray="7 6" opacity=".94" fill="none"/>`
+    if(!ray.path.length){
+      markers+=originAt(enemy.cell,arrowShape([0,37,0,-37][ray.first],[-31,0,31,0][ray.first],ray.first,color))
+    }
+    for(let i=1;i<line.length;i++){
+      const x=(tileX(line[i-1])+tileX(line[i]))/2
+      const y=(tileY(line[i-1])+tileY(line[i]))/2
+      const dir=ray.path[i-1].enter
+      const previous=ray.path.slice(0,i-1)
+      if(previous.some(p=>s.tiles[p.cell]==='wall'))continue
+      if(i===1&&ray.hit>1){
+        const rotate=90*dir
+        markers+=`<g transform="translate(${x} ${y})">
+          <path d="M0-17L13-4V11H-13V-4Z" transform="rotate(${rotate})" fill="${color}" stroke="#362037" stroke-width="3.5" stroke-linejoin="round"/>
+          ${textAt(0,6,ray.hit,16,'#2b1730')}</g>`
+      }else markers+=arrowShape(x,y,dir,color,i===1?1.35:.93)
+    }
+  }
+  const tint=[...cells].map(([c,col])=>originAt(c,
+    `<rect x="-47" y="-40" width="94" height="76" rx="8" fill="${col}" fill-opacity="${col==='#ff765d'?.31:.18}" stroke="${col}" stroke-width="2.4" stroke-opacity=".78"/>`
+  )).join('')
+  return {underneath:tint+underneath,markers}
+}
+function halo(c,selected,color){
+  return originAt(c,`<ellipse class="${selected?'focusRing':''}" cx="0" cy="20" rx="41" ry="19" fill="#10283990" stroke="${color}" stroke-width="${selected?4:2}" />
+    <ellipse cx="0" cy="20" rx="35" ry="14" fill="none" stroke="${color}" stroke-width="1.5" opacity=".77"/>`)
+}
+const targetRing=`<g class="brackets" stroke-linejoin="round" fill="none" stroke="#ffe794" stroke-width="5">
+  <path d="M-26-37H-43V-21M26-37H43V-21M-26 33H-43V16M26 33H43V16"/></g>`
+function boardPieces(s,report,opts){
+  let behind='',figures='',badges=''
+  for(const c of g.cells){
+    const t=s.tiles[c]
+    if(t==='grass')continue
+    const size={tree:108,wall:74,thorn:70,rock:85,heart:66,cap:72}[t]||75
+    const offset=t==='tree'?-13:t==='rock'?-4:0
+    const shape=ellipse(0,19,33,12,'#14253b66')+(t==='tree'?dot(0,-10,63,'greenGlow'):'')+use(t,-size/2,offset-size/2,size)
+    if(t==='tree')figures+=originAt(c,shape,'treeArt')
+    else behind+=originAt(c,shape)
+  }
+  for(const [i,h] of s.heroes.entries()){
+    const sel=s.selected===i&&!h.done
+    const tone=sel?'#ffef83':h.done?'#9fbdc3':'#89f8eb'
+    figures+=halo(h.cell,sel,tone)
+    figures+=originAt(h.cell,`<g class="${h.done?'tired':sel?'activeBeast':''}">${use(h.kind,-46,-54,92)}</g>`)
+    const tag=h.done?'check':h.slow?'slow':s.players===2?'P'+(i+1):''
+    if(tag){
+      const art=tag==='check'?path('M-7 0l5 5L7-6','none','#abffe0',4):tag==='slow'?textAt(0,5,'1步',13,'#ffd99a'):textAt(0,5,tag,14,tone)
+      badges+=originAt(h.cell,`<g transform="translate(-28 25)">${ellipse(0,0,tag==='check'?12:17,12,'#14253b',tone,2)}${art}</g>`)
+    }
+  }
+  for(const e of s.enemies){
+    const info=g.enemies[e.kind],size=info.boss?102:86,color=info.boss?'#f7be69':'#ff668a'
+    figures+=originAt(e.cell,ellipse(0,22,36,13,'#25173687')+use(e.kind,-size/2,-size+33,size),'foeArt')
+    const targetHp=Math.max(0,e.hp-(report.hits[e.id]||0))
+    const badge=ellipse(-27,-24,14,12,'#491e3c',color,2.4)+textAt(-27,-18,e.hp,17,'#fffbde')
+    const predicted=targetHp<e.hp?ellipse(26,-24,14,12,'#17382e','#d9ff84')+textAt(26,-18,'−'+report.hits[e.id],14,'#e5ff9b'):''
+    const bonus=g.linkBonus(s,e)
+    const mark=bonus?ellipse(22,21,21,12,'#432c50','#ffd67d',2.5)+glitter(10,21,5)+textAt(29,27,'+'+bonus,16,'#ffefa6'):''
+    badges+=originAt(e.cell,badge+predicted+mark)
+  }
+  const moves=opts.moves.map(c=>originAt(c,
+    s.tiles[c]==='spark'?ellipse(0,25,33,10,'#ffe17a2b','#ffe79b',3):dot(0,1,10,'#10273e','#b3f6db',2.1)+dot(0,1,5.4,'#83fce4')
+  )).join('')
+  let targets=''
+  for(const c of opts.targets){
+    if(s.skill==='wall'){
+      targets+=originAt(c,`<path d="M0-15L13-9 10 5 0 14-10 5-13-9Z" fill="#3a725a" stroke="#fff19d" stroke-width="2.5"/>`)
+    }else{
+      targets+=originAt(c,targetRing)
+      if(s.skill==='push'||s.skill==='pull'){
+        const {d,route}=g.slide(s,c)
+        if(route.length){
+          const p=route[0]
+          targets+=arrowShape(tileX(c)+(tileX(p)-tileX(c))*.52,tileY(c)+(tileY(p)-tileY(c))*.52,d,'#fff59a',1.4)
+          const land=route.at(-1)
+          targets+=originAt(land,`<circle cx="0" cy="0" r="29" fill="none" stroke="#fff799" stroke-width="3.7" stroke-dasharray="7 6"/>`)
+        }
+      }
+    }
+  }
+  return {behind,figures,over:moves+targets+badges}
+}
+const textAt=(x,y,v,n,c)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${n}" font-weight="900">${v}</text>`
+function boardScene(s,opts,report){
+  const beams=beamArt(s,report)
+  const pieces=boardPieces(s,report,opts)
+  return boardFloor(s)+pieces.behind+beams.underneath+pieces.figures+beams.markers+pieces.over
+}
+function mapButtons(){
+  return g.cells.map(c=>`<button type="button" class="cell" data-cell="${g.x(c)}-${g.y(c)}" data-position="${c}" style="left:${(11+100*g.x(c))/7.22}%;top:${(15+86*g.y(c))/5.54}%"></button>`).join('')
+}
+
+// The woodland atlas and daytime stops. Each resident has one portrait used
+// by the tactical board, field guide and map so a preview matches the battle.
+function trailSymbols(){
+  const pair=art=>art+'<g transform="translate(100 0) scale(-1 1)">'+art+'</g>'
+  const coal=path('M22 70Q4 55 15 32Q20 46 29 43Q23 18 48 5Q47 29 63 31Q75 29 73 17Q101 41 81 67L54 86Z','cap')+
+    path('M23 58Q36 53 37 39Q46 44 44 26Q67 35 62 51Q77 48 78 36Q87 61 66 74Z','moon','none')+
+    ellipse(50,65,31,26,'plum',ink,3)+pair(path('M27 60L25 46Q37 47 41 55','bronze')+glare(36,66,7)+ellipse(33,77,5,2,'#dc5973'))+
+    path('M42 76Q50 69 58 76','none','#ffa265',3)+glitter(49,51,6)+glitter(78,16,5)
+  const ray=path('M52 78Q52 98 73 89Q91 77 90 94','none',ink,8)+path('M52 78Q52 98 73 89Q91 77 90 94','none','#9ceafa',3)+
+    path('M49 29Q28 14 9 12Q5 36 18 62Q21 71 39 77L50 84Q70 82 80 69Q96 42 94 13Q72 15 49 29Z','shell')+
+    pair(path('M43 36Q26 20 11 16L20 48L30 59L27 41L41 48Z','blue','#cebdff',1.8)+glitter(21,29,4))+
+    path('M21 57Q25 43 31 42L39 26Q49 16 60 27L66 41Q77 46 78 57Q75 75 51 82Q26 75 21 57Z','teal')+
+    path('M26 61Q50 73 74 61Q70 74 50 81Q30 74 26 61Z','snow','none')+glare(37,56,6)+glare(63,56,6,true)+
+    glitter(50,37,9)+path('M45 67L50 70L55 67','none',ink,2.6)
+  const tail=path('M50 79C16 74 4 55 8 38Q15 18 8 11C44 15 34 48 50 57Z','cap')+
+    path('M11 14Q17 27 10 38L10 50L17 41L23 50L23 38L32 42Q31 23 11 14Z','moon','none')
+  const fox=path('M51 57Q17 36 49 2Q81 29 51 57Z','cap')+
+    path('M49 5Q38 16 37 29L45 23L50 30L54 22L63 29Q61 16 49 5Z','moon','none')+pair(tail)+
+    ellipse(49,78,23,14,'fur',ink,3)+pair(ellipse(36,88,9,6,'cream',ink,2.8))+
+    path('M24 48L19 21L40 33Q50 30 60 33L81 21L76 48L81 58L89 59L76 70L79 73Q52 93 21 73L24 70L11 59L19 58Z','fur',ink,3)+
+    pair(path('M25 29L36 37L27 46Z','cap',ink,1.8)+path('M21 64Q37 70 50 61L50 81Q38 81 25 73L30 71Z','cream','none')+glare(36,55)+path('M25 60L30 62','none','#ef4b45',2.7))+
+    path('M45 67L50 65L55 67L50 71Z',ink)+path('M41 44L50 37L59 44L50 56Z','cap','#ad404f',1.9)+glitter(50,45,5)+
+    path('M43 29L35 16L47 20L51 10L55 20L67 16L59 29Z','moon',ink,2)+dot(51,24,3,'berry','#974263')
+  const whale=path('M57 64Q78 58 74 29Q60 33 53 8Q71 6 78 18Q84 7 98 7Q97 26 83 30Q98 75 62 83Z','blue',ink,3)+
+    path('M67 55Q96 45 97 68Q86 66 77 74Z','teal')+
+    path('M5 56C9 21 60 19 74 41Q84 56 77 69Q73 82 52 86C20 93 1 77 5 56Z','shell',ink,3.3)+
+    path('M6 65Q29 76 64 61Q77 69 61 80Q16 95 6 65Z','snow','#281742',2.4)+
+    path('M15 70L21 78M26 71L32 83M39 71L43 84M52 69L55 81','none','#5b9bd4',2.2)+
+    path('M62 56Q86 62 83 87Q59 80 56 65','blue')+glare(17,55,6)+glare(49,55,8,true)+
+    path('M31 26L36 36L47 37L38 43L39 49L31 45L23 49L25 42L17 36L27 35Z','moon',ink,1.7)+
+    path('M33 26Q23 0 8 17Q19 18 20 24L32 28Q42 11 49 17Q45 6 33 17Z','glass',ink,1.9)+glitter(65,44,5)+glitter(68,21,4)
+  const spark=dot(50,52,51,'goldGlow')+pair(path('M47 43Q16 15 8 37Q3 60 41 57Q10 69 27 78Q39 84 46 61Z','glass',ink,3)+
+    path('M47 34Q43 19 33 20','none',ink,3)+dot(33,20,4.4,'moon',ink,2))+
+    ellipse(50,60,15,23,'moon',ink,3)+path('M36 59H64','none',ink,5)+ellipse(50,41,19,15,'plum',ink,3)+pair(eye(42,42,4))+
+    glitter(50,70,7,'#fffbe4')+glitter(86,17,8)
+  const shrine=path('M11 89L21 70H79L89 89Z','stone')+path('M21 79H79','none','#adcff4')+
+    path('M24 71V37H76V71Z','bark')+path('M38 70V47Q50 34 62 47V70Z','plum')+pair(path('M26 41H33V72H26Z','bronze'))+
+    path('M7 39Q36 28 50 9Q64 28 93 39Q78 52 50 35Q22 52 7 39Z','jade')+
+    path('M18 40Q34 36 50 23Q66 36 82 40M50 8V16','none','#d2ffc4',3)+dot(50,10,5,'moon',ink,2)+
+    dot(50,52,28,'goldGlow')+glitter(50,52,12)+pair(leaf(17,80,-32,.62)+leaf(17,81,16,.51,'jade'))
+  const camp=path('M8 83L43 21L68 22L94 79L73 86Z','bronze')+
+    path('M43 21L76 86L8 83Z','moon',ink,3)+path('M28 83L43 49L57 84Z','plum')+
+    path('M42 21L35 9M43 21L50 8','none',ink,4)+path('M43 21L65 12L62 26Z','cap')+
+    path('M14 75L22 72L27 78M58 77L66 74L73 78','none','#bf5438',2.8)+dot(73,66,28,'goldGlow')+
+    path('M61 72Q64 55 75 56Q85 60 84 73L78 77H66Z','moon',ink,2)+path('M67 58V52Q73 47 78 52V58','none',ink,2.3)
+  const spring=path('M9 39Q42 68 91 35L89 59Q47 88 11 60Z','bark')+
+    path('M16 14V79M85 14V79','none',ink,9)+path('M16 14V79M85 14V79','none','#bd7952',4)+
+    path('M16 20Q46 42 85 20M16 39Q46 60 85 39M28 46V65M43 49V69M57 49V69M72 45V65','none','#ffcc84',3)+
+    leaf(14,25,-24,.62)+leaf(15,26,21,.72,'jade')+leaf(85,28,40,.68)+leaf(86,28,-20,.61,'jade')
+  const fire=dot(50,47,47,'goldGlow')+
+    path('M21 89L77 73M25 72L78 88','none',ink,13)+path('M21 89L77 73M25 72L78 88','none','#96503a',9)+
+    path('M50 84Q16 78 25 43Q35 59 39 44Q33 26 53 9Q50 33 69 36L73 27Q91 74 50 84Z','fur','#6d2633',3)+
+    path('M50 80Q28 74 38 54Q48 62 52 33Q78 69 50 80Z','moon','none')+
+    path('M49 76Q41 75 52 54Q62 70 49 76Z','#fffddd','none')+glitter(34,19,5)+glitter(70,17,3)
+  return {coal,ray,fox,whale,shrine,camp,fire,spring,spark}
+}
+
+// Recreate a panorama from the forest code using a stream separate from
+// combat. The paper map is also the backdrop for conversations at camp.
+function woodland(s,act){
+  let seed=(s.origin+s.night*3049)>>>0
+  const roll=n=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296*n)|0
+  const [sky,hill,peak,cloud]=[
+    [['#102248','#345882','#efa383'],['#4c8276','#256269','#173e50'],'#365071','#faa892'],
+    [['#1c2654','#286a95','#82ecc5'],['#34998e','#136776','#134455'],'#2e5679','#a3ffde'],
+    [['#262053','#4264a9','#81f3ec'],['#91accd','#506e9b','#2e4269'],'#44538c','#d5e9ff'],
+    [['#361953','#b5566a','#fec069'],['#a75154','#66334a','#312445'],'#69365d','#ffbc7d'],
+    [['#111742','#384188','#71badb'],['#346fa2','#305295','#192654'],'#282360','#cfb6ff']
+  ][act]
+  const d=linear('nightSky',sky)+linear('forestHill',hill)+linear('silverRiver',['#e3f3fc','#53c4cd','#2086ad'])
+  const haze=rep(55,()=>dot(roll(840),roll(96),roll(13)/9+.2,'#ffeeccbf'))+
+    rep(11,()=>glitter(roll(840),roll(91),roll(3)+1.4))+
+    dot(245,48,98,'goldGlow')+dot(245,48,27,'#fffce0')+
+    rep(8,i=>ellipse(i*125+roll(60),45+roll(30),50+roll(50),1+roll(5),cloud+'77'))
+  const mountains=rep(15,i=>{
+    const x=i*66-34,y=35+roll(51)
+    return `<g transform="translate(${x} ${y})" opacity=".86">${path('M-109 105L-48 47L-39 45L0 0L18 25L34 33L98 105Z',peak,'none')}${path('M0 0L-39 45L-21 37L-14 39L-1 21L11 24Z',act===2?'#c6e5f4':cloud+'55','none')}</g>`
+  })
+  const trees=(n,y,min,color)=>rep(n,i=>{
+    const x=840*i/n+roll(12),base=y+roll(15)+Math.cos(x*.013)*10,scale=min+roll(22)*.01
+    return `<g transform="translate(${x} ${base}) scale(${scale})">${path('M-4 3V-13L-35-7L-14-38L-27-33L-9-60L-20-54L0-92L18-55L9-61L26-33L14-38L33-7L3-13V3Z',color,'none')}</g>`
+  })
+  const hills=trees(90,131,.26,peak)+path('M0 114Q132 83 231 111T439 103T660 113T850 97V286H0Z','forestHill','none')+
+    trees(50,171,.39,hill[1])+path('M0 157Q185 100 303 141T538 148T842 132V260H0Z','forestHill','none')+
+    path('M650 109C452 127 714 134 618 158S572 188 640 205Q723 230 573 274H714Q791 221 658 194C556 172 718 163 660 137Q598 119 650 109Z','silverRiver',hill[1],2)+
+    rep(22,()=>ellipse(roll(840),151+roll(128),10+roll(16),3+roll(2),hill[2]+'44'))
+  const flora=rep(90,i=>{
+    const x=roll(848),y=127+roll(146)
+    return path(`M${x} ${y}l-5-5 5 2 1-6 2 6 4-3-3 6Z`,i%3?hill[2]+'99':'#dfed8488','none')+
+      (i%4?'':dot(x,y-6,2,'#ffe4a6'))
+  })+rep(30,()=>glitter(roll(840),roll(230),2+roll(3),'#edffac'))
+  const border=rep(2,i=>`<g transform="translate(${i?840:0} 0) scale(${i?-1:1} 1)">${
+    path('M-3 0H118Q18 62 35 206L84 270H0Z',hill[2],'none')+
+    rep(12,()=>ellipse(roll(118)-12,roll(24)-7,16+roll(32),roll(25)+7,hill[2]))+
+    rep(22,j=>leaf(roll(145),roll(30)-10,154+roll(70),.4+roll(40)/100,j%4?'jade':'leaf'))+
+    rep(17,j=>leaf(j*12,251+roll(22),-25+roll(74),.65+roll(84)/100,j%4?'jade':'leaf'))+
+    rep(3,j=>{
+      const x=26+j*32,y=45+roll(47)
+      return path(`M${x} 8V${y}`,'none','#6eb78c',1.8)+dot(x,y,18,'goldGlow')+ellipse(x,y,4,7,'moon')
+    })
+  }</g>`)
+  return '<defs>'+d+'</defs>'+path('M0 0H840V256H0Z','nightSky','none')+haze+mountains+hills+flora+border
+}
+function nightMap(s){
+  const next=s.night+1,zone=g.chapter(next)
+  const guardian=g.boss(next),roads=g.fork(s)
+  const line='M142 137C209 112 238 151 288 119S316 61 400 66C522 72 594 31 696 128M222 130C327 130 248 197 408 197C595 197 615 210 696 128'
+  const track=path(line,'none','#14223d',14)+path(line,'none','#705145',9)+
+    `<path d="${line}" fill="none" stroke="#ffe494" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 10"/>`
+  const home=ellipse(139,147,73,19,'#102634c2')+use('tree',83,43,110)+use('nut',62,102,65)+use('dew',150,101,63)
+  const sign=(cx,y,w,title)=>`<g transform="translate(${cx} ${y})"><rect x="${-w/2}" y="-16" width="${w}" height="32" rx="12" fill="#10253df0" stroke="#9bb997" stroke-width="1.6"/>${textAt(0,7,title,19,'#fff8d9')}</g>`
+  const end=dot(702,126,80,'goldGlow')+ellipse(702,154,58,15,'#0d193790')+use(guardian,648,56,108)+
+    sign(701,182,150,'第 '+(zone*4+4)+' 夜關主')
+  const stops=roads.map((id,i)=>{
+    const y=i?193:62,c=i?'#87ffdf':'#ffe58e'
+    return dot(407,y,61,'goldGlow')+dot(407,y,43,'#112641',c,3.6)+dot(407,y,38,'#2d495a',c,1)+
+      use(id,369,y-38,76)+sign(514,y,117,g.routes[id].name)+dot(370,y-22,15,c,'#10243f',2.4)+textAt(370,y-15,i+1,19,'#1f2442')
+  }).join('')
+  const map=svg('0 0 840 256',woodland(s,zone)+track+home+sign(140,185,125,'第 '+s.night+' 夜 ✓')+end+stops)
+  return `<div class="starMap">${map}${roads.map((id,i)=>`<button class="point" data-path="${i}" aria-label="走向${g.routes[id].name}"></button>`).join('')}</div>`
+}
+function trailInfo(s){
+  return `<div class="trailInfo"><b>第 ${s.night} 夜 · 平安</b><span>${icon('heart')}燈樹 ${s.hp} / ${s.max}${s.recovery?'　+'+s.recovery:''}</span></div>`
+}
+const nightNotes=[
+  '', '苔冠蝸王在古榕下打盹。', '芽耳發現會把敵人彈走的大菇。','',
+  '溪水帶來會轉動光束的晶石。','栗尾聽見上游傳來甲殼聲。','瀑布後有一條通往水鏡殿的小路。','',
+  '雪地上落著一根銀白的羽毛。','雪兔的腳印停在半山腰。','石陣裡的光指向月梟峰頂。','',
+  '楓火球會從左側分出火光。','樹後一閃而過的尾巴有三條。','鹽池倒映著一對金色的眼睛。','',
+  '飛星魟能飛兩步，前後都要留意。','浪花把發亮的鯨鱗送上岸。','海峽另一端，星燈島亮了。',''
+]
+function routeView(s){
+  const next=s.night+1
+  const chapter=g.chapter(next)
+  const boss=g.enemies[g.boss(next)]
+  const path=g.fork(s)
+  const cards=path.map((id,i)=>{
+    const option=g.routes[id]
+    const peek=g.fork(s,[...s.routes,i]).map(k=>g.routes[k].name)
+    return `<button data-route="${i}" class="routeChoice">
+      <span class="roadHead"><em>${i+1}</em><b>${option.name}</b>${icon('end')}</span>
+      <strong>${option.benefit}</strong><span>${option.risk}</span>
+      ${peek.length?`<small>再往前　${peek.join(' 或 ')}</small>`:''}
+    </button>`
+  }).join('')
+  return trailInfo(s)+`<h2>${g.isBoss(next)?'迎戰'+boss.name:g.isBoss(s.night)?'下一站，'+g.region[chapter]:'今晚走哪一條路？'}</h2>
+    <p>第 ${next} 夜 · ${g.areas[next-1]}　${g.isBoss(next)?boss.text:nightNotes[next-1]}</p>
+    ${nightMap(s)}<div class="routeChoices">${cards}</div>`
+}
+function campView(s){
+  const fire=woodland(s,g.chapter(s.night+1))+
+    use('camp',513,62,177)+use('tree',152,30,187)+
+    ellipse(413,215,179,20,'#1521378c')+use('nut',258,89,131)+use('dew',447,86,132)+
+    dot(416,166,97,'goldGlow')+use('fire',358,119,112)+
+    rep(7,i=>glitter(385+i*10,54+i*39%78,3+i%2))
+  const tip=s.hp===s.max?'燈樹的生命已滿，帶上護盾或烤橡果吧。':'今晚要為燈樹補血，還是替明天的戰鬥做準備？'
+  const cards=g.meals.map((m,i)=>`<button data-camp="${i}" ${i===0&&s.max===s.hp?'disabled':''}>
+      <i>${icon(m.icon)}</i><b>${m.name}</b><small>${i===0?s.max===s.hp?'燈樹已滿':'立即回復 '+Math.min(5,s.max-s.hp)+' 點燈樹生命。':m.text}</small></button>`).join('')
+  return trailInfo(s)+`<h2>月莓營地</h2><p>${tip}</p><div class="starMap">${svg('0 0 840 256',fire)}</div>
+    <div class="blessings">${cards}</div>`
+}
+function lessonView(s){
+  const animals=s.heroes.map((h,i)=>{
+    const learned=g.training(s,i),options=g.offers(s,i)
+    const title=(s.players===2?(i+1)+'P · ':'')+g.beasts[h.kind].name
+    const choices=options.map(key=>{
+      const move=g.lessons[key]
+      return `<button data-lesson="${key}"><i>${icon(move.icon)}</i><span><b>${move.name}</b><small>${move.text}</small></span></button>`
+    }).join('')
+    return `<article class="student"><div>${sprite(h.kind)}<div><h3>${title}</h3>
+      <span>${options.length?'第 '+(learned.length+1)+' 階':'已修滿三階'}</span></div></div>
+      ${choices||'<p>三階修習完成，這次輪到夥伴了！</p>'}
+      <small>${learned.map(k=>g.lessons[k].name).join(' · ')||'尚未修習'}</small></article>`
+  }).join('')
+  return trailInfo(s)+`<h2>星光修習 · 第 ${s.learned.length+1} 次</h2><p>替一位夥伴選一招。每階二選一，整趟遠行都有效。</p>
+    <div class="classroom">${animals}</div>
+    <p>${s.night===17?'這是最後一次修習。':'下一次修習在第 '+g.lessonNights[s.learned.length+1]+' 夜之後。'} 同一回合攻擊同一隻敵人，後出手的夥伴會合擊。</p>`
+}
+function journal(s){
+  let content=`<h3>雙星合擊 ${s.combos} 次 · 救出星螢 ${s.rescues} 隻</h3>`
+  if(s.road&&s.phase==='battle'){
+    const place=g.routes[s.road],meal=g.meals[s.meal]
+    let text=meal?meal.name+' · '+(s.meal===1?'剩 '+s.shield+' 點護盾':meal.text):place.benefit+'。'+place.risk
+    if(s.lit)text='星螢已回到夥伴身邊，今晚的合擊加成為 +4。'
+    content+=row(sprite(s.road),'今晚的路 · '+place.name,text)
+  }
+  for(const [i,h] of s.heroes.entries()){
+    const learned=g.training(s,i)
+    content+=row(sprite(h.kind),g.beasts[h.kind].name+' · '+learned.length+' / 3 階',
+      learned.map(k=>g.lessons[k].name+'　'+g.lessons[k].text).join('<br>')||(s.saved<2?'守完第二夜就能開始修習。':'尚未修習。'))
+  }
+  const next=g.lessonNights[s.learned.length]
+  if(next)content+='<p>第 '+next+' 夜守住燈樹後，可以選一位夥伴再學一招。</p>'
+  return content
+}
+
+const g=mosswatch(),$=id=>document.getElementById(id)
+const search=new URLSearchParams(location.search)
+const slot=search.get('slot')==='2'?2:1
+const key='mosswatch.run.v1'+(slot===2?'.2':'')
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const newSeed=()=>(Math.random()*4294967296)>>>0
+const home=()=>{
+  const url=document.querySelector('link[rel=home]')?.href||(search.get('lobby')==='1'?'../../index.html':'')
+  if(!url)return ''
+  const dest=new URL(url,location.href)
+  if(slot===2)dest.searchParams.set('slot','2')
+  return dest.href
+}
+const panel=$('panel')
+let state,badSave=false,saved=true,inspecting=false,message='',region=-1,sound=false,context
+try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null)state=g.restore(JSON.parse(raw))
+}catch{badSave=true;saved=false}
+if(!state)state=g.start(newSeed(),1,0,false,'trail')
+function persist(){
+  if(badSave)return
+  try{localStorage.setItem(key,JSON.stringify(state));saved=true}
+  catch{saved=false}
+}
+function chime(type){
+  if(!sound)return
+  try{
+    context??=new (window.AudioContext||window.webkitAudioContext)()
+    if(context.state==='suspended')context.resume().catch(()=>{})
+    const notes={move:[520],act:[587,880],end:[392,330],safe:[659,784],award:[554,659,830,1108],loss:[370,294,220],undo:[660,494]}[type]||[660]
+    for(const [i,hz] of notes.entries()){
+      const tone=context.createOscillator(),vol=context.createGain(),t=context.currentTime+i*.092
+      tone.type='sine'
+      tone.frequency.setValueAtTime(hz,t)
+      vol.gain.setValueAtTime(.0001,t)
+      vol.gain.exponentialRampToValueAtTime(.065,t+.012)
+      vol.gain.exponentialRampToValueAtTime(.0001,t+.29)
+      tone.connect(vol).connect(context.destination)
+      tone.start(t);tone.stop(t+.31)
+    }
+  }catch{sound=false}
+}
+function burst(cell,value){
+  const el=document.createElement('i')
+  el.style.left=(tileX(cell)+11)/7.22+'%'
+  el.style.top=(tileY(cell)+13)/5.54+'%'
+  el.textContent=value
+  $('bursts').append(el)
+  setTimeout(()=>el.remove(),930)
+}
+function forest(){
+  region=g.chapter(state.night)
+  paintForest($('forest'),region)
+}
+function decorate(){
+  $('symbols').innerHTML=symbols()
+  $('title').innerHTML=svg('0 0 100 100',dot(52,46,38,'goldGlow')+
+    path('M67 10Q22 8 18 49Q21 91 65 82Q92 77 91 52Q67 76 46 55Q27 28 67 10Z','moon','#573444',2.5)+
+    leaf(48,86,-54,1.3)+leaf(53,90,55,1.05)+glitter(67,35,13)+glitter(84,20,5))+'苔光守夜'
+  $('book').innerHTML=icon('book')
+  $('menu').innerHTML=icon('menu')
+  $('undo').innerHTML=icon('undo')+'復原'
+  $('motes').innerHTML=rep(30,i=>`<i style="top:${i*37%94}%;left:${i*43%100}%;animation-delay:-${i%17*.45}s;animation-duration:${6+i%5}s"></i>`)
+  $('cells').innerHTML=mapButtons()
+}
+function describe(c){
+  const s=state,foe=g.enemyAt(s,c),ally=g.heroAt(s,c)
+  if(foe){
+    const e=g.enemies[foe.kind]
+    return e.name+' · '+foe.hp+' 血。'+g.directions(foe).map(r=>'向'+g.dirs[r.dir]+'打 '+r.hit).join('、')+'。'+
+      (g.linkBonus(s,foe)?'合擊 +'+g.linkBonus(s,foe)+' 傷。':'')
+  }
+  if(ally)return g.beasts[ally.kind].name+' · '+g.beasts[ally.kind].text
+  const t=g.terrain[s.tiles[c]]
+  return t.name+' · '+t.text
+}
+function guide(s,opts,report){
+  const h=s.heroes[s.selected],name=g.beasts[h.kind].name
+  const hints=[]
+  if(!saved)hints.push('無法存檔。詳情請查看右上選單。')
+  if(message)hints.push(message)
+  if(inspecting)hints.push('點一格看詳情。再點「查看中」回到操作。')
+  if(h.done&&s.note?.startsWith('雙星合擊'))hints.push(s.note+'。可結束回合。')
+  if(h.done)hints.push(report.harm?'兩位都已行動。可復原，或結束回合。':'燈樹安全！點「結束回合」讓敵人行動。')
+  if(s.night===1&&s.round===1&&!h.done){
+    if(h.kind==='nut'&&!h.moved&&s.skill==='push')hints.push('先點金框的絨夜菇，把牠推進右邊的刺莓！')
+    if(h.kind==='dew'&&s.skill==='pull'&&g.enemyAt(s,g.at(6,3))){
+      if(!h.moved)hints.push('點芽耳右邊的亮點，走到鐵角蟲正下方。')
+      if(h.cell===g.at(6,5))hints.push('點金框的鐵角蟲，把牠往下拉一格。')
+    }
+  }
+  const marked=s.enemies.find(e=>g.linkBonus(s,e)>0)
+  if(marked){
+    const who=g.enemies[marked.kind].name
+    if(opts.targets.includes(marked.cell))hints.push('點標星的'+who+'接招！雙星合擊多打 '+g.linkBonus(s,marked)+' 點。')
+    else if(h.kind==='dew'&&g.targets({...s,skill:'turn'}).includes(marked.cell))hints.push('換風鈴轉，對標星的'+who+'接招，合擊多打 '+g.linkBonus(s,marked)+' 點。')
+    else if(!h.moved&&s.skill!=='wall')hints.push('試著靠近標星的'+who+'。同回合再打牠一次可合擊。')
+  }
+  if(opts.moves.some(c=>s.tiles[c]==='spark'))hints.push('走到金色星螢那格，回復 2 點，今晚合擊加成變成 +4！')
+  if(s.skill==='wall')hints.push('點盾形記號種反光果。放在敵人和燈樹之間，讓光束彈回。')
+  if(s.night===2&&g.long(s)&&!s.combos&&s.round===1&&s.skill!=='turn')hints.push('合擊練習！兩位同一回合攻擊同一隻敵人，後出手的多打 2 點。')
+  if(s.skill==='turn'&&!opts.targets.length)hints.push('範圍內沒有敵人或晶石。先移動，或復原上一步。')
+  if(s.skill==='turn')hints.push('點金框的敵人讓牠順時針轉 90°，也能翻轉晶石。')
+  if(opts.targets.length)hints.push('點金框的敵人施展'+g.abilities[s.skill].name+'。'+(h.moved?'':'也能先點亮點移動。'))
+  if(!h.moved)hints.push('點亮點移動，和敵人站成直線。也可以改用'+(h.kind==='nut'?'反光果。':'風鈴轉。'))
+  hints.push(name+'已移動，試試另一招或復原上一步。')
+  const guide=$('guide')
+  const important=!!message||s.night===1&&s.round===1||!!marked||!!s.note?.startsWith('雙星合擊')
+  guide.classList.toggle('emphasis',important)
+  guide.innerHTML=icon(inspecting?'eye':important?'star':'feather')+'<span>'+esc(hints[0])+'</span>'
+}
+function heroButtons(s,opts){
+  $('heroes').innerHTML=s.heroes.map((h,i)=>{
+    const active=s.selected===i&&!h.done
+    const handoff=s.players===2&&!active&&!h.done
+    const info=h.done?'已行動':handoff?'等待接棒':h.moved?'可以施術':h.slow?'擋擊後移 1 格':'可移 '+g.pace(s,h)+' 格'
+    return `<button class="hero ${active?'selected':h.done?'completed':''}" data-hero="${i}" aria-pressed="${active}" ${h.done||handoff?'disabled':''}>
+      ${sprite(h.kind)}<span><b>${g.beasts[h.kind].name}</b><small>${info}</small></span>
+      ${s.players===2?'<i class="player">'+(i+1)+'P</i>':''}</button>`
+  }).join('')
+  const current=s.heroes[s.selected]
+  $('skills').innerHTML=g.beasts[current.kind].skills.map(id=>{
+    const def=g.abilities[id],hit=g.damage(s,id),distance=g.range(s,id)
+    const effect={push:'推 1 格',pull:'拉 1 格',wall:'反彈光束',turn:'轉 90°'}[id]
+    return `<button class="skill ${s.skill===id&&!current.done?'on':''}" data-skill="${id}" aria-pressed="${s.skill===id&&!current.done}" ${current.done?'disabled':''}><i>${icon(id)}</i>
+      <span><b>${def.name}</b><small>${distance}格 · ${hit?hit+'傷 · ':''}${effect}</small></span></button>`
+  }).join('')
+}
+function battle(s){
+  const report=g.forecast(s),opts={moves:g.reachable(s),targets:g.targets(s)}
+  const next=Math.max(0,s.hp-report.harm)
+  $('life').innerHTML=sprite('tree')+'<b>燈樹</b><strong>'+s.hp+' / '+s.max+'</strong><span class="hp">'+
+    rep(s.max,i=>`<i class="${i<next?'live':i<s.hp?'threat':''}"></i>`)+'</span>'
+  $('round').innerHTML=icon('moon')+'回合 '+s.round+'/'+s.limit
+  $('danger').className=report.harm?'harm':''
+  $('danger').setAttribute('aria-label','下一擊合計 '+report.harm+' 傷，查看每道攻擊')
+  $('danger').innerHTML=icon(report.harm?'impact':'wall')+(report.harm?'將受 '+report.harm+' 傷':'燈樹安全')
+  $('land').innerHTML=boardScene(s,opts,report)
+  const first=s.night===1&&s.round===1
+  for(const [c,btn] of [...$('cells').children].entries()){
+    const moving=opts.moves.includes(c),target=opts.targets.includes(c)
+    if(moving)btn.dataset.move='1'
+    else delete btn.dataset.move
+    if(target)btn.dataset.target='1'
+    else delete btn.dataset.target
+    const action=target?'施展'+g.abilities[s.skill].name:moving?'移動':''
+    btn.setAttribute('aria-label',`第 ${g.x(c)+1} 欄第 ${g.y(c)+1} 列　${action} ${describe(c)}`)
+    btn.classList.toggle('tipCell',!inspecting&&first&&(
+      s.skill==='push'&&target&&c===10||s.skill==='pull'&&moving&&c===41||s.skill==='pull'&&target&&c===27
+    ))
+  }
+  $('inspect').innerHTML=icon('eye')+(inspecting?'查看中':'看詳情')
+  $('inspect').setAttribute('aria-pressed',inspecting)
+  const boss=g.isBoss(s.night)
+  $('objective').innerHTML=`<h2>${g.areas[s.night-1]}</h2><p>撐過 ${s.limit} 回合，或趕跑${boss?g.enemies[g.boss(s.night)].name:'全部敵人'}</p>`
+  const road=s.road&&g.routes[s.road]
+  const situation=s.lit?'星螢 · 合擊 +4':s.meal===1?'月光盾餘 '+s.shield:s.meal===2?'烤橡果 · 推拉 +1':s.meal===0?'月莓湯':road?.name
+  if(road)$('objective').innerHTML+=`<button class="situation" data-panel="journey">${icon(road.icon)}${situation}${icon('end')}</button>`
+  heroButtons(s,opts)
+  guide(s,opts,report)
+  $('recap').textContent=(s.players===2&&!s.heroes[s.selected].done?'輪到 '+(s.selected+1)+'P · ':'')+
+    (s.note||(road?situation+' · 撐過 '+s.limit+' 回合':g.incoming(s)?'敵人可能增援 · 撐過 '+s.limit+' 回合':'護住燈樹，撐過 '+s.limit+' 回合或提早清場'))
+  $('undo').disabled=!s.history.length
+  const pass=s.players===2&&s.heroes.every(h=>!h.done)
+  $('end').innerHTML=(pass?'交棒給 '+(2-s.selected)+'P':'結束回合')+icon('end')
+}
+function interlude(s){
+  const stop={trail:routeView,camp:campView,lesson:lessonView}[s.phase]
+  $('interlude').className=stop?'daytime stop-'+s.phase:''
+  if(stop){
+    $('interlude').innerHTML=stop(s)
+    return
+  }
+  const prize=s.phase==='reward',won=s.phase==='win'
+  const family=svg('0 0 360 120',
+    dot(179,55,78,'greenGlow')+ellipse(180,103,139,14,'#0c273b89')+
+    use('tree',119,-4,122)+use('nut',43,19,97)+use('dew',222,20,96)+
+    glitter(59,21,7)+glitter(124,11,5)+glitter(247,26,5)+glitter(315,72,5))
+  const outcome=prize?(g.long(s)?'星砂祠 · 選一份祝福':'第 '+s.night+' 夜 · 守住了'):won?'天亮了，森林醒了！':'燈光熄滅了'
+  const intro=prize?`燈樹 ${s.hp} / ${s.max}${s.recovery?'，已回復 '+s.recovery+' 點':''}。選一份祝福，陪你走到最後一夜。`:
+    (won?'燈樹照亮了'+(g.long(s)?'二十':'十二')+'夜':'在'+g.areas[s.night-1]+'守到第 '+Math.min(s.round,s.limit)+' 回合')+'。森林碼 '+s.code+' · 已通關 '+s.clears+' 次'
+  const choices=prize?`<div class="blessings">${s.rewards.map((id,i)=>{
+    const p=g.perks[id]
+    return `<button data-pick="${i}"><i>${icon(p.icon)}</i><b>${p.name}</b><small>${p.text}</small></button>`
+  }).join('')}</div>
+  <button data-pick="-1" ${s.hp===s.max?'disabled':''}>${icon('heart')}${s.hp===s.max?'燈樹已滿':'不拿祝福 · 回復 '+Math.min(4,s.max-s.hp)+' 點'}</button>`:
+    `<div class="options"><button data-action="same">再守同一座森林</button><button class="action" data-action="random">新的森林</button></div>
+    <div class="options"><button data-panel="new">${icon('friends')}輸入森林碼或調整挑戰</button></div>`
+  const stats=g.long(s)&&!prize?`<p>走過 ${s.routes.length} 條路 · 雙星合擊 ${s.combos} 次 · 救出 ${s.rescues} 隻星螢</p>`:''
+  $('interlude').innerHTML=family+'<h2>'+outcome+'</h2><p>'+intro+'</p>'+stats+choices
+}
+function render(){
+  if(region!==g.chapter(state.night))forest()
+  persist()
+  const live=state.phase==='battle'
+  $('watch').hidden=!live
+  $('interlude').hidden=live
+  const total=g.nights(state)
+  $('journey').setAttribute('aria-label','查看'+(g.long(state)?'星燈遠行':'經典十二夜')+'的路線與祝福')
+  $('journey').innerHTML=`<b>${g.region[region]}</b><span class="trail ${g.long(state)?'extended':''}">${rep(total,i=>`<i class="${i<state.saved?'complete':i===state.night-1?'current':''}"></i>`)}</span><strong>${state.challenge?'深林 ':''}第 ${state.night} 夜${g.long(state)?' / 20':''}</strong>`
+  if(live){$('interlude').innerHTML='';battle(state)}
+  else interlude(state)
+}
+const row=(picture,title,text,status='')=>`<div class="row">${picture}<div><b>${title}</b><small>${text}</small></div>${status?'<span class="right">'+status+'</span>':''}</div>`
+const perkRow=id=>row('<i>'+icon(g.perks[id].icon)+'</i>',g.perks[id].name,g.perks[id].text)
+function openPanel(id){
+  const s=state
+  const headings={menu:'守夜選單',guide:'林地圖鑑',journey:g.long(s)?'星燈遠行 · 二十夜':'十二夜林徑',forecast:'敵人的下一擊',new:'開始新守夜'}
+  let content=''
+  if(id==='menu'){
+    const href=home()
+    content=`<div class="codeLine"><b>森林碼 ${s.code}</b><span>存檔 ${slot} · 通關 ${s.clears} 次</span></div>
+      <p>${g.long(s)?'星燈遠行 · 二十夜':'經典十二夜'}　${saved?'已自動儲存到這個裝置。':badSave?'無法載入存檔，原資料會保留到你確認開始新守夜。':'無法儲存，關閉後會遺失進度。'}</p>
+      <div class="options"><button data-panel="guide">${icon('book')}林地圖鑑</button><button data-panel="journey">${icon('feather')}林徑與祝福</button></div>
+      <div class="options"><button data-action="players">${icon('friends')}${s.players===2?'改為單人':'同機雙人'}</button><button data-action="sound">${icon(sound?'sound':'mute')}音效${sound?'開':'關'}</button></div>
+      <p>單人可以自由換角。雙人由 1P 控栗尾，2P 控芽耳。施術後自動交棒，每回合輪流先行動。</p>
+      <div class="options">${href?'<a id="home" href="'+esc(href)+'">回遊戲大廳</a>':''}<button data-panel="new">重新守夜 · 更換模式</button></div>`
+  }else if(id==='new'){
+    content=`<p>新旅程會取代目前進度，保留通關次數。森林碼、模式和選路相同就能重玩。留白可換一座森林。</p>
+      <label class="check modeCheck"><input type="checkbox" id="trailMode" ${g.long(s)?'checked':''}>星燈遠行 · 二十夜</label>
+      <p>遠行有五區、分岔小徑、夥伴修習與雙星合擊。取消勾選即可玩經典十二夜，每夜過關都能挑祝福。</p>
+      <label for="codeInput">森林碼（選填）</label>
+      <input id="codeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 M-0000023">
+      <label class="check"><input type="checkbox" id="challenge" ${s.challenge?'checked':''}>深林挑戰</label>
+      <p>深林挑戰從第 2 夜加強敵人、持續增援，第 5 夜起正面攻擊 +1。只有打贏關主才有基本修復。</p>
+      <p id="error" role="alert"></p>
+      <div class="options"><button data-action="same">同一座森林</button><button class="action" data-action="start">開始守夜</button></div>`
+  }else if(id==='guide'){
+    content=`<p>保護燈樹直到最後一回合結束，也能提早趕跑所有敵人。每區第 4 夜會遇到關主，打倒牠就能過關。</p>
+      <h3>一回合怎麼走</h3>
+      <p>點一隻守護獸，點亮點移動一次，或留在原地。選技能再點金框的敵人或盾形格，每隻用一招。敵人要等你按「結束回合」才會攻擊。在此之前，點「復原」可以一步步重來。</p>
+      <p>紅色光束會打到燈樹。點上方受傷預告看詳情。移動守護獸擋住光束，會在下一回合只能走一格。被推拉的敵人仍朝原方向攻擊，能打到同伴。所有光束同時結算。敵人身上的數字是生命，箭頭裡的數字是傷害，沒數字代表 1 點。</p>
+      ${Object.entries(g.beasts).map(([key,a])=>row(sprite(key),a.name,a.text)).join('')}
+      <p>推和拉只打直線第一個目標，撞到邊界、岩石或其他角色還會多受 1 傷。敵人互撞，兩隻都受傷。風鈴轉與反光果只看距離，不受直線限制。</p>
+      <h3>星燈遠行 · 二十夜</h3>
+      <p>從守夜選單的「重新守夜」切換模式。長篇每夜結束選一條路，星砂祠能帶走祝福，營地則能補血或暫時強化。第 2、5、8、11、14、17 夜結束後，各能選一位夥伴學一招。點頂端的夜數看已學招式和今晚的路。</p>
+      ${row('<i>'+icon('star')+'</i>','雙星合擊','同一回合，先推、拉或轉動敵人，牠身上會出現星號。另一位夥伴可先移動，再攻擊牠，額外 +2 傷。風鈴轉也能接招。')}
+      <h3>看懂地形</h3>${['tree','thorn','rock','cap','heart','wall','slash','spark'].map(k=>row(sprite(k),g.terrain[k].name,g.terrain[k].text)).join('')}
+      <h3>夜行的訪客</h3>${Object.entries(g.enemies).map(([key,v])=>row(sprite(key),v.name,v.text,'正面 '+v.hit+' 傷')).join('')}`
+  }else if(id==='journey'){
+    content=`<div class="codeLine"><b>森林碼 ${s.code}</b><span>${s.challenge?'深林挑戰':'普通模式'} · ${s.players===2?'雙人':'單人'}</span></div>
+      ${g.long(s)?journal(s):''}<h3>身上的祝福</h3>${s.perks.map(perkRow).join('')||(g.long(s)?'<p>走向星砂祠就能選一份祝福。</p>':'<p>守住第一夜就能選擇祝福。</p>')}`+
+      g.region.slice(0,g.nights(s)/4).map((reg,i)=>'<h3>'+reg+'</h3>'+rep(4,j=>{
+        const night=i*4+j+1,boss=g.isBoss(night)
+        const path=g.arrival(s,night)
+        return row(boss?sprite(g.boss(night)):path?sprite(path):'<i>'+icon('moon')+'</i>','第 '+night+' 夜 · '+g.areas[night-1],(path?g.routes[path].name+' · ':'')+(boss?g.enemies[g.boss(night)].name:'守護燈樹'),night<=s.saved?'完成':night===s.night?'目前':'')
+      })).join('')
+  }else if(id==='forecast'){
+    const report=g.forecast(s)
+    content=`<p>如果現在結束回合，燈樹${report.harm?'會受 '+report.harm+' 點傷害':'能安全度過'}。${report.prevented>report.shield?'月光繭抵擋 1 傷。':''}${s.shield?'月光盾可擋 '+s.shield+' 傷，這回合用掉 '+report.shield+' 點。':''}${g.incoming(s)?'如果還有敵人，下一回合可能出現增援。':''}</p>`+
+      report.rays.map(r=>{
+        const e=s.enemies.find(e=>e.id===r.source)
+        const target=r.type==='enemy'?g.enemies[s.enemies.find(a=>a.id===r.id).kind].name:r.type==='hero'?g.beasts[r.id].name+'會擋住':r.type==='rock'?'岩石擋住':r.type==='tree'?'燈樹':'落空'
+        return row(sprite(e.kind),g.enemies[e.kind].name+' · 向'+g.dirs[r.first],(r.bounced?'折返或轉向後，':'')+target,'威力 '+r.hit)
+      }).join('')
+  }
+  panel.innerHTML=`<header class="dialogTitle"><h2 id="dialogTitle">${headings[id]}</h2>
+    <button data-action="close" aria-label="關閉">${icon('close')}</button></header>`+content
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}
+function tapBoard(c){
+  const s=state,ally=s.heroes.findIndex(h=>h.cell===c),h=s.heroes[s.selected]
+  if(inspecting){message=describe(c);return}
+  if(ally>=0){
+    if(s.heroes[ally].done)message='這回合已行動，還可以復原上一步。'
+    else if(s.players===2&&ally!==s.selected)message='現在換 '+(s.selected+1)+'P 行動。'
+    else g.choose(s,ally)
+    return
+  }
+  if(h.done){message='兩位都已行動，點結束回合或復原。';return}
+  const moving=g.reachable(s).includes(c)
+  const casting=g.targets(s).includes(c)
+  if(!moving&&!casting){
+    message=describe(c)
+    return
+  }
+  const result=g.tap(s,c)
+  if(moving)chime('move')
+  if(casting){
+    if(result.hit)burst(result.move?.dest??c,(result.bonus?'合擊 ':'')+'−'+result.hit)
+    else burst(c,result.id==='wall'?'反彈':'轉向')
+    chime('act')
+  }
+}
+function click(el){
+  const p=el.dataset,was=state.phase
+  if(p.panel)return openPanel(p.panel)
+  if(p.action==='close')return panel.close()
+  if(p.action==='sound'){
+    sound=!sound;chime();return openPanel('menu')
+  }
+  message=''
+  if('cell' in p)tapBoard(Number(p.position))
+  else if(p.action==='players'){
+    state.players=state.players===2?1:2
+    message=state.players===2?'1P 控栗尾、2P 控芽耳。用招後自動交棒。':'單人模式 · 點守護獸可切換角色。'
+    panel.close()
+    inspecting=false
+  }else if(el.id==='inspect')inspecting=!inspecting
+  else{
+    inspecting=false
+    if('hero' in p)g.choose(state,Number(p.hero))
+    else if('skill' in p)g.arm(state,p.skill)
+    else if('route' in p||'path' in p){g.route(state,Number(p.route??p.path));chime('move')}
+    else if('lesson' in p){g.learn(state,p.lesson);chime('award')}
+    else if('camp' in p){g.camp(state,Number(p.camp));chime('safe')}
+    else if('pick' in p){
+      g.pick(state,Number(p.pick))
+      chime('safe')
+    }else if(p.action==='end'){
+      const result=g.end(state)
+      if(result?.harm)burst(state.tree,'−'+result.harm)
+      chime(result?.harm?'end':'safe')
+    }else if(p.action==='undo'){
+      g.undo(state);chime('undo')
+    }else if(['start','same','random'].includes(p.action)){
+      if(badSave&&!panel.open)return openPanel('new')
+      const raw=p.action==='start'?$('codeInput').value.trim():''
+      const seed=p.action==='same'?state.origin:raw?g.parseCode(raw):newSeed()
+      if(seed===undefined){$('error').textContent='請輸入 M 開頭和七個英數字元，例如 M-0000023。';return}
+      const challenge=$('challenge')?.checked??state.challenge
+      const trail=$('trailMode')?.checked??g.long(state)
+      state=g.start(seed,state.players,state.clears,challenge,trail?'trail':'classic')
+      badSave=false
+      if(panel.open)panel.close()
+    }else return
+  }
+  if(was==='battle'&&was!==state.phase)chime(state.phase==='loss'?'loss':'award')
+  render()
+  if(was!==state.phase)scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button')
+  if(button&&!button.disabled&&($('game').contains(button)||panel.contains(button)))click(button)
+})
+panel.addEventListener('close',()=>{if(!panel.open)panel.replaceChildren()})
+let resizeToken
+window.addEventListener('resize',()=>{cancelAnimationFrame(resizeToken);resizeToken=requestAnimationFrame(forest)})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+decorate()
+render()
+
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='6e66f8de0e105ccde7'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
