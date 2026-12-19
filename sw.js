@@ -1,14 +1,21 @@
 // Replaced at build time. Cache names include the project path because
 // several GitHub Pages projects can share an origin.
-const version='6e66f8de0e105ccde7'
+const version='28dc0452fb7a00f52e'
 const scope=self.registration.scope
 // Keep the original scope and namespace so a successful upgrade replaces
 // the old single-game cache. Never clear unrelated Pages projects or saves.
 const prefix='grayford:'+scope+':'
 const cacheName=prefix+version
-const files={"manifest.webmanifest":"sha256-CUdQEg8TdKzXP7YTL73bRmww3Nijm3N67yJK6np5aUs=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-oOf4fRmoG8lapJ56A8eb59Eky3K8uwJNp1wRgpaeypI=","redconvoy/index.html":"sha256-C2rzPkEFkHcuyYgvfu+rmQ1+qiFmS3+4WZcDFsByX+Q=","mosswatch/index.html":"sha256-Ieh7S8EYMXDXu50A1gJIIMi9soLtbaYVXFf2o8b3Soo=","bellpost/index.html":"sha256-T0LX5GGbgCVqqDqeWmg1kIYBE6lluJ/KBlywuEJNqxI=","tidebound/index.html":"sha256-zQPg9gr2ccZTkajYU41LrHaH0YGX+uoWTbhure1wfM0=","grayford/index.html":"sha256-eT0s9HEWnTQvqyhgE9SCquCiiT1z5ihXSwxmE5OaHlc="}
+const files={"manifest.webmanifest":"sha256-22msz+2mwUFcJ1ErrqWxrQBkAKBKqrJElmGbk0UrlAo=","icon-180.png":"sha256-YNrPq+vo+dBdHGVAtHL7z50ZxCv/S78iv9vCW8lhCGg=","icon-192.png":"sha256-ACZFTzVggQYbh4oaDBGR0/CMZm6wIYIkuqVqu+psss4=","icon-512.png":"sha256-qNixMd8GjsKz4wM+TYloiIawoJzfzxjAtbXRZyR2hF4=","index.html":"sha256-04yJgJmlXK2V28ia0m5hX5HIuc9yfwng2Or3AvdqN/Y=","tilegrove/index.html":"sha256-ym04EBOGKAH5YihwUgpMEDW0os1qUpJRKmJrGDvv/pw=","redconvoy/index.html":"sha256-C2rzPkEFkHcuyYgvfu+rmQ1+qiFmS3+4WZcDFsByX+Q=","mosswatch/index.html":"sha256-Ieh7S8EYMXDXu50A1gJIIMi9soLtbaYVXFf2o8b3Soo=","bellpost/index.html":"sha256-T0LX5GGbgCVqqDqeWmg1kIYBE6lluJ/KBlywuEJNqxI=","tidebound/index.html":"sha256-zQPg9gr2ccZTkajYU41LrHaH0YGX+uoWTbhure1wfM0=","grayford/index.html":"sha256-eT0s9HEWnTQvqyhgE9SCquCiiT1z5ihXSwxmE5OaHlc="}
+const gameVersions={"tilegrove/index.html":"4131cde15d067fde7e","redconvoy/index.html":"6e66f8de0e105ccde7","mosswatch/index.html":"6e66f8de0e105ccde7","bellpost/index.html":"6e66f8de0e105ccde7","tidebound/index.html":"6e66f8de0e105ccde7","grayford/index.html":"6e66f8de0e105ccde7"}
+const pageStamps=new Map(Object.entries(gameVersions).map(([path,id])=>[new URL(path,scope).href,id]))
 const checksums=new Map(Object.entries(files).map(([file,hash])=>[new URL(file,scope).href,hash]))
 const urls=[...checksums.keys()]
+function fileKey(href){
+  const url=new URL(href)
+  url.hash='';url.search=''
+  return url.pathname.endsWith('/')?url.href+'index.html':url.href
+}
 const request=url=>new Request(url,{cache:'reload',integrity:checksums.get(url)})
 const intact=async cache=>{
   const found=new Set((await cache.keys()).map(item=>item.url))
@@ -67,11 +74,9 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return
-  const url=new URL(event.request.url)
-  url.hash='';url.search=''
   // Only map known directory entry points. Never answer another game's
   // missing resources with the lobby or Grayford.
-  const key=url.pathname.endsWith('/')?url.href+'index.html':url.href
+  const key=fileKey(event.request.url)
   if(!checksums.has(key)){
     if(event.request.mode==='navigate'&&checksums.has(key+'/index.html')){
       const target=new URL(event.request.url)
@@ -96,6 +101,7 @@ self.addEventListener('message',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName)
     const complete=await intact(cache)||await archived().catch(()=>false)
-    event.source?.postMessage({type:'grayford-status',version,complete})
+    const stamp=pageStamps.get(fileKey(event.source.url))||version
+    event.source.postMessage({type:'grayford-status',version:stamp,complete})
   })())
 })
