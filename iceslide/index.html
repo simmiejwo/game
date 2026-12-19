@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263d85">
+<title>企鵝滑冰</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--sky:#293a87;--ink:#18295f;--snow:#f6ffff;--sun:#ffe69b;--edge:#142d65;--glow:#73f9ff;--gap:clamp(6px,1.6vmin,13px);--safe:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom))}
+body,button,a{margin:0;font:700 16px/1.38 "PingFang TC","Microsoft JhengHei",sans-serif;color:var(--snow)}
+body{background:var(--sky);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg{display:block;width:100%;height:100%}
+#assets{position:fixed;width:0;height:0;pointer-events:none}
+#scene{position:fixed;inset:0;pointer-events:none;z-index:-2}
+#scene:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 22%,#071d5408 57%,#03042f47)}
+main{--head:clamp(54px,9.6dvh,106px);--score:clamp(47px,8dvh,84px);--note:clamp(30px,5.2dvh,52px);--btn:clamp(44px,7.4dvh,69px);--rest:calc(var(--head) + var(--score) + var(--note) + var(--btn) * 2 + var(--gap) * 5 + var(--safe) + 29px);--side:min(calc(100vw - 24px),calc(100dvh - var(--rest)),720px);height:100vh;height:100dvh;padding:calc(env(safe-area-inset-top) + 7px) max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 16px) max(12px,env(safe-area-inset-left));margin:auto;display:grid;align-content:center;justify-content:center;align-items:stretch;gap:var(--gap);grid-template-columns:minmax(0,min(100%,720px));grid-template-rows:var(--head) var(--score) var(--side) var(--note) var(--btn) var(--btn);grid-template-areas:"mast" "score" "rink" "tip" "pad" "tools"}
+header,h1,#stats,#fish,nav,button,a,#tip,small,#meter{display:flex;align-items:center;justify-content:center}
+header{grid-area:mast;justify-content:space-between;gap:6px}
+#brand{height:104%;aspect-ratio:300/228;filter:drop-shadow(1px 4px 3px #080d3f57)}
+h1{margin:0 auto 0 0;white-space:nowrap;font-weight:900;line-height:1.32;letter-spacing:.07em;font-size:clamp(24px,7.2vmin,46px);color:var(--snow);text-shadow:0 3px 0 #4182bd,0 5px 0 #1c3164,0 6px 7px #19284cb8}
+button,a{cursor:pointer;touch-action:manipulation;border-radius:16px;min-height:44px;gap:.45em;background:linear-gradient(#fff,#acf0ff);border:2px solid var(--edge);box-shadow:inset 0 2px #f7ffff,0 3px #4a87c4,0 5px var(--edge);padding:5px 12px;font-size:clamp(15px,2.6vmin,20px);color:var(--ink);font-weight:800;transition:filter .12s,transform .1s;text-decoration:none}
+i{display:inline-flex;width:1.26em;height:1.26em;flex:none}
+button:focus-visible,a:focus-visible{outline:3px solid #ffcf54;outline-offset:3px}
+button:disabled{cursor:default;filter:saturate(.28);opacity:.68}
+@media(hover:hover){button:enabled:hover,a:hover{filter:brightness(1.08)}}
+button:not(:disabled):active,a:active{transform:translateY(3px);box-shadow:none}
+#menu{border:1.5px solid #b8eeff82;color:#e7ffff;background:#102e67c7;box-shadow:inset 0 2px #fff1;border-radius:25px;gap:.35em;padding:6px 14px;font-size:clamp(14px,2.5vmin,18px)}
+#stats{grid-area:score;position:relative;isolation:isolate;justify-content:stretch;background:linear-gradient(154deg,#263d85f5,#172d65fa);border:2px solid #a3e4ff;border-radius:18px;box-shadow:inset 0 2px #ffffff17,0 4px #1124506b,0 2px 14px #0d17484d;text-shadow:0 2px 2px #0d245788;line-height:1.24}
+#stats>div{width:33%;text-align:center;flex:1}
+#stats>div+div{border-left:1px solid #78bcec66}
+#stats strong{display:block;white-space:nowrap;font-size:clamp(16px,2.6vmin,24px);font-weight:800}
+#level{color:var(--sun)}
+#stats small{font-size:clamp(11px,1.77vmin,16px);color:#c9ecff;gap:.25em;margin-top:1px}
+#stats small i{color:#ffd578;width:1.08em;height:1.08em}
+#stats #fish{display:flex;gap:.15em;line-height:1}
+#snack{width:1.6em;height:1.28em}
+#meter{gap:3px;margin:5px auto 1px;width:min(79%,130px);height:clamp(7px,1.3vmin,12px)}
+#meter b{background:#0d1f50;box-shadow:inset 0 0 0 1px #5774a8;border-radius:20px;height:100%;flex:1}
+#meter .lit{background:linear-gradient(#fff9b3,#ffb235);box-shadow:0 0 6px #ffdc73a8}
+#rink{grid-area:rink;align-self:center;justify-self:center;position:relative;isolation:isolate;width:var(--side);height:var(--side);padding:clamp(9px,1.8vmin,18px);border-radius:6%;border:2px solid #15295f;background:linear-gradient(105deg,#78d1f4,#ebffff 22%,#b8efff 61%,#78c8f1);box-shadow:inset 0 4px white,inset 0 -3px #369dd5,0 5px #3c77bc,0 7px #183368,0 14px 22px #09194770}
+#rink:before{content:"";position:absolute;inset:1.2%;border:1px solid #c6faff;border-radius:5%;box-shadow:0 0 0 1px #81c3f0;pointer-events:none}
+#board{--n:5;position:relative;height:100%;border-radius:4%;background:linear-gradient(130deg,#b2f5f4 0%,#7ad7fb 56%,#50aecf);box-shadow:0 0 0 2px #2766ab;overflow:hidden;touch-action:none;cursor:pointer;container-type:size}
+#board:after{content:"";position:absolute;inset:0;box-shadow:inset 2px 3px 9px #0d739147;border-radius:4%;pointer-events:none}
+#board>*{pointer-events:none}
+#terrain{height:100%;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+.tile{position:relative;background:#fff2;box-shadow:inset 0 0 0 .55px #5098c244}
+.tile.even{background:#ffffff47}
+.tile.shine{background:linear-gradient(128deg,#fff3 38%,#fff6 38.5% 47%,#fff3 47.5% 52%,#fff5 52.5% 57%,#fff3 57.5%)}
+.tile.ice>svg{filter:drop-shadow(0 2px 1px #2361a840)}
+.tile .frost{position:absolute;width:35%;height:35%;inset:33%;color:#faffffb8;transform:rotate(20deg)}
+.tile span{display:block;position:absolute;inset:6%;filter:drop-shadow(0 3px 1px #37608d4a)}
+.tile span svg{transform:rotate(-13deg);animation:bob 2.6s ease-in-out infinite}
+.tile.flip span{transform:scaleX(-1)}
+.tile span:before{content:"";position:absolute;inset:16% 2%;border-radius:100%;background:radial-gradient(#ffffbcad,transparent 72%)}
+#trail,#fx{position:absolute;inset:0}
+#trail svg{overflow:visible}
+#penguin{position:absolute;width:calc(100% / var(--n));height:calc(100% / var(--n));top:0;left:0;z-index:2;will-change:transform}
+#penguin:before{content:"";position:absolute;background:#28579e64;left:14%;right:14%;top:79%;height:16%;border-radius:50%;filter:blur(1px)}
+#penguin i{display:block;width:100%;height:100%}
+#penguin svg{filter:drop-shadow(0 2px 1px #1e367a47)}
+#penguin.right svg{transform:scaleX(-1)}
+#fx i{position:absolute;width:calc(100% / var(--n));height:calc(100% / var(--n));color:#fff}
+#tip{grid-area:tip}
+#status{margin:6px 0 0;padding:4px 14px;background:#132862e8;border-radius:20px;color:#ecfaff;font-size:clamp(13px,2.46vmin,18px);text-align:center;white-space:nowrap}
+#status.info{color:#ffe88c}
+#arrows{grid-area:pad}
+#tools{grid-area:tools}
+nav{gap:clamp(6px,1.8vmin,14px)}
+nav button{flex:1;min-width:0;min-height:0;height:100%;white-space:nowrap}
+#arrows button{background:linear-gradient(#4fe2f9,#38a0e3);box-shadow:inset 0 2px #bdfdff,inset 0 -3px #3985d4,0 3px #2558a1,0 5px var(--edge);color:white}
+#arrows i{width:2em;height:2em;filter:drop-shadow(0 2px #2373b6)}
+#arrows button.blocked{background:linear-gradient(#6aafe0,#4375b7);color:#c5e3ff;box-shadow:inset 0 2px #a1d6f4,0 3px #2558a1,0 5px var(--edge)}
+#arrows button.suggest{background:linear-gradient(#ffe789,#f6a330);box-shadow:inset 0 2px #fff6bd,0 3px #bf5a2d,0 5px #69321d,0 0 12px #fff4a4;color:#703921}
+#arrows button.suggest i{filter:none}
+#up i{transform:rotate(-90deg)}
+#down i{transform:rotate(90deg)}
+#left i{transform:rotate(180deg)}
+#hint,button.primary{background:linear-gradient(#fff3a4,#ffc14b);box-shadow:inset 0 2px #fffbe0,0 3px #dc8231,0 5px var(--edge);color:#793d15}
+#retry{background:linear-gradient(#dbd5ff,#b1caff);box-shadow:inset 0 2px #fff,0 3px #797ccb,0 5px var(--edge)}
+#undo{background:linear-gradient(#dafffb,#88ebde);box-shadow:inset 0 2px #fff,0 3px #47aca7,0 5px var(--edge)}
+dialog{padding:20px 20px 25px;color:var(--ink);font-size:16px;max-width:min(94vw,430px);max-height:92dvh;border-radius:24px;background:linear-gradient(140deg,#f1ffff,#def5ff);border:3px solid var(--edge);box-shadow:0 6px #549bd5,0 14px 37px #02124480,inset 0 0 0 5px #acdff9;overflow-y:auto}
+dialog::backdrop{background:#071331c7}
+dialog h2{margin:0;text-align:center;font-size:24px;letter-spacing:.05em}
+dialog p{margin:10px 0;line-height:1.6}
+dialog small{font-size:14px;color:#395583;line-height:1.4;text-align:center}
+dialog nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+dialog button,dialog a{font-size:16px;min-height:44px;height:auto}
+dialog nav>:last-child,dialog nav>:nth-last-child(2):nth-child(odd){grid-column:1/-1}
+dialog .win{text-align:center;margin:8px 0;color:#07558a}
+.medals{display:flex;justify-content:center;gap:6px;height:48px}
+.medals svg{width:56px;filter:drop-shadow(0 2px #d28334)}
+.medals .dim{opacity:.3;filter:grayscale(100%)}
+@keyframes bob{0%,100%{transform:translateY(1%) rotate(-13deg)}50%{transform:translateY(-4%) rotate(-8deg)}}
+@media(max-width:390px){
+  #menu{font-size:13px;padding:4px 10px;min-height:40px}
+  header{gap:2px}
+  nav button{padding-inline:6px;gap:4px;border-radius:13px}
+  #stats{border-radius:13px}
+  h1{font-size:clamp(21px,7.1vw,26px)}
+  #stats strong{font-size:15px}
+  #brand{max-width:28%}
+  #status{font-size:13px;padding:3px 11px}
+  #meter{gap:2px}
+}
+@media(min-aspect-ratio:11/10) and (min-width:520px){
+  main{--aside:clamp(205px,34vw,405px);--sep:clamp(12px,3.7vw,58px);--side:min(calc(100dvh - var(--safe) - 40px),calc(100vw - var(--aside) - var(--sep) - 38px - env(safe-area-inset-left) - env(safe-area-inset-right)),790px);grid-template-columns:var(--side) var(--aside);grid-template-rows:minmax(0,1fr) clamp(52px,10dvh,82px) clamp(38px,7dvh,58px) clamp(43px,8.6dvh,70px) clamp(42px,8.4dvh,65px);grid-template-areas:"rink mast" "rink score" "rink tip" "rink pad" "rink tools";column-gap:var(--sep);max-height:910px;position:absolute;inset:0;margin:auto;padding-block:calc(max(18px,5dvh) + env(safe-area-inset-top)) calc(max(18px,6dvh) + env(safe-area-inset-bottom))}
+  header{flex-direction:column;justify-content:center;position:relative;gap:8px}
+  #brand{width:100%;max-width:90%;height:calc(100% - 80px);max-height:300px;aspect-ratio:auto}
+  h1{font-size:clamp(29px,min(5vw,6.8vh),58px);letter-spacing:.11em;margin:0 auto}
+  #menu{position:absolute;right:0;top:0}
+  #status{margin:0;white-space:normal}
+  #tools button{padding-inline:6px;gap:5px;font-size:clamp(14px,min(2vw,2.7vh),18px)}
+}
+@media(min-aspect-ratio:11/10) and (min-width:520px) and (max-height:580px){
+  main{padding-block:calc(5px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-bottom));row-gap:7px;grid-template-rows:minmax(0,1fr) 51px 34px 43px 42px}
+  #stats strong{font-size:15px}
+  #stats small{font-size:11px}
+  #stats small i,#tools i{display:none}
+  #meter{gap:2px}
+  #menu{min-height:37px;font-size:13px;padding:5px 9px}
+  #status{font-size:13px;padding:5px 8px}
+  #arrows button,#tools button{padding:4px;border-radius:12px}
+  #brand{height:calc(100% - 41px);max-width:70%}
+  #stats{border-radius:13px}
+  h1{font-size:clamp(20px,3.7vw,29px)}
+  header{gap:2px}
+}
+@media(min-aspect-ratio:11/10) and (min-width:520px) and (max-height:394px){
+  header{justify-content:flex-end;align-items:flex-start;gap:0}
+  #brand{max-width:44%;height:calc(100% - 28px);max-height:78px}
+  h1{margin:0;letter-spacing:.06em}
+}
+@media(max-width:681px) and (min-aspect-ratio:11/10){
+  #menu i,#tools i{display:none}
+  #stats small{font-size:10px;gap:1px}
+  #stats strong{font-size:14px}
+  #stats small i{display:none}
+  #meter{gap:1px}
+  #status{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<svg id="assets" width="0" height="0" aria-hidden="true"></svg>
+<div id="scene" aria-hidden="true"></div>
+<main>
+  <header>
+    <div id="brand" aria-hidden="true"></div>
+    <h1>企鵝滑冰</h1>
+    <button type="button" id="menu" aria-haspopup="dialog" aria-label="選單" title="玩法、音效與回大廳"><i data-icon="menu"></i>選單</button>
+  </header>
+  <section id="stats" aria-label="關卡進度">
+    <div><strong id="level">第 1 關</strong><small><i data-icon="trophy"></i>最佳 <b id="best">0</b> 關</small></div>
+    <div><strong id="steps">0 步</strong><small>最少 <b id="par">3</b> 步</small></div>
+    <div><strong id="fish"><i id="snack"></i><span id="caught">0 / 3</span></strong><div id="meter"></div></div>
+  </section>
+  <section id="rink" aria-label="冰湖">
+    <div id="board" role="group" aria-label="上下左右滑動，遇到冰塊或岸邊才會停下">
+      <div id="terrain"></div><div id="trail"></div><div id="penguin"><i></i></div><div id="fx" aria-hidden="true"></div>
+    </div>
+  </section>
+  <div id="tip"><p role="status" id="status"></p></div>
+  <nav id="arrows" aria-label="滑行方向">
+    <button id="left" data-d="3" aria-label="往左"><i data-icon="arrow"></i></button>
+    <button id="up" data-d="0" aria-label="往上"><i data-icon="arrow"></i></button>
+    <button id="down" data-d="2" aria-label="往下"><i data-icon="arrow"></i></button>
+    <button id="right" data-d="1" aria-label="往右"><i data-icon="arrow"></i></button>
+  </nav>
+  <nav id="tools" aria-label="遊戲操作">
+    <button id="undo"><i data-icon="undo"></i>復原</button>
+    <button id="hint"><i data-icon="hint"></i>提示</button>
+    <button id="retry"><i data-icon="retry"></i>重玩</button>
+  </nav>
+</main>
+<dialog id="panel" aria-labelledby="caption"></dialog>
+<script>
+(()=>{
+'use strict'
+function iceRules(){
+  // Directions go clockwise from up. Every slide stops at the last free cell.
+  const dx=[0,1,0,-1],dy=[-1,0,1,0]
+  const natural=n=>Number.isSafeInteger(n)&&n>=0
+  const all=map=>(1<<map.fish.length)-1
+  const shape=level=>{
+    const size=level<4?5:level<8?6:level<14?7:level<22?8:9
+    const count=level<3?3:Math.min(9,4+Math.floor((level-3)/4))
+    return {size,count,goal:Math.min(20,level+3)}
+  }
+  function random(seed){
+    let s=seed>>>0
+    return n=>{
+      s=(Math.imul(s,1664525)+1013904223)>>>0
+      return Math.floor(n*s/4294967296)
+    }
+  }
+  function shuffle(a,rand){
+    for(let i=a.length-1;i>0;i--){
+      const j=rand(i+1)
+      ;[a[i],a[j]]=[a[j],a[i]]
+    }
+    return a
+  }
+  function ray(map,i,d){
+    const n=map.size,path=[]
+    for(let x=i%n+dx[d],y=Math.floor(i/n)+dy[d];x>=0&&x<n&&y>=0&&y<n;x+=dx[d],y+=dy[d]){
+      const p=x+y*n
+      if(map.ice.includes(p))break
+      path.push(p)
+    }
+    return path
+  }
+  // A solution from the starting position alone isn't enough. Verify that
+  // every reachable stop leads back to the start before placing any fish.
+  // A player can then always reach every remaining fish, even after a detour.
+  function graph(map){
+    const {origin}=map,out=[],back=[],walk=[origin],spots=new Set()
+    back[origin]=[]
+    for(const i of walk){
+      out[i]=dx.map((_,d)=>{
+        const path=ray(map,i,d)
+        if(!path.length)return null
+        const end=path.at(-1)
+        if(!back[end]){back[end]=[];walk.push(end)}
+        back[end].push(i)
+        for(const p of path)spots.add(p)
+        return {end,path}
+      })
+    }
+    const returning=new Set([origin])
+    for(const i of returning)for(const prev of back[i])returning.add(prev)
+    spots.delete(origin)
+    if(returning.size!==walk.length)return null
+    return {out,walk,spots}
+  }
+  // Breadth-first search across landing positions and fish still in the
+  // water. Each edge can pick up more than one fish on its way to the wall.
+  function route(map,position=map.origin,mask=all(map),g=graph(map)){
+    if(!g||!g.out[position])return null
+    const catchAt=[]
+    map.fish.forEach((p,k)=>catchAt[p]=1<<k)
+    for(const i of g.walk)for(const edge of g.out[i])if(edge){
+      edge.take=edge.path.reduce((bits,p)=>bits|(catchAt[p]||0),0)
+    }
+    const n=map.size*map.size,root=position+mask*n
+    const via=new Int32Array((1<<map.fish.length)*n).fill(-1)
+    const queue=[root]
+    via[root]=0
+    for(let node of queue){
+      if(node<n){
+        const path=[]
+        while(node!==root){
+          path.push(via[node]&3)
+          node=via[node]>>>2
+        }
+        return path.reverse()
+      }
+      const edges=g.out[node%n],remaining=Math.floor(node/n)
+      for(let d=0;d<4;d++){
+        const e=edges[d]
+        if(!e)continue
+        const id=e.end+n*(remaining&~e.take)
+        if(via[id]<0){via[id]=node*4+d;queue.push(id)}
+      }
+    }
+    return null
+  }
+  function generate(level,seed){
+    const rand=random(seed+Math.imul(level,0x9e3779b9))
+    if(level===1){
+      // The first fish is always on the first rightward slide.
+      const map={size:5,origin:20,ice:[6,7,12,17,18],fish:[21+rand(3),4+5*(1+rand(3)),1+rand(3)]}
+      return {...map,par:3}
+    }
+    const {size:n,count,goal}=shape(level)
+    const corners=[0,n-1,n*n-n,n*n-1]
+    const cells=Array.from({length:n*n},(_,p)=>p).filter(p=>!corners.includes(p))
+    const origin=corners[rand(4)]
+    let best=null
+    for(let test=0;test<90;test++){
+      const ice=shuffle(cells,rand).slice(0,Math.floor(n*n*.14)+rand(n-2))
+      const map={size:n,origin,ice}
+      const g=graph(map)
+      if(!g||g.spots.size<count+2||g.walk.length<5)continue
+      map.fish=shuffle([...g.spots],rand).slice(0,count)
+      map.par=route(map,origin,all(map),g).length
+      if(map.par>=goal)return map
+      if(!best||best.par<map.par)best=map
+    }
+    if(best)return best
+    // Even an unlucky seed has a verified playable fallback. A ring of
+    // open perimeter cells connects the corners around the central floe.
+    const inside=cells.filter(p=>p%n>0&&p%n<n-1&&p>=n&&p<n*n-n)
+    const ring=cells.filter(p=>!inside.includes(p))
+    const map={size:n,origin,ice:inside,fish:shuffle(ring,rand).slice(0,count)}
+    map.par=route(map).length
+    return map
+  }
+  function start(level,seed,best=0,sound=false){
+    const map=generate(level,seed)
+    return {format:1,level,best,sound,map,position:map.origin,mask:all(map),moves:0,phase:'play',history:[],hints:0}
+  }
+  function retry(s){
+    s.position=s.map.origin;s.mask=all(s.map);s.phase='play'
+    s.history=[];s.moves=0;s.hints=0
+  }
+  function play(s,d){
+    if(s.phase!=='play'||!natural(d)||d>3)return null
+    const path=ray(s.map,s.position,d)
+    if(!path.length)return null
+    const eaten=[]
+    for(const p of path){
+      const k=s.map.fish.indexOf(p)
+      if(k>=0&&s.mask&(1<<k)){s.mask^=1<<k;eaten.push(p)}
+    }
+    s.history.push(d);s.position=path.at(-1);s.moves++
+    if(!s.mask){
+      s.phase='win'
+      s.best=Math.max(s.best,s.level)
+    }
+    return {path,eaten}
+  }
+  function undo(s){
+    if(!s.history.length)return false
+    const old=s.history.slice(0,-1),hints=s.hints
+    retry(s)
+    for(const d of old)play(s,d)
+    s.hints=hints
+    return true
+  }
+  function hint(s){
+    if(s.phase!=='play')return null
+    return route(s.map,s.position,s.mask)[0]
+  }
+  function remaining(s){
+    let left=0
+    for(let x=s.mask;x;x>>>=1)left+=x&1
+    return left
+  }
+  function restore(text){
+    try{
+      const s=JSON.parse(text)
+      if(s.format!==1||!natural(s.level)||s.level<1||!natural(s.best)||s.best<s.level-1||
+        !natural(s.moves)||!natural(s.hints)||typeof s.sound!=='boolean'||
+        !Array.isArray(s.history)||s.history.length!==s.moves)return null
+      const {size,count}=shape(s.level),m=s.map
+      const valid=p=>natural(p)&&p<size*size
+      if(m.size!==size||!Array.isArray(m.ice)||!Array.isArray(m.fish)||m.fish.length!==count||
+        ![m.origin,...m.ice,...m.fish].every(valid)||new Set([m.origin,...m.ice,...m.fish]).size!==1+m.ice.length+count||
+        !natural(m.par)||!m.par||route(m)?.length!==m.par)return null
+      const check={...s}
+      retry(check)
+      for(const d of s.history)if(!play(check,d))return null
+      if(check.position!==s.position||check.mask!==s.mask||check.phase!==s.phase||check.best!==s.best)return null
+      return s
+    }catch{return null}
+  }
+  return {ray,graph,route,shape,generate,start,play,undo,hint,retry,remaining,restore,dx,dy}
+}
+function iceArt(){
+  const defs=`<defs>
+    <linearGradient id="navy" x2=".38" y2="1"><stop stop-color="#445083"/><stop offset=".52" stop-color="#243662"/><stop offset="1" stop-color="#182749"/></linearGradient>
+    <linearGradient id="flame" x2=".42" y2="1"><stop stop-color="#fff578"/><stop offset=".55" stop-color="#ffba3e"/><stop offset="1" stop-color="#f26c28"/></linearGradient>
+    <radialGradient id="cream" cx=".35" cy=".3" r=".72"><stop stop-color="#fffdf4"/><stop offset=".77" stop-color="#f7fbff"/><stop offset="1" stop-color="#c9dff1"/></radialGradient>
+    <linearGradient id="red" x2=".13" y2="1"><stop stop-color="#ffb27d"/><stop offset=".39" stop-color="#ff6655"/><stop offset="1" stop-color="#bf304d"/></linearGradient>
+    <linearGradient id="cyan" x2=".4" y2="1"><stop stop-color="#b6f7ff"/><stop offset=".5" stop-color="#64d8f4"/><stop offset="1" stop-color="#4a8ad5"/></linearGradient>
+    <linearGradient id="brick" x2=".75" y2="1"><stop stop-color="#90defc"/><stop offset=".49" stop-color="#4c9cdd"/><stop offset="1" stop-color="#4064b1"/></linearGradient>
+    <g id="iceFish" stroke="#9e3921" stroke-width="5" stroke-linejoin="round">
+      <path d="M64 42Q93 8 90 34L88 47Q102 80 79 68L61 56Z" fill="url(#flame)"/>
+      <path d="M33 31Q44 8 57 18L56 34M35 65Q51 89 53 62" fill="#ff9332"/>
+      <path d="M74 49C57 15 20 22 10 46Q7 50 12 55C31 80 60 70 74 49Z" fill="#ff8435"/>
+      <path d="M13 49Q29 76 60 58Q64 56 69 49Q60 63 45 63Q22 63 13 49Z" fill="#ffda70" stroke="none"/>
+      <path d="M15 48Q26 28 45 33M47 43L58 39L52 49" stroke="#ffda70" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <circle cx="29" cy="45" r="8" fill="#552235" stroke="#fff8df" stroke-width="3"/>
+      <circle cx="27" cy="43" r="2" fill="white" stroke="none"/>
+      <path d="M19 52Q22 56 25 53" stroke-width="2.5" fill="none"/>
+    </g>
+    <g id="iceBlock" stroke-linejoin="round">
+      <path d="M9 15L20 6H80L94 18V80L85 93H18L6 80V20Z" fill="#3169ae" stroke="#265393" stroke-width="5"/>
+      <path d="M7 33L26 7H74L92 34V72L82 84H20L7 70Z" fill="url(#brick)"/>
+      <path d="M10 36L28 70L20 84L7 71ZM28 70L82 84L62 87L20 84ZM28 70L47 28L77 33Z" fill="#9fdfff" opacity=".4"/>
+      <path d="M50 70L90 29L93 71L81 83L65 77Z" fill="#3768c1" opacity=".68"/>
+      <path d="M8 51L9 25L22 10H69L83 17L20 29L17 61Z" fill="#d3f9ff" opacity=".72"/>
+      <path d="M9 40L6 22Q5 5 23 5H77Q95 6 94 23Q94 47 85 41C79 36 86 27 78 26Q71 26 69 37Q66 47 60 42Q55 40 55 29Q53 23 42 27C31 36 28 20 21 31L18 40Q13 50 9 40Z" fill="#dcf9ff" stroke="#477dbc" stroke-width="2.7"/>
+      <path d="M9 29L9 21Q9 7 24 8H74L83 11L58 15L37 21L23 16L19 24Z" fill="white"/>
+      <path d="M64 62L69 67L63 73M75 56L68 67M69 67L79 72M28 50L25 63L29 68" fill="none" stroke="#b5eaff" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="puffin" stroke="#182547" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.7">
+      <path d="M64 55Q71 41 89 51L97 48Q97 59 83 59L71 72Z" fill="url(#red)"/>
+      <path d="M89 51L91 57M82 51L83 58" fill="none" stroke="#ffda77" stroke-width="3"/>
+      <path d="M24 51C15 57 3 71 6 77Q15 82 29 67M69 64C88 79 95 43 88 45Q84 45 67 50Z" fill="url(#navy)"/>
+      <path d="M21 45Q18 26 31 13Q37 8 43 8L39 4Q50 2 55 8L60 5L61 9C80 15 85 34 78 51Q88 97 44 93Q6 92 21 45Z" fill="url(#navy)"/>
+      <path d="M27 30Q31 19 40 17" stroke="#7184ae" fill="none" stroke-width="3"/>
+      <path d="M48 33C39 13 21 28 22 41Q23 54 45 55Q76 57 75 40C73 20 57 20 48 33Z" fill="url(#cream)" stroke="none"/>
+      <path d="M28 63Q23 82 45 86Q74 89 69 67Q65 53 47 54Q35 53 28 63Z" fill="url(#cream)" stroke="none"/>
+      <g fill="#182547" stroke="none">
+        <ellipse cx="33" cy="38" rx="4.5" ry="6"/><ellipse cx="61" cy="38" rx="4.5" ry="6"/>
+        <circle cx="32" cy="36" r="1.7" fill="#fff"/><circle cx="60" cy="36" r="1.7" fill="#fff"/>
+        <ellipse cx="28" cy="45" rx="5" ry="2.8" fill="#ff9e8f"/><ellipse cx="66" cy="45" rx="5" ry="2.8" fill="#ff9e8f"/>
+      </g>
+      <path d="M40 43Q47 35 54 43Q47 54 40 43Z" fill="url(#flame)" stroke="#773933" stroke-width="2.2"/>
+      <path d="M24 50Q45 59 74 49C83 48 81 59 73 61Q46 69 22 61C16 59 16 50 24 50Z" fill="url(#red)" stroke-width="3"/>
+      <path d="M22 54Q33 59 46 58" stroke="#ffbd93" stroke-width="2.3" fill="none"/>
+      <path d="M61 54Q66 66 55 76L67 79Q76 66 73 54Z" fill="url(#red)" stroke-width="2.6"/>
+      <path d="M61 70L69 72M60 74L67 76" stroke="#ffdd78" stroke-width="2.5" fill="none"/>
+      <path d="M42 89Q32 79 24 84Q11 97 32 96Q40 96 42 89ZM60 90Q66 83 76 82Q91 92 72 95Q61 97 60 90Z" fill="url(#flame)" stroke-width="3.2"/>
+    </g>
+    <path id="starIce" d="M0-11Q2-2 8 0Q2 1 0 11Q-2 1-8 0Q-2-2 0-11Z" fill="#fff9bb"/>
+    <path id="flakeArm" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" d="M0 0V-18M-5-14L0-9L5-14"/>
+    <g id="flakeIce">${[0,60,120,180,240,300].map(a=>'<use href="#flakeArm" transform="rotate('+a+')"/>').join('')}</g>
+  </defs>`
+  const sticker=`<g stroke-linejoin="round">
+    <path d="M39 170L109 151L234 152L271 168L259 203L198 219L76 207L50 196Z" fill="url(#cyan)" stroke="#173e74" stroke-width="6"/>
+    <path d="M55 179L105 188L118 210L76 206Z" fill="#fff" opacity=".48"/>
+    <path d="M181 194L209 184L196 218L158 215Z" fill="#2d7ccf" opacity=".48"/>
+    <path d="M218 184L259 178L249 201L223 209Z" fill="#c6f6ff"/>
+    <path d="M41 163L122 146L228 149L268 160Q284 168 269 177L193 197L81 184L42 176Q29 170 41 163Z" fill="#e5fbff" stroke="#214778" stroke-width="4"/>
+    <path d="M49 169L117 152L238 161L256 170L187 187L84 179Z" fill="#a0ecff"/>
+    <ellipse cx="161" cy="169" rx="76" ry="11" fill="#4a8fcc" opacity=".5"/>
+    <g transform="translate(171 84) rotate(12) scale(1.76) translate(-50 -50)"><use href="#puffin"/></g>
+    <g transform="translate(50 88) rotate(-27) scale(-.87 .87) translate(-50 -50)"><use href="#iceFish"/></g>
+    <g color="#bcf7ff"><use href="#flakeIce" x="82" y="25"/><use href="#flakeIce" x="274" y="125"/></g>
+    <g fill="#eeffff"><circle cx="258" cy="52" r="6"/><circle cx="31" cy="139" r="5"/><circle cx="244" cy="209" r="5"/><path d="M64 151Q25 151 29 160Q32 168 64 151ZM61 147Q40 136 46 131Q53 124 61 147Z"/></g>
+    <use href="#starIce" transform="translate(65 117) scale(1.45)"/><use href="#starIce" transform="translate(240 19) scale(1.5)"/><use href="#starIce" x="20" y="52"/>
+  </g>`
+  const cover=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 228">${defs}${sticker}</svg>`
+  const stars=Array.from({length:87},(_,i)=>`<circle cx="${i*227%1480}" cy="${(i*i*11+91*i+12)%490}" r="${.9+(i%3)*.73}" opacity="${[.35,.5,.8,.92][i%4]}"/>`).join('')
+  const scene=`<svg id="sky" viewBox="0 0 1480 975" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="skyWash" x2="0" y2="1">
+        <stop stop-color="#141947"/><stop offset=".35" stop-color="#29509d"/><stop offset=".52" stop-color="#b38ddd"/><stop offset=".61" stop-color="#ffc895"/><stop offset=".83" stop-color="#6589c0"/><stop offset="1" stop-color="#244394"/>
+      </linearGradient>
+      <linearGradient id="glowIce" x2="0" y2="1">
+        <stop stop-color="#6df9cb" stop-opacity="0"/><stop offset=".72" stop-color="#6df9cb" stop-opacity=".47"/><stop offset="1" stop-color="#acfff7" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="waterIce" x2=".2" y2="1">
+        <stop stop-color="#f9b7b5"/><stop offset=".22" stop-color="#817ec5"/><stop offset="1" stop-color="#253b8d"/>
+      </linearGradient>
+      <g id="ridge">
+        <path d="M-55 622L27 409L62 381L115 417L194 315L239 360L260 358L364 459L486 391L552 454L629 505L766 525L810 654Z" fill="#605da5"/>
+        <path d="M195 315L239 360L260 358L368 482L298 459L238 407L224 451Z" fill="#bca6d7"/>
+        <path d="M49 505L195 315L147 439L167 412L120 527L76 514L3 565Z" fill="#444583"/>
+        <path d="M-45 548L27 409L62 381L153 462L70 424L56 431L41 422L25 457Z" fill="#d1d9f8"/>
+        <path d="M111 424L194 315L240 360L260 358L316 409L266 397L245 388L229 387L207 369L189 384L180 359L149 407L145 398Z" fill="#ffdfcc"/>
+        <path d="M113 422L194 315L181 359L151 403L147 398Z" fill="#fff9de"/>
+        <path d="M-30 612L68 543L119 556L269 476L349 494L485 592L660 642H-30Z" fill="#394a8d"/>
+        <path d="M182 529L268 476L326 490L282 494L253 510L235 504Z" fill="#a497d0"/>
+      </g>
+      <g id="floes"><path d="M-20 852L136 799L296 821L412 909L474 906L696 996H-20Z" fill="#77bdf0"/><path d="M-20 822L143 786L279 808L419 888L501 899L628 932L738 1001H487L240 931L-40 898Z" fill="#bfedff"/><path d="M-20 823L100 792L267 808L170 833L76 820ZM225 897L414 921L307 944Z" fill="#f9ffff"/><path d="M10 828L83 868L161 856L301 895L472 971L0 1000Z" fill="#deedff"/></g>
+    </defs>
+    <rect width="1480" height="975" fill="url(#skyWash)"/>
+    <path d="M-48-100H1480V180C991-76 750 300 462 224Q122 149-48 394Z" fill="url(#glowIce)"/>
+    <path d="M-48-10C360-141 503 162 731 56S1274 221 1592-5V363Q1267 152 880 281Q568 385 308 226Q117 110-52 247Z" fill="url(#glowIce)"/>
+    <path d="M-93 243C225 169 386 297 645 251S1147 31 1546 230" stroke="#a6fefa" stroke-width="4" opacity=".17" fill="none"/>
+    <g fill="white">${stars}</g>
+    <path d="M1201 89Q1150 198 1283 171C1208 259 1105 135 1201 89Z" fill="#fff6c9"/>
+    <g opacity=".9"><use href="#starIce" x="102" y="236"/><use href="#starIce" x="1085" y="286"/><use href="#starIce" x="701" y="44"/><use href="#starIce" x="1307" y="111"/></g>
+    <use href="#ridge"/><use href="#ridge" transform="translate(1480 140) scale(-1 .8)"/>
+    <rect y="620" width="1480" height="366" fill="url(#waterIce)"/>
+    <path d="M11 657H167M4 724H116M55 739H308M1168 649H1444M1307 716H1543M1179 759H1289M898 654H1223M997 879H1257M238 764H590M353 662H719" fill="none" stroke="#f8e8e7" stroke-width="8" stroke-linecap="round" opacity=".52"/>
+    <use href="#floes"/><use href="#floes" transform="translate(1480 63) scale(-1 1)"/>
+    <path d="M1190 765L1296 753L1421 769L1393 796L1263 798L1190 780Z" fill="#8bbcf1"/><path d="M1190 765L1296 753L1421 769L1263 783Z" fill="#e4f8f9"/>
+  </svg>`
+  const paths={
+    hint:'M8 16C8 14 5 13 5 8a7 7 0 0 1 14 0c0 5-3 6-3 8ZM10 20H14M11 23h2M10 9l2 2 2-2',
+    menu:'M3 5H21M3 12H21M3 19H21',
+    retry:'M4 4V10H10M4 10A9 9 0 1 1 5 17',
+    undo:'M8 4L2 10L8 16M3 10Q19 6 21 20',
+    arrow:'M4 12H20M13 5L20 12L13 19',
+    steps:'M6 3Q0 7 5 13H10Q11 3 6 3ZM6 16L7 19H10V16M17 6Q12 6 14 16H20Q24 8 17 6ZM14 19V22H18L19 19M16 9Q18 9 18 12',
+    trophy:'M7 3H17V9Q17 15 12 16Q7 15 7 9ZM7 5H3Q3 11 7 11M17 5H21Q21 11 17 11M12 16V21M7 21H17'
+  }
+  const icon=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  const piece=id=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${id}"/></svg>`
+  return {defs,cover,scene,sticker,icon,piece}
+}
+const R=iceRules(),A=iceArt()
+const $=id=>document.getElementById(id),grid=$('board'),hero=$('penguin'),panel=$('panel')
+const params=new URLSearchParams(location.search)
+const seat=params.get('slot')==='2'?2:1
+const source=document.querySelector('link[rel=home]')?.href||(params.get('lobby')==='1'?'../../index.html':'')
+const home=source?new URL(source,location.href):null
+if(home&&seat===2)home.searchParams.set('slot','2')
+const key='iceslide.run.v1'+(seat===2?'.2':'')
+const ids=['up','right','down','left'],names=['上','右','下','左']
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+const seed=()=>Math.floor(Math.random()*4294967296)
+let s,broken=false,saved=true,audio,gesture,tip=-1,timer,arrival,slide,lastMap
+try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null){s=R.restore(raw);broken=!s}
+}catch{saved=false}
+s??=R.start(1,seed())
+function save(){
+  if(broken)return
+  try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+}
+function notes(...freqs){
+  if(!s.sound)return
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    freqs.forEach((f,i)=>{
+      const t=audio.currentTime+i*.078,osc=audio.createOscillator(),vol=audio.createGain()
+      osc.frequency.value=f
+      vol.gain.setValueAtTime(.0001,t)
+      vol.gain.exponentialRampToValueAtTime(.056,t+.012)
+      vol.gain.exponentialRampToValueAtTime(.0001,t+.32)
+      osc.connect(vol).connect(audio.destination)
+      osc.start(t);osc.stop(t+.34)
+    })
+  }catch{}
+}
+$('assets').innerHTML=A.defs
+$('scene').innerHTML=A.scene
+$('brand').innerHTML='<svg viewBox="0 0 300 228">'+A.sticker+'</svg>'
+$('snack').innerHTML=A.piece('iceFish')
+hero.firstChild.innerHTML=A.piece('puffin')
+for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=A.icon(el.dataset.icon)
+function say(text,active=false,delay=0){
+  clearTimeout(timer)
+  $('status').textContent=text
+  $('status').className=active?'info':''
+  if(delay)timer=setTimeout(instruct,delay)
+}
+function instruct(){
+  if(broken||!saved)return say('暫時無法存檔，請查看選單',true)
+  if(s.phase==='win')return say('小魚都吃光了！',true)
+  if(tip>=0)return say('往'+names[tip]+'滑，或點亮起的箭頭',true)
+  if(!s.moves&&s.level===1)return say('往右滑，或點右箭頭吃小魚',true)
+  if(s.moves===1&&s.level===1)return say('滑到岸邊或冰塊才會停下')
+  say(s.moves?'還有 '+R.remaining(s)+' 條小魚，往哪裡滑？':'滑動冰面，把小魚都吃掉')
+}
+function layout(){
+  const {size:n,ice}=s.map
+  grid.style.setProperty('--n',n)
+  $('terrain').replaceChildren(...Array.from({length:n*n},(_,p)=>{
+    const tile=document.createElement('div')
+    tile.className='tile'
+    if(ice.includes(p)){
+      tile.classList.add('ice');tile.innerHTML=A.piece('iceBlock')
+    }else{
+      if(!((p%n+Math.floor(p/n))%2))tile.classList.add('even')
+      if((p*29+s.level)%9===3)tile.classList.add('shine')
+      if((p*11+s.level)%13===6)tile.innerHTML='<i class="frost"><svg viewBox="-22 -22 44 44"><use href="#flakeIce"/></svg></i>'
+    }
+    return tile
+  }))
+  $('meter').innerHTML='<b></b>'.repeat(s.map.fish.length)
+  lastMap=s.map
+}
+function at(p){
+  const n=s.map.size
+  return 'translate('+(p%n*100)+'%,'+(Math.floor(p/n)*100)+'%)'
+}
+function refresh(){
+  if(s.map!==lastMap)layout()
+  $('level').textContent='第 '+s.level+' 關'
+  $('best').textContent=s.best
+  $('steps').textContent=s.moves+' 步'
+  $('par').textContent=s.map.par
+  const total=s.map.fish.length,have=total-R.remaining(s)
+  $('caught').textContent=have+' / '+total
+  $('fish').setAttribute('aria-label','已吃 '+have+' 條，共 '+total+' 條')
+  $('undo').disabled=!s.moves
+  $('hint').disabled=s.phase==='win'
+  for(const [k,p] of s.map.fish.entries()){
+    const tile=$('terrain').children[p],visible=!!(s.mask&(1<<k))
+    $('meter').children[k].classList.toggle('lit',k<have)
+    tile.classList.toggle('flip',(k%2)===1)
+    let fish=tile.querySelector('span')
+    if(visible&&!fish){
+      fish=document.createElement('span')
+      fish.innerHTML=A.piece('iceFish')
+      fish.firstChild.style.animationDelay=(-k*.47)+'s'
+      tile.append(fish)
+    }else if(!visible&&fish)fish.remove()
+  }
+  hero.style.transform=at(s.position)
+  for(const d of s.history.slice().reverse())if(d===1||d===3){hero.classList.toggle('right',d===1);break}
+  if(!s.history.length)hero.classList.add('right')
+  showTip(-1)
+}
+function showTip(d){
+  tip=d
+  $('trail').replaceChildren()
+  ids.forEach((id,k)=>{
+    $(id).classList.toggle('suggest',d===k)
+    $(id).classList.toggle('blocked',!R.ray(s.map,s.position,k).length)
+  })
+  if(d>=0){
+    const n=s.map.size
+    const point=i=>[(i%n+.5)*100,(Math.floor(i/n)+.5)*100]
+    const [x,y]=point(s.position),path=R.ray(s.map,s.position,d)
+    const length=path.length*100
+    $('trail').innerHTML=`<svg viewBox="0 0 ${100*n} ${100*n}" aria-hidden="true"><g transform="translate(${x} ${y}) rotate(${90*(d-1)})">
+      <path d="M40 0H${length-12}" fill="none" stroke="#f5ffff" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+      <path d="M40 0H${length-12}" fill="none" stroke="#246498" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15"/>
+      <path d="M${length-26}-19l32 19-32 19Z" fill="#ffdc45" stroke="#463555" stroke-width="5" stroke-linejoin="round"/>
+    </g></svg>`
+  }
+  instruct()
+}
+function stopMotion(){
+  slide?.cancel()
+  clearTimeout(arrival)
+  $('fx').replaceChildren()
+}
+function move(d){
+  if(s.phase!=='play'||panel.open)return
+  const from=s.position
+  const result=R.play(s,d)
+  if(!result){
+    notes(185)
+    if(!quiet.matches)hero.firstChild.animate([{transform:'none'},{transform:'translate('+R.dx[d]*8+'%,'+R.dy[d]*8+'%)'},{transform:'none'}],{duration:180})
+    say('這邊過不去，換個方向吧',true,1100)
+    return
+  }
+  stopMotion();save();refresh()
+  const {path,eaten}=result,ms=quiet.matches?0:104+path.length*57
+  if(ms){
+    slide=hero.animate([{transform:at(from)},{transform:at(s.position)}],{duration:ms,easing:'cubic-bezier(.19,.68,.48,1)'})
+    for(const p of eaten){
+      const dust=document.createElement('i')
+      dust.innerHTML='<svg viewBox="-35 -35 70 70"><use href="#starIce" transform="scale(2.65)"/><use href="#starIce" x="-24" y="-22"/><use href="#starIce" x="24" y="16"/></svg>'
+      $('fx').append(dust)
+      dust.animate([{transform:at(p)+' scale(.7)',opacity:0},{transform:at(p)+' scale(1.2)',opacity:1,offset:.4},{transform:at(p)+' translateY(-40%) scale(.6)',opacity:0}],
+        {duration:320,delay:ms*path.indexOf(p)/path.length,fill:'both'}).onfinish=()=>dust.remove()
+    }
+  }
+  if(s.phase==='win'){
+    notes(523,659,784,1047)
+    arrival=setTimeout(win,ms?ms+290:0)
+  }else if(eaten.length){
+    notes(...(eaten.length>1?[523,659,880]:[659,880]))
+    if(!saved||broken)return
+    if(eaten.length>1)say('一次吃到 '+eaten.length+' 條！',true,1200)
+    else if(s.level===1&&s.moves===1)say('接著往上滑，去找下一條魚',true,1800)
+  }else notes(440)
+}
+function suggest(){
+  if(s.phase!=='play')return
+  const d=R.hint(s)
+  if(tip!==d){s.hints++;save()}
+  notes(659,784);showTip(d)
+}
+function undo(){
+  if(!R.undo(s))return
+  stopMotion();save();refresh();notes(440,330)
+}
+function openDialog(title,body,actions){
+  gesture=null
+  panel.innerHTML='<h2 id="caption">'+title+'</h2>'+body+'<nav></nav>'
+  for(const [id,label,action,bright] of actions){
+    if(id==='home'&&!home)continue
+    const item=document.createElement(id==='home'?'a':'button')
+    item.id=id;item.textContent=label
+    if(bright)item.classList.add('primary')
+    if(id==='home')item.href=home.href
+    else item.onclick=action
+    panel.querySelector('nav').append(item)
+  }
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}
+function resume(){
+  panel.close()
+  if(s.phase==='win')win()
+}
+const again=['resume','繼續玩',resume,true],lobby=['home','回大廳']
+function restart(level=s.level,shuffle=false){
+  if(shuffle){
+    let fresh
+    for(let i=0;i<6;i++){
+      fresh=R.start(level,seed(),s.best,s.sound)
+      if(JSON.stringify(s.map)!==JSON.stringify(fresh.map))break
+    }
+    s=fresh
+  }else R.retry(s)
+  panel.close();stopMotion();save();refresh()
+}
+function confirm(title,body,act){
+  openDialog(title,'<p>'+body+'</p>',[['cancel','取消',resume],['confirm','確定',act,true]])
+}
+function retry(){
+  if(!s.moves&&!s.hints){say('已經在起點了',true,1100);return}
+  confirm('重玩這關？','冰塊和小魚會回到原位，步數和提示次數會重新計算。',()=>restart())
+}
+function menu(){
+  if(s.phase==='win'){win();return}
+  const warning=broken?'讀不到之前的紀錄，暫玩不會覆蓋舊檔。選「從頭開始」可重建這份存檔。':saved?'存檔 '+seat+' · 自動保存在這台裝置':'無法儲存，關閉後進度會遺失。'
+  openDialog('企鵝滑冰',
+    '<p>滑動冰面、點箭頭或按方向鍵。企鵝會一直滑到岸邊或深藍冰塊，吃掉沿路所有小魚。</p><p>吃光就過關。和「最少」一樣省步加一星，沒用提示再加一星。復原可以重走。</p><small>'+warning+'</small>',[
+    ['sound','音效 '+(s.sound?'開':'關'),()=>{
+      s.sound=!s.sound;save();notes(523,784)
+      $('sound').textContent='音效 '+(s.sound?'開':'關')
+    }],
+    ['shuffle','換冰湖',()=>confirm('換一座冰湖？','同一關換新排列，重新計算這一盤的步數。',()=>restart(s.level,true))],
+    ['reset','從頭開始',()=>confirm('回第一關？','只取代存檔 '+seat+' 的這盤，保留最佳紀錄與音效設定。',()=>{broken=false;restart(1,true)})],
+    lobby,again])
+}
+function win(){
+  clearTimeout(arrival)
+  const stars=1+Number(s.moves===s.map.par)+Number(!s.hints)
+  const medals=[1,2,3].map(i=>'<svg class="'+(i<=stars?'':'dim')+'" viewBox="-26 -26 52 52" aria-hidden="true"><path fill="url(#flame)" stroke="#b96a24" stroke-width="2.4" stroke-linejoin="round" d="M0-23L7-8L24-6L12 6L15 22L0 14L-15 22L-12 6L-24-6L-7-8Z"/></svg>').join('')
+  openDialog('第 '+s.level+' 關完成！',
+    '<div class="medals" aria-label="'+stars+' 顆星">'+medals+'</div><p class="win">吃到 '+s.map.fish.length+' 條小魚 · '+s.moves+' 步<br>最少 '+s.map.par+' 步 · 提示 '+s.hints+' 次</p>',
+    [['again','再玩這關',()=>restart()],lobby,['next','前往第 '+(s.level+1)+' 關',()=>restart(s.level+1,true),true]])
+}
+panel.oncancel=e=>{if(s.phase==='win')e.preventDefault()}
+ids.forEach((id,d)=>$(id).onclick=()=>move(d))
+$('undo').onclick=undo
+$('hint').onclick=suggest
+$('retry').onclick=retry
+$('menu').onclick=menu
+grid.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||panel.open)return
+  grid.setPointerCapture(e.pointerId)
+  gesture={x:e.clientX,y:e.clientY,id:e.pointerId}
+})
+grid.addEventListener('pointercancel',()=>{gesture=null})
+grid.addEventListener('lostpointercapture',()=>{gesture=null})
+grid.addEventListener('pointerup',e=>{
+  if(!gesture||e.pointerId!==gesture.id)return
+  let x=e.clientX-gesture.x,y=e.clientY-gesture.y
+  gesture=null
+  if(Math.hypot(x,y)<14){
+    const rect=grid.getBoundingClientRect(),n=s.map.size
+    const col=Math.floor(n*(e.clientX-rect.left)/rect.width),row=Math.floor(n*(e.clientY-rect.top)/rect.height)
+    x=col-s.position%n;y=row-Math.floor(s.position/n)
+    if(x&&y){say('往上下左右滑，或直接點箭頭',true,1200);return}
+    if(!x&&!y){if(tip>=0)move(tip);else say('往想去的方向滑一下',true,1200);return}
+  }
+  move(Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0))
+})
+addEventListener('keydown',e=>{
+  if(panel.open||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+  const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key)
+  if(d>=0){e.preventDefault();move(d)}
+  else if(e.key==='h'||e.key==='H')suggest()
+  else if(e.key==='z'||e.key==='Z')undo()
+})
+refresh()
+if(s.phase==='win')win()
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='ac3089d5cd27250c74'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
