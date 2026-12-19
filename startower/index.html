@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141e34">
+<title>星塔方塊</title>
+<style>* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --ink: #f6ebd7;
+  --muted: #aec3da;
+  --gold: #f2d098;
+  --edge: #455b77;
+  --navy: #101a2d;
+  --panel: #24324b;
+  font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background-color: #10192b;
+  color: var(--ink);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 77% 12%, #5b65805c, #10192b00 48%),
+    radial-gradient(ellipse at 22% 84%, #293d61, #17213b00 57%),
+    linear-gradient(150deg, #121c2d, #202841 48%, #101827);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .74;
+  background:
+    radial-gradient(circle at 16px 19px, #ebc98780 0 1px, transparent 1.5px) 0 0 / 113px 103px,
+    radial-gradient(circle at 11px 50px, #bbdff666 0 1px, transparent 1.6px) 0 0 / 147px 109px,
+    repeating-linear-gradient(124deg, transparent 0 46px, #b4c5ef0a 46px 47px);
+  mask-image: linear-gradient(130deg, #000 5%, #0003 53%, #000);
+}
+[hidden] { display: none !important; }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #33415b, #222e47);
+  box-shadow: inset 0 1px #bdcdef20, 0 3px #101726c0;
+  touch-action: manipulation;
+}
+button:disabled { opacity: .45; cursor: default; }
+button:not(:disabled):is(:active, [data-held]), a:active { background: #3a4c69; box-shadow: inset 0 2px 6px #0c152a50; }
+:is(button, a):focus-visible { outline: 2px solid #fff1ab; outline-offset: 3px; }
+.primary {
+  color: #342419;
+  background: linear-gradient(170deg, #ffe5ad, #e7ae6f);
+  border-color: #ffdda6;
+  box-shadow: inset 0 1px #fff1bc, 0 3px #8b5b4d;
+}
+.primary:not(:disabled):active { background: #f7d598; }
+#game {
+  --gap: clamp(8px, 1.5vw, 15px);
+  --board-width: clamp(128px, calc((100dvh - 249px) / 2), 330px);
+  position: relative;
+  display: grid;
+  gap: var(--gap);
+  width: min(100%, calc(var(--board-width) + 308px));
+  padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.top { display: flex; align-items: center; gap: 8px; }
+.identity { display: flex; align-items: center; gap: clamp(6px, 1.5vw, 13px); margin-right: auto; }
+h1 {
+  margin: 0;
+  color: #fff0d6;
+  font: 900 clamp(22px, 4.3vw, 36px)/1.15 "Songti TC", "PMingLiU", serif;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  text-shadow: 0 4px 12px #101421;
+}
+.mark {
+  flex: none;
+  width: clamp(26px, 5vw, 38px);
+  height: clamp(24px, 4.5vw, 35px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  align-content: center;
+  gap: 2px;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 3px 6px #d994534d);
+}
+.mark i { background: linear-gradient(140deg, #ffebba, #cf865e); border-radius: 2px; box-shadow: inset 0 1px #fffed8; }
+.mark i:nth-child(1) { grid-column: 2; grid-row: 1; }
+.mark i:nth-child(2) { grid-column: 2; grid-row: 2; }
+.mark i:nth-child(3) { grid-column: 2; grid-row: 3; }
+.mark i:nth-child(4) { grid-column: 3; grid-row: 3; }
+.utility { font-size: 14px; white-space: nowrap; }
+#sound[aria-pressed=true] { color: var(--gold); }
+#sound[aria-pressed=false] { color: var(--muted); }
+.meters {
+  display: grid;
+  grid-template-columns: 1.25fr 1.25fr 1fr .75fr;
+  padding: 8px clamp(4px, 1vw, 11px);
+  border: 1px solid #536780;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #27374e, #1d2b43 64%, #232b47);
+  box-shadow: inset 0 1px #cee1ff15, 0 6px 16px #0e152259;
+}
+.meters div { min-width: 0; padding: 0 7px; }
+.meters div + div { border-left: 1px solid #829bbb36; }
+.meters span, .rack h2 { color: var(--muted); font-size: clamp(12px, 1.8vw, 15px); font-weight: 650; white-space: nowrap; }
+.meters strong {
+  display: block;
+  color: #fff0d0;
+  font-size: clamp(17px, 3.15vw, 27px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.meters div:first-child strong { color: #ffdb99; }
+.station { display: grid; grid-template-columns: minmax(58px, 1fr) minmax(0, var(--board-width)) minmax(58px, 1fr); gap: var(--gap); align-items: start; }
+.well {
+  border: 2px solid #8b93ae;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  background: #10182b;
+  box-shadow: 0 0 0 3px #121a2d, 0 8px 25px #0a1021a6;
+  isolation: isolate;
+}
+#board {
+  width: 100%;
+  aspect-ratio: 1 / 2;
+  height: auto;
+  display: block;
+  touch-action: none;
+  outline: 0;
+}
+#welcome {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #15213a30, #13192e94 40%, #14192d52);
+  padding: 7px;
+}
+.prompt {
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.5vw, 12px);
+  width: 100%;
+  padding: clamp(9px, 2.3vw, 22px) 7px;
+  text-align: center;
+  border: 1px solid #988a74;
+  border-radius: 12px;
+  background: linear-gradient(152deg, #2d384ffc, #222b42fc);
+  box-shadow: 0 8px 22px #060c16a8;
+}
+.prompt strong { color: var(--gold); font-size: clamp(16px, 3.5vw, 24px); }
+.prompt p { color: #c8d7e8; font-size: clamp(12px, 2.4vw, 15px); margin: 0; line-height: 1.55; }
+#start { padding-inline: clamp(12px, 3vw, 28px); white-space: nowrap; }
+#toast {
+  pointer-events: none;
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 11px;
+  border: 1px solid #f6d9a4;
+  border-radius: 9px;
+  background: #1f273cf2;
+  color: #ffe5ad;
+  font-size: clamp(13px, 2.2vw, 16px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.rack {
+  padding: clamp(4px, 1.3vw, 10px);
+  border: 1px solid #506581;
+  border-radius: 12px;
+  background: linear-gradient(170deg, #2c3953, #1b2740);
+  box-shadow: 0 5px 17px #141b2e83, inset 0 1px #bdcdef15;
+  text-align: center;
+}
+.rack h2 { margin: 2px 0 5px; }
+.rack canvas {
+  display: block;
+  width: 100%;
+  max-width: 116px;
+  height: auto;
+  margin: auto;
+  border-radius: 7px;
+  background-color: #101b30;
+  box-shadow: inset 0 0 0 1px #829db130;
+}
+#after { margin-top: 5px; opacity: .65; }
+#hold { width: 100%; padding-inline: 2px; margin-top: 6px; font-size: clamp(12px, 1.8vw, 15px); }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.15fr);
+  gap: clamp(5px, 1.1vw, 9px);
+  touch-action: none;
+}
+.controls button {
+  flex-direction: column;
+  min-height: clamp(47px, 8vw, 59px);
+  padding: 4px 1px 5px;
+  font-size: clamp(12px, 1.9vw, 15px);
+  white-space: nowrap;
+  touch-action: none;
+}
+.controls span { font: 750 clamp(18px, 3vw, 26px)/1 system-ui, sans-serif; }
+dialog {
+  width: min(440px, calc(100% - 24px));
+  max-height: min(90dvh, 580px);
+  padding: 20px;
+  border: 1px solid #a7a6ba;
+  border-radius: 17px;
+  background: linear-gradient(150deg, #2b3a53, #1b263d);
+  box-shadow: 0 14px 50px #060b19bf;
+  color: var(--ink);
+}
+dialog::backdrop { background: #090e20c2; }
+dialog h2 { margin: 0 0 5px; color: #ffe1ac; font-size: 23px; }
+dialog p { color: #d1deeb; font-size: 15px; line-height: 1.6; margin: 10px 0; }
+dialog .seat { color: #aebdd0; margin: 0; font-size: 13px; }
+dialog nav { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 6px 0 4px; }
+dialog a { grid-column: 1 / -1; }
+dialog kbd { color: #ffe1a6; white-space: nowrap; font: inherit; }
+body[data-playing] #installState { visibility: hidden; pointer-events: none; }
+
+@media (max-width: 480px) {
+  .station { grid-template-columns: minmax(58px, 1fr) minmax(0, 3fr) minmax(58px, 1fr); }
+  .well { width: min(100%, var(--board-width)); justify-self: center; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #game {
+    --board-width: clamp(110px, calc((100dvh - 26px) / 2), 250px);
+    grid-template: "top well held" auto "stats well next" auto "controls well next" 1fr / minmax(148px, 1fr) var(--board-width) minmax(68px, .7fr);
+    align-items: start;
+    width: min(100%, 720px);
+    gap: 8px 12px;
+  }
+  .station { display: contents; }
+  .well { grid-area: well; width: 100%; }
+  .top { grid-area: top; flex-wrap: wrap; gap: 4px; }
+  .identity { flex-basis: 100%; }
+  .top button { padding-inline: 7px; }
+  .meters { grid-area: stats; grid-template-columns: 1fr 1fr; row-gap: 4px; padding: 5px; }
+  .meters span { display: block; line-height: 1.15; }
+  .meters div:nth-child(3) { border-left: 0; }
+  .controls { grid-area: controls; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .controls button { min-height: 44px; padding-block: 2px; }
+  #drop { grid-column: span 2; }
+  .hold {
+    grid-area: held;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 4px;
+    align-items: center;
+    padding: 5px;
+  }
+  .hold h2 { grid-column: 1/-1; }
+  #hold { margin: 0; }
+  .soon { grid-area: next; }
+  .rack canvas { max-width: 92px; }
+}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<main id="game" data-phase="ready">
+  <header class="top">
+    <div class="identity">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1>星塔方塊</h1>
+    </div>
+    <button id="sound" class="utility" type="button" aria-pressed="true">音效</button>
+    <button id="menu" class="utility" type="button" aria-haspopup="dialog" aria-label="暫停與選單">選單</button>
+  </header>
+  <div class="meters" aria-label="分數與進度">
+    <div><span>分數</span><strong id="score">0</strong></div>
+    <div><span>最高分</span><strong id="best">0</strong></div>
+    <div><span>消除行數</span><strong id="lines">0</strong></div>
+    <div><span>等級</span><strong id="level">1</strong></div>
+  </div>
+  <section class="station" aria-label="下落方塊">
+    <div class="rack hold">
+      <h2>保留</h2>
+      <canvas id="reserved" width="160" height="88" aria-hidden="true"></canvas>
+      <button id="hold" type="button" aria-label="保留這一塊或換回保留的方塊">交換</button>
+    </div>
+    <div class="well">
+      <canvas id="board" width="360" height="720" tabindex="0" role="img" aria-label="十格寬、二十格高的下落方塊棋盤"></canvas>
+      <div id="welcome">
+        <div class="prompt">
+          <strong id="status" role="status">方塊從天而降</strong>
+          <p id="explain">左右移動、旋轉，排滿一行就能消除。</p>
+          <button id="start" class="primary" type="button">開始</button>
+        </div>
+      </div>
+      <div id="toast" role="status" hidden></div>
+    </div>
+    <div class="rack soon">
+      <h2>下一塊</h2>
+      <canvas id="next" width="160" height="88" aria-hidden="true"></canvas>
+      <canvas id="after" width="160" height="88" aria-hidden="true"></canvas>
+    </div>
+  </section>
+  <nav class="controls" aria-label="方塊控制">
+    <button id="left" type="button"><span aria-hidden="true">←</span>左移</button>
+    <button id="right" type="button"><span aria-hidden="true">→</span>右移</button>
+    <button id="rotate" type="button"><span aria-hidden="true">↻</span>旋轉</button>
+    <button id="down" type="button"><span aria-hidden="true">↓</span>加速</button>
+    <button id="drop" class="primary" type="button"><span aria-hidden="true">⇊</span>直落</button>
+  </nav>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <h2 id="panelTitle">玩法與選單</h2>
+  <p class="seat" id="seat"></p>
+  <section id="choices">
+    <p>排滿的橫排會消失。每消除 10 行，等級加一，方塊下落得更快。堆到頂部放不下時，這局結束。</p>
+    <p>「直落」會立刻固定方塊。「保留」每塊可用一次，放下一塊後才能再換。</p>
+    <p class="keys">鍵盤用 <kbd>←</kbd> <kbd>→</kbd> 移動，<kbd>↑</kbd> 旋轉，<kbd>↓</kbd> 加速，<kbd>空白鍵</kbd> 直落，<kbd>C</kbd> 保留。按 <kbd>P</kbd> 暫停。</p>
+    <p id="storageNotice" hidden>這個瀏覽器無法保存進度。</p>
+    <nav>
+      <button id="resume" class="primary" type="button">繼續</button>
+      <button id="restart" type="button">重新開局</button>
+      <a id="home">回大廳</a>
+    </nav>
+  </section>
+  <section id="confirm" hidden>
+    <p>這一局的棋盤會被取代，最高分會保留。</p>
+    <nav>
+      <button id="keep" type="button">取消</button>
+      <button id="fresh" class="primary" type="button">開新局</button>
+    </nav>
+  </section>
+</dialog>
+<script>
+(() => {
+'use strict'
+const COLUMNS = 10
+const ROWS = 20
+const LOCK_DELAY = 460
+const MAX_LOCK_RESETS = 10
+const TOP = -2
+const CLEAR_POINTS = [0, 100, 300, 500, 800]
+const TYPES = ['I', 'J', 'L', 'O', 'S', 'T', 'Z']
+
+const startingShapes = [
+  [[0, 1], [1, 1], [2, 1], [3, 1]],
+  [[0, 0], [0, 1], [1, 1], [2, 1]],
+  [[2, 0], [0, 1], [1, 1], [2, 1]],
+  [[0, 0], [1, 0], [0, 1], [1, 1]],
+  [[1, 0], [2, 0], [0, 1], [1, 1]],
+  [[1, 0], [0, 1], [1, 1], [2, 1]],
+  [[0, 0], [1, 0], [1, 1], [2, 1]]
+]
+const orientations = startingShapes.map((cells, index) => {
+  const turns = [cells]
+  const edge = index === 0 ? 3 : 2
+  for (let i = 1; i < 4; i++) {
+    turns.push(index === 3 ? cells : turns[i - 1].map(([x, y]) => [edge - y, x]))
+  }
+  return turns
+})
+const kicks = [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1], [-1, -1], [1, -1], [0, -2]]
+
+function shape(type, rotation = 0) {
+  return orientations[type - 1][rotation]
+}
+
+function levelOf(game) {
+  return 1 + Math.floor(game.lines / 10)
+}
+
+function gravity(game) {
+  return Math.max(75, Math.round(890 * 0.84 ** (levelOf(game) - 1)))
+}
+
+function nextType(game) {
+  const type = game.queue.shift()
+  if (game.queue.length < 3) replenish(game)
+  return type
+}
+
+function replenish(game) {
+  const bag = [1, 2, 3, 4, 5, 6, 7]
+  for (let i = bag.length - 1; i > 0; i--) {
+    game.seed = (Math.imul(1664525, game.seed) + 1013904223) >>> 0
+    const j = Math.floor(game.seed / 4294967296 * (i + 1))
+    const value = bag[i]
+    bag[i] = bag[j]
+    bag[j] = value
+  }
+  game.queue.push(...bag)
+}
+
+function createGame(seed = Math.floor(Math.random() * 4294967296), best = 0, sound = true) {
+  const game = {
+    version: 1,
+    phase: 'ready',
+    board: Array(COLUMNS * ROWS).fill(0),
+    active: null,
+    queue: [],
+    seed: seed >>> 0,
+    reserve: 0,
+    usedReserve: false,
+    score: 0,
+    best,
+    lines: 0,
+    placed: 0,
+    fallMs: 0,
+    lockMs: 0,
+    lockResets: 0,
+    sound
+  }
+  replenish(game)
+  spawn(game, nextType(game))
+  return game
+}
+
+function fits(board, piece) {
+  return shape(piece.type, piece.rotation).every(([dx, dy]) => {
+    const x = piece.x + dx
+    const y = piece.y + dy
+    return x >= 0 && x < COLUMNS && y >= TOP && y < ROWS && (y < 0 || !board[y * COLUMNS + x])
+  })
+}
+
+function spawn(game, type) {
+  const piece = {type, rotation: 0, x: type === 4 ? 4 : 3, y: type === 1 ? -1 : 0}
+  game.fallMs = 0
+  game.lockMs = 0
+  game.lockResets = 0
+  if (fits(game.board, piece)) game.active = piece
+  else endGame(game)
+}
+
+function endGame(game) {
+  game.active = null
+  game.phase = 'over'
+  game.fallMs = 0
+  game.lockMs = 0
+}
+
+function shifted(piece, dx, dy) {
+  return {...piece, x: piece.x + dx, y: piece.y + dy}
+}
+
+function landing(game) {
+  let piece = game.active
+  if (!piece) return null
+  while (fits(game.board, shifted(piece, 0, 1))) piece = shifted(piece, 0, 1)
+  return piece
+}
+
+function canFall(game) {
+  return fits(game.board, shifted(game.active, 0, 1))
+}
+
+function adjust(game, piece) {
+  if (!canFall(game) && game.lockResets < MAX_LOCK_RESETS) {
+    game.lockResets++
+    game.lockMs = 0
+  }
+  game.active = piece
+}
+
+function slide(game, direction) {
+  if (game.phase !== 'playing') return false
+  const piece = shifted(game.active, direction, 0)
+  if (!fits(game.board, piece)) return false
+  adjust(game, piece)
+  return true
+}
+
+function rotate(game, direction) {
+  if (game.phase !== 'playing' || game.active.type === 4) return false
+  const turned = {...game.active, rotation: (game.active.rotation + direction + 4) % 4}
+  for (const [dx, dy] of kicks) {
+    const piece = shifted(turned, dx, dy)
+    if (fits(game.board, piece)) {
+      adjust(game, piece)
+      return true
+    }
+  }
+  return false
+}
+
+function addScore(game, points) {
+  game.score += points
+  game.best = Math.max(game.score, game.best)
+}
+
+function fallOne(game) {
+  game.active = shifted(game.active, 0, 1)
+  game.lockMs = 0
+}
+
+function softDrop(game) {
+  if (game.phase !== 'playing' || !canFall(game)) return false
+  fallOne(game)
+  game.fallMs = 0
+  addScore(game, 1)
+  return true
+}
+
+function hardDrop(game) {
+  if (game.phase !== 'playing') return null
+  const piece = landing(game)
+  addScore(game, 2 * (piece.y - game.active.y))
+  game.active = piece
+  return settle(game)
+}
+
+function holdPiece(game) {
+  if (game.phase !== 'playing' || game.usedReserve) return false
+  const type = game.reserve || nextType(game)
+  game.reserve = game.active.type
+  game.usedReserve = true
+  spawn(game, type)
+  return true
+}
+
+function settle(game) {
+  const piece = game.active
+  const blocks = shape(piece.type, piece.rotation).map(([x, y]) => [x + piece.x, y + piece.y])
+  if (blocks.some(([, y]) => y < 0)) {
+    endGame(game)
+    return {rows: []}
+  }
+  for (const [x, y] of blocks) game.board[y * COLUMNS + x] = piece.type
+  game.placed++
+  const rows = clearFullRows(game)
+  if (rows.length) {
+    addScore(game, CLEAR_POINTS[rows.length] * levelOf(game))
+    game.lines += rows.length
+  }
+  game.usedReserve = false
+  spawn(game, nextType(game))
+  return {rows}
+}
+
+function clearFullRows(game) {
+  const remaining = []
+  const cleared = []
+  for (let y = 0; y < ROWS; y++) {
+    const row = game.board.slice(y * COLUMNS, (y + 1) * COLUMNS)
+    if (row.every(Boolean)) cleared.push(y)
+    else remaining.push(...row)
+  }
+  if (cleared.length) game.board = Array(cleared.length * COLUMNS).fill(0).concat(remaining)
+  return cleared
+}
+
+function advance(game, elapsed) {
+  if (game.phase !== 'playing') return null
+  if (!canFall(game)) {
+    game.lockMs += elapsed
+    if (game.lockMs >= LOCK_DELAY) return settle(game)
+    return null
+  }
+  game.fallMs += elapsed
+  const interval = gravity(game)
+  while (game.fallMs >= interval && canFall(game)) {
+    game.fallMs -= interval
+    fallOne(game)
+  }
+  return null
+}
+
+function restoreGame(raw) {
+  let game
+  try {
+    game = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  const int = (number, min, max) => Number.isSafeInteger(number) && number >= min && number <= max
+  const pieceId = value => int(value, 1, TYPES.length)
+  const counter = value => int(value, 0, Number.MAX_SAFE_INTEGER)
+  if (!game || game.version !== 1 || !['ready', 'paused', 'over'].includes(game.phase) ||
+      !Array.isArray(game.board) || game.board.length !== COLUMNS * ROWS ||
+      !game.board.every(value => int(value, 0, TYPES.length)) ||
+      !Array.isArray(game.queue) || !int(game.queue.length, 3, 9) || !game.queue.every(pieceId) ||
+      !int(game.seed, 0, 4294967295) || !int(game.reserve, 0, TYPES.length) ||
+      ![game.score, game.best, game.lines, game.placed].every(counter) || game.best < game.score ||
+      game.lines > 4 * game.placed || !int(game.lockResets, 0, MAX_LOCK_RESETS) ||
+      !Number.isFinite(game.fallMs) || game.fallMs < 0 || game.fallMs > 990 ||
+      !Number.isFinite(game.lockMs) || game.lockMs < 0 || game.lockMs >= LOCK_DELAY ||
+      typeof game.usedReserve !== 'boolean' || typeof game.sound !== 'boolean') return null
+  if (game.phase === 'over') return game.active === null ? game : null
+  const piece = game.active
+  if (!piece || !pieceId(piece.type) || !int(piece.rotation, 0, 3) ||
+      !int(piece.x, -3, COLUMNS - 1) || !int(piece.y, TOP - 3, ROWS - 1) ||
+      !fits(game.board, piece)) return null
+  return game
+}
+
+const element = id => document.getElementById(id)
+const query = new URLSearchParams(location.search)
+const slot = query.get('slot') === '2' ? 2 : 1
+const storageKey = 'startower.run.v1' + (slot === 2 ? '.2' : '')
+const gameView = element('game')
+const panel = element('panel')
+const board = element('board')
+const context = board.getContext('2d', {alpha: false})
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const formatter = new Intl.NumberFormat('zh-TW')
+const controls = ['left', 'right', 'rotate', 'down', 'drop', 'hold']
+const repeatable = new Set(['left', 'right', 'down'])
+const held = new Map()
+const keys = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down',
+  ArrowUp: 'rotate', KeyX: 'rotate', KeyZ: 'reverse',
+  Space: 'drop', KeyC: 'hold'
+}
+const tileColors = [
+  ['#b7f8ef', '#53bac6', '#437fa4'],
+  ['#b8d9ff', '#7498de', '#555ca5'],
+  ['#ffd2aa', '#eb9061', '#a45663'],
+  ['#fff0b3', '#ecc678', '#b8855e'],
+  ['#d6f3b2', '#72b887', '#4b8d7e'],
+  ['#e0d3ff', '#a482d1', '#6d559e'],
+  ['#ffc4cf', '#e3819d', '#a75078']
+]
+let game
+let audio
+let noticeTimer
+let previousFrame = 0
+let flash = null
+
+try {
+  game = restoreGame(localStorage.getItem(storageKey))
+} catch {
+  element('storageNotice').hidden = false
+}
+game ??= createGame()
+
+const lobby = document.querySelector('link[rel=home]')?.href ||
+  (query.get('lobby') === '1' ? '../../index.html' : '')
+if (lobby) {
+  const url = new URL(lobby, location.href)
+  if (location.protocol !== 'file:') url.pathname = url.pathname.replace(/index\.html$/, '')
+  if (slot === 2) url.searchParams.set('slot', '2')
+  element('home').href = url.href
+} else element('home').hidden = true
+if (slot === 2 && !document.title.includes('存檔 2')) document.title += ' · 存檔 2'
+element('seat').textContent = '存檔 ' + slot
+
+function save() {
+  try {
+    const phase = game.phase === 'playing' ? 'paused' : game.phase
+    localStorage.setItem(storageKey, JSON.stringify({...game, phase}))
+    element('storageNotice').hidden = true
+  } catch {
+    element('storageNotice').hidden = false
+  }
+}
+
+function notes(pitches) {
+  if (!game.sound) return
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)()
+    if (audio.state === 'suspended') audio.resume().catch(() => {})
+    for (const [i, pitch] of pitches.entries()) {
+      const oscillator = audio.createOscillator()
+      const volume = audio.createGain()
+      const start = audio.currentTime + i * .061
+      oscillator.type = 'triangle'
+      oscillator.frequency.value = pitch
+      volume.gain.setValueAtTime(.001, start)
+      volume.gain.linearRampToValueAtTime(.055, start + .016)
+      volume.gain.exponentialRampToValueAtTime(.001, start + .145)
+      oscillator.connect(volume).connect(audio.destination)
+      oscillator.start(start)
+      oscillator.stop(start + .147)
+    }
+  } catch {}
+}
+
+function rounded(ctx, x, y, size, radius) {
+  ctx.beginPath()
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, size, size, radius)
+  else ctx.rect(x, y, size, size)
+}
+
+function makeTile([light, main, dark]) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 72
+  const ctx = canvas.getContext('2d')
+  const fill = ctx.createLinearGradient(0, 3, 44, 70)
+  fill.addColorStop(0, light)
+  fill.addColorStop(.24, main)
+  fill.addColorStop(1, dark)
+  rounded(ctx, 2, 2, 68, 9)
+  ctx.fillStyle = dark
+  ctx.fill()
+  rounded(ctx, 3, 2, 66, 9)
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.strokeStyle = light
+  ctx.lineWidth = 1.8
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(12, 23)
+  ctx.quadraticCurveTo(12, 12, 23, 12)
+  ctx.lineTo(49, 12)
+  ctx.strokeStyle = '#ffffff75'
+  ctx.lineWidth = 3
+  ctx.lineCap = 'round'
+  ctx.stroke()
+  ctx.fillStyle = '#ffffff46'
+  ctx.fillRect(17, 24, 4, 4)
+  return canvas
+}
+
+const tiles = tileColors.map(makeTile)
+const cell = 36
+const fieldWidth = COLUMNS * cell
+const fieldHeight = ROWS * cell
+const backdrop = document.createElement('canvas')
+backdrop.width = fieldWidth
+backdrop.height = fieldHeight
+const sky = backdrop.getContext('2d')
+const dawn = sky.createLinearGradient(0, 0, 0, fieldHeight)
+dawn.addColorStop(0, '#1b2540')
+dawn.addColorStop(.5, '#151e34')
+dawn.addColorStop(1, '#212942')
+sky.fillStyle = dawn
+sky.fillRect(0, 0, fieldWidth, fieldHeight)
+for (let row = 0; row < ROWS; row++) {
+  for (let col = 0; col < COLUMNS; col++) {
+    const x = col * cell
+    const y = row * cell
+    sky.fillStyle = (row + col) % 2 ? '#0f1b2a35' : '#abc9e908'
+    sky.fillRect(x + 1, y + 1, cell - 2, cell - 2)
+    if ((row * 13 + col * 7) % 29 === 0) {
+      sky.fillStyle = '#cdd5f749'
+      sky.fillRect(x + 20, y + 15, 2, 2)
+    }
+  }
+}
+
+function drawField(now = performance.now()) {
+  context.setTransform(board.width / fieldWidth, 0, 0, board.height / fieldHeight, 0, 0)
+  context.drawImage(backdrop, 0, 0)
+  game.board.forEach((type, index) => {
+    if (type) context.drawImage(tiles[type - 1], index % COLUMNS * cell, Math.floor(index / COLUMNS) * cell, cell, cell)
+  })
+  if (game.active) {
+    const target = landing(game)
+    const cells = shape(game.active.type, game.active.rotation)
+    if (target.y > game.active.y) {
+      context.strokeStyle = '#cee1fbb0'
+      context.fillStyle = '#b6d6f517'
+      context.lineWidth = 2
+      for (const [x, y] of cells) {
+        rounded(context, (target.x + x) * cell + 3, (target.y + y) * cell + 3, cell - 6, 4)
+        context.fill()
+        context.stroke()
+      }
+    }
+    for (const [x, y] of cells) {
+      context.drawImage(tiles[game.active.type - 1], (game.active.x + x) * cell, (game.active.y + y) * cell, cell, cell)
+    }
+  }
+  if (flash) {
+    const strength = 1 - (now - flash.start) / 245
+    if (strength <= 0) flash = null
+    else {
+      const shine = context.createLinearGradient(0, 0, fieldWidth, 0)
+      shine.addColorStop(0, '#ffc57c00')
+      shine.addColorStop(.32, '#ffd197')
+      shine.addColorStop(.63, '#fff5c6')
+      shine.addColorStop(1, '#fff1ce00')
+      context.save()
+      context.globalAlpha = strength * .78
+      context.fillStyle = shine
+      for (const row of flash.rows) {
+        context.fillRect(0, row * cell, fieldWidth, cell)
+      }
+      context.restore()
+    }
+  }
+}
+
+function fitBoard() {
+  if (!board.isConnected) return
+  const width = Math.round(board.clientWidth * Math.min(2, devicePixelRatio || 1))
+  if (width && width !== board.width) {
+    board.width = width
+    board.height = width * 2
+  }
+  drawField()
+}
+
+function preview(id, type) {
+  const canvas = element(id)
+  const ctx = canvas.getContext('2d')
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  if (!type) {
+    ctx.fillStyle = '#7e9ebc'
+    ctx.fillRect(canvas.width / 2 - 10, canvas.height / 2 - 2, 20, 4)
+    return
+  }
+  const cells = shape(type)
+  const width = 1 + Math.max(...cells.map(([x]) => x))
+  const top = Math.min(...cells.map(([, y]) => y))
+  const height = 1 + Math.max(...cells.map(([, y]) => y)) - top
+  const size = 32
+  const x0 = (canvas.width - width * size) / 2
+  const y0 = (canvas.height - height * size) / 2
+  for (const [x, y] of cells) {
+    ctx.drawImage(tiles[type - 1], x0 + x * size, y0 + (y - top) * size, size, size)
+  }
+}
+
+function metrics() {
+  for (const [id, value] of Object.entries({
+    score: game.score, best: game.best, lines: game.lines, level: levelOf(game)
+  })) {
+    element(id).textContent = formatter.format(value)
+  }
+}
+
+function refresh() {
+  const playing = game.phase === 'playing'
+  gameView.dataset.phase = game.phase
+  document.body.toggleAttribute('data-playing', playing)
+  element('welcome').hidden = playing
+  for (const action of controls) element(action).disabled = !playing || (action === 'hold' && game.usedReserve)
+  element('sound').setAttribute('aria-pressed', String(game.sound))
+  element('sound').textContent = game.sound ? '音效開' : '音效關'
+  element('restart').hidden = game.phase === 'ready' || game.phase === 'over'
+  element('resume').textContent = game.phase === 'paused' ? '繼續' : '回遊戲'
+  if (!playing) {
+    const [title, blurb, button] = {
+      ready: ['方塊從天而降', '左右移動、旋轉，排滿一行就能消除。', '開始'],
+      paused: ['遊戲暫停', '按一下繼續這局。', '繼續上局'],
+      over: ['方塊堆到頂了', '本局 ' + formatter.format(game.score) + ' 分', '再玩一局']
+    }[game.phase]
+    element('status').textContent = title
+    element('explain').textContent = blurb
+    element('start').textContent = button
+  }
+  element('hold').textContent = game.reserve ? '交換' : '保留'
+  preview('reserved', game.reserve)
+  preview('next', game.queue[0])
+  preview('after', game.queue[1])
+  metrics()
+  drawField()
+}
+
+function release(token) {
+  const entry = held.get(token)
+  if (!entry) return
+  held.delete(token)
+  if (![...held.values()].some(other => other.action === entry.action)) {
+    delete element(entry.action).dataset.held
+  }
+}
+
+function clearHeld() {
+  for (const token of held.keys()) release(token)
+}
+
+function clearFlash() {
+  clearTimeout(noticeTimer)
+  element('toast').hidden = true
+  flash = null
+}
+
+function placement(result) {
+  if (result.rows.length) {
+    if (!calm.matches) flash = {rows: result.rows, start: performance.now()}
+    const message = element('toast')
+    message.textContent = ['','清除一行','清除兩行','清除三行','四行全消'][result.rows.length]
+    message.hidden = false
+    clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => { message.hidden = true }, 950)
+    notes([440, 554, 659, 880].slice(0, result.rows.length + 1))
+  } else notes(game.phase === 'over' ? [330, 196] : [185])
+  if (game.phase === 'over') clearHeld()
+  save()
+  refresh()
+}
+
+function perform(action) {
+  if (game.phase !== 'playing' || panel.open) return
+  if (action === 'drop') {
+    placement(hardDrop(game))
+    return
+  }
+  if (action === 'hold') {
+    if (holdPiece(game)) {
+      if (game.phase === 'over') clearHeld()
+      notes([400, 520])
+      save()
+      refresh()
+    }
+    return
+  }
+  let changed
+  if (action === 'down') changed = softDrop(game)
+  else if (action === 'rotate' || action === 'reverse') changed = rotate(game, action === 'rotate' ? 1 : -1)
+  else changed = slide(game, action === 'left' ? -1 : 1)
+  if (changed) {
+    save()
+    if (action === 'down') metrics()
+    drawField()
+  }
+}
+
+function beginRepeat(action, token) {
+  if (held.has(token)) return
+  held.set(token, {action, next: performance.now() + (action === 'down' ? 115 : 165)})
+  element(action).dataset.held = ''
+  perform(action)
+}
+
+function frame(now) {
+  const elapsed = previousFrame ? Math.min(90, Math.max(0, now - previousFrame)) : 0
+  previousFrame = now
+  if (game.phase === 'playing') {
+    for (const entry of held.values()) {
+      if (now >= entry.next) {
+        entry.next = now + (entry.action === 'down' ? 44 : 49)
+        perform(entry.action)
+      }
+    }
+    const piece = game.active
+    const result = advance(game, elapsed)
+    if (result) placement(result)
+    else if (piece !== game.active) {
+      save()
+      drawField(now)
+    } else if (flash) drawField(now)
+  } else if (flash) drawField(now)
+  requestAnimationFrame(frame)
+}
+
+function play(newGame = false) {
+  if (newGame) game = createGame(undefined, game.best, game.sound)
+  clearHeld()
+  clearFlash()
+  game.phase = 'playing'
+  previousFrame = 0
+  save()
+  refresh()
+  notes([392, 523])
+  board.focus({preventScroll: true})
+}
+
+function pause() {
+  if (game.phase !== 'playing') return
+  clearHeld()
+  clearFlash()
+  game.phase = 'paused'
+  save()
+  refresh()
+}
+
+function confirmRestart(show) {
+  element('choices').hidden = show
+  element('confirm').hidden = !show
+  if (show) element('keep').focus()
+}
+
+for (const action of controls) {
+  const button = element(action)
+  if (repeatable.has(action)) {
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || game.phase !== 'playing') return
+      event.preventDefault()
+      button.setPointerCapture(event.pointerId)
+      beginRepeat(action, event.pointerId)
+    })
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(name, event => release(event.pointerId))
+    }
+  }
+  button.addEventListener('click', event => {
+    if (!repeatable.has(action) || event.detail === 0) perform(action)
+  })
+}
+
+element('start').onclick = () => play(game.phase === 'over')
+element('menu').onclick = () => {
+  pause()
+  confirmRestart(false)
+  panel.showModal()
+  element('resume').focus()
+}
+element('sound').onclick = () => {
+  game.sound = !game.sound
+  save()
+  refresh()
+  notes([494])
+}
+element('resume').onclick = () => {
+  panel.close()
+  if (game.phase === 'paused') play()
+}
+element('home').onclick = pause
+element('restart').onclick = () => confirmRestart(true)
+element('keep').onclick = () => {
+  confirmRestart(false)
+  element('restart').focus()
+}
+element('fresh').onclick = () => {
+  panel.close()
+  play(true)
+}
+panel.addEventListener('cancel', event => {
+  if (!element('confirm').hidden) {
+    event.preventDefault()
+    element('keep').click()
+  }
+})
+window.addEventListener('keydown', event => {
+  if (panel.open || event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.code === 'KeyP' || event.code === 'Escape') {
+    if (event.repeat) return
+    if (game.phase === 'playing') pause()
+    else if (game.phase === 'paused') play()
+    return
+  }
+  const action = keys[event.code]
+  if (game.phase !== 'playing' || !action) return
+  if (event.code === 'Space' && event.target.closest?.('button, a')) return
+  event.preventDefault()
+  if (event.repeat) return
+  if (repeatable.has(action)) beginRepeat(action, event.code)
+  else perform(action)
+})
+window.addEventListener('keyup', event => release(event.code))
+window.addEventListener('blur', pause)
+window.addEventListener('pagehide', pause)
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+window.addEventListener('resize', fitBoard)
+if (window.ResizeObserver) new ResizeObserver(fitBoard).observe(board)
+refresh()
+fitBoard()
+requestAnimationFrame(frame)
+})()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='c8d245a4dd911efb32'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
