@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#964337">
+<title>倉鼠搬家</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(90deg,#ffceb51a 50%,transparent 50%) center/78px 100%,linear-gradient(#ff9565,#ffcf87 61%,#ea955c);font:700 16px/1.45 "PingFang TC","Microsoft JhengHei",sans-serif;color:#623124;user-select:none;-webkit-user-select:none}
+#room{position:absolute;inset:0;overflow:hidden;z-index:-1}
+main{height:100vh;height:100dvh;max-width:1150px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:clamp(9px,1.6dvh,19px);margin:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(17px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1,footer,button,a{display:flex;justify-content:center;align-items:center}
+h1{background:linear-gradient(#a64b38,#753324);margin:0;border-radius:28px;border:3px solid #643126;color:#fff8d5;padding:4px .68em 4px .4em;font:900 clamp(24px,6vmin,38px)/1.1 "Songti TC","PMingLiU",serif;letter-spacing:.09em;text-shadow:0 3px #54241c;box-shadow:inset 0 0 0 3px #ffc677,0 4px #b45833}
+h1 svg{height:clamp(36px,7dvh,65px);width:auto;margin-right:.3em}
+.strip{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:center;text-align:center;padding:6px 10px;min-height:clamp(60px,10dvh,94px);width:min(100%,67dvh,650px);font-size:clamp(13px,2.5vmin,19px);background:#fff5d6;border-radius:18px;border:2px solid #713822;box-shadow:0 4px #b46331,inset 0 0 0 3px #f3bc69;gap:0 8px}
+.strip>*{white-space:nowrap}
+#level{font-size:1.12em;color:#146f62}
+#moves{color:#b93635}
+#score,#best{font-size:.91em}
+#progress{width:100%;height:14px;appearance:none;border-radius:9px;background:#eac589;box-shadow:inset 0 2px #ad712e75;border:0;overflow:hidden}
+#progress::-webkit-progress-bar{background:none}
+#progress::-webkit-progress-value{background:linear-gradient(#72d298,#219879);border-radius:12px}
+#progress::-moz-progress-bar{background:#42ac7d}
+.stage{display:grid;place-items:center;width:100%;height:100%;container-type:size;min-height:0;padding:5px 0 7px}
+#board{width:min(98cqw,99cqh);aspect-ratio:1;border-radius:22px;border:clamp(5px,1.1vmin,10px) solid #b76632;position:relative;background:conic-gradient(#ffeead 25%,#ffda91 0 50%,#ffeead 0 75%,#ffda91 0) 0 0/33.3333% 33.3333%;overflow:hidden;box-shadow:0 0 0 3px #713322,0 7px #713322,0 11px 20px #6a341958,inset 0 0 6px #a16127;touch-action:none;isolation:isolate}
+button,a{color:inherit;background:none;font:inherit;text-decoration:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;gap:7px}
+:focus-visible{outline:3px solid #1d676e;outline-offset:3px}
+.cell{position:absolute;left:var(--x);top:var(--y);width:16.66667%;height:16.66667%;border-radius:18%;touch-action:none;cursor:grab;outline-offset:-3px}
+.cell svg{width:95%;height:95%;overflow:visible;pointer-events:none}
+.cell.line{background:#62dcbca6;z-index:1}
+.cell.pick,.cell.tip,.cell.target{box-shadow:inset 0 0 0 4px #15837a,inset 0 0 0 6px #fff7c5;background:#b4ffd5;z-index:2}
+.cell.target{box-shadow:inset 0 0 0 4px #b63d38,inset 0 0 0 6px #fffde9;background:#ffd5ba}
+.cell.tip:after,.cell.target:after{content:attr(data-order);position:absolute;width:40%;max-width:35px;aspect-ratio:1;display:grid;place-items:center;top:0;right:0;border:2px solid #fffee9;color:#fff;border-radius:50%;background:#067567;font:800 clamp(13px,2.7vmin,22px)/1 system-ui;box-shadow:0 2px 4px #773725aa}
+.cell.target:after{background:#ad3337}
+.cell.clone{pointer-events:none}
+#note{text-align:center;color:#fff9d8;background:#593024eb;border-radius:30px;padding:5px 17px;font-size:clamp(13px,2.5vmin,18px);min-height:29px}
+footer{width:min(100%,66dvh,650px);gap:clamp(6px,1.4vw,14px)}
+footer button,dialog button,dialog a{background:linear-gradient(#fffadc,#ffde8a);border:2px solid #733425;box-shadow:inset 0 3px #fff7d9,0 4px #804128;min-height:clamp(47px,7dvh,64px);border-radius:15px;flex:1;font-size:clamp(15px,2.8vmin,21px);white-space:nowrap}
+footer svg{height:1.15em;width:1.15em;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+footer button:disabled{opacity:.61;cursor:default}
+footer button:active:not(:disabled),dialog :is(a,button):active{transform:translateY(2px)}
+#hint,.primary{background:linear-gradient(#28ad97,#097568);border-color:#164837;box-shadow:inset 0 3px #9debba,0 4px #154f43;color:#fff7db}
+dialog{background:#fff6dd;border:3px solid #723622;border-radius:22px;max-width:min(92vw,420px);max-height:90dvh;color:#633226;box-shadow:inset 0 0 0 5px #efb868;padding:20px 20px 24px}
+dialog::backdrop{background:#321521ba}
+dialog h2{color:#b63929;text-align:center;margin:0}
+dialog p{line-height:1.6}
+dialog nav{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+dialog nav :last-child{grid-column:1/-1}
+@media(max-width:600px) and (orientation:portrait){
+  main{grid-template-rows:auto auto minmax(0,min(101vw,61dvh)) auto auto;align-content:center;gap:clamp(9px,2.3dvh,25px)}
+  footer,.strip{width:100%}
+}
+@media(orientation:landscape){
+  main{grid-template-rows:1fr auto auto auto 1fr;grid-template-columns:minmax(0,1fr) min(34%,348px);gap:clamp(12px,3dvh,30px) clamp(10px,2vw,20px);max-width:min(1130px,150dvh)}
+  .stage{grid-area:1/1/6/2}
+  h1{align-self:end;font-size:clamp(21px,3.1vw,37px);white-space:nowrap}
+  h1 svg{height:1.4em}
+  .strip{width:100%;grid-template-columns:1fr 1fr;gap:8px;padding:14px 8px}
+  #homecount,#progress{grid-column:1/-1}
+  #homecount{grid-row:2}#progress{grid-row:3}
+  #note{padding-inline:12px;text-wrap:balance}
+  footer{width:100%;flex-wrap:wrap}
+  footer button{min-width:44%;font-size:clamp(15px,1.9vw,20px)}
+}
+@media(max-height:514px) and (orientation:landscape){
+  main{grid-template-rows:auto auto auto auto;align-content:center;padding-top:7px;padding-bottom:11px;gap:8px;max-width:100%}
+  .stage{grid-area:1/1/5/2}
+  h1{font-size:18px}
+  .strip{gap:2px;padding:5px 6px;min-height:0}
+  #progress{height:7px}
+  #note{padding:4px 8px}
+  footer button{font-size:13px;min-height:37px}
+}
+@media(max-height:350px){h1{display:none}.stage{grid-row:1/4}}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="fur0" cx=".41" cy=".18" r=".88"><stop stop-color="#ffd382"/><stop offset=".57" stop-color="#ffa331"/><stop offset="1" stop-color="#d6541c"/></radialGradient>
+  <g id="ham0" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#833421" fill="#ffa331" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#833421" stroke-width="3.4" fill="url(#fur0)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <path fill="#9d441f" d="M-10-20Q-24-31-19-35Q-14-37-10-20M8-22Q12-39 16-34Q21-30 8-22M0-19Q-8-36-1-37Q5-37 0-19"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#833421" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g><radialGradient id="fur1" cx=".41" cy=".18" r=".88"><stop stop-color="#ffafc7"/><stop offset=".57" stop-color="#ff647d"/><stop offset="1" stop-color="#d13759"/></radialGradient>
+  <g id="ham1" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#872433" fill="#ff647d" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#872433" stroke-width="3.4" fill="url(#fur1)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <path d="M0-15C-32-33-5-44 0-30C9-45 26-30 0-15Z" fill="#c62049" stroke="#fff1cd" stroke-width="2"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#872433" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g><radialGradient id="fur2" cx=".41" cy=".18" r=".88"><stop stop-color="#bde7ff"/><stop offset=".57" stop-color="#55c4fb"/><stop offset="1" stop-color="#2c82e5"/></radialGradient>
+  <g id="ham2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#33437a" fill="#55c4fb" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#33437a" stroke-width="3.4" fill="url(#fur2)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <path d="M-13-19Q-14-35 0-37Q15-36 15-19Z" fill="#224991"/><path d="M-20-18Q4-23 17-19" stroke="#fffbe4" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#33437a" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g><radialGradient id="fur3" cx=".41" cy=".18" r=".88"><stop stop-color="#d8f784"/><stop offset=".57" stop-color="#86d154"/><stop offset="1" stop-color="#42a35c"/></radialGradient>
+  <g id="ham3" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#28663e" fill="#86d154" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#28663e" stroke-width="3.4" fill="url(#fur3)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <path d="M0-16Q-29-17-20-33Q-3-34 0-16Q0-37 21-34Q26-16 0-16" fill="#226f42" stroke="#ebff9c" stroke-width="2"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#28663e" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g><radialGradient id="fur4" cx=".41" cy=".18" r=".88"><stop stop-color="#e5cdff"/><stop offset=".57" stop-color="#c78cf3"/><stop offset="1" stop-color="#904bda"/></radialGradient>
+  <g id="ham4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#6c3279" fill="#c78cf3" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#6c3279" stroke-width="3.4" fill="url(#fur4)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <path fill="#fff39b" stroke="#945078" stroke-width="1.4" d="M0-38L5-30L15-28L8-21L9-11L0-16L-9-11L-8-21L-15-28L-5-30Z"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#6c3279" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g><radialGradient id="fur5" cx=".41" cy=".18" r=".88"><stop stop-color="#fffbee"/><stop offset=".57" stop-color="#fffadb"/><stop offset="1" stop-color="#e4cea4"/></radialGradient>
+  <g id="ham5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="35" rx="37" ry="8" fill="#431b18" opacity=".28"/>
+    <g stroke="#5d4253" fill="#584051" stroke-width="3.2">
+      <circle cx="-28" cy="-23" r="14"/><circle cx="28" cy="-23" r="14"/>
+    </g>
+    <circle cx="-28" cy="-23" r="8" fill="#fa9289"/><circle cx="28" cy="-23" r="8" fill="#fa9289"/>
+    <path d="M-39-3Q-35-32 0-32Q36-32 39-3C56 18 38 37 0 37C-38 37-56 18-39-3Z" stroke="#5d4253" stroke-width="3.4" fill="url(#fur5)"/>
+    <path d="M-36 16Q-13 16-9 8Q0 1 9 8Q13 16 36 16Q37 33 0 35Q-37 33-36 16" fill="#fff7df"/>
+    <ellipse cx="-17" cy="1" rx="11.5" ry="11" fill="#604251"/><ellipse cx="17" cy="1" rx="11.5" ry="11" fill="#604251"/>
+    <g fill="#391d2c"><ellipse cx="-17" cy="1" rx="5.4" ry="7"/><ellipse cx="17" cy="1" rx="5.4" ry="7"/></g>
+    <circle cx="-18.5" cy="-1" r="2.4" fill="#fff"/><circle cx="15.5" cy="-1" r="2.4" fill="#fff"/>
+    <g fill="#f17c70"><ellipse cx="-29" cy="11" rx="7" ry="4"/><ellipse cx="29" cy="11" rx="7" ry="4"/></g>
+    <path d="M-4 9Q0 6 4 9L0 12Z" fill="#703232" stroke="#703232" stroke-width="2"/>
+    <path d="M-7 14Q-3 18 0 13Q3 18 7 14" stroke="#6a3424" fill="none" stroke-width="2.6"/>
+    <g stroke="#5d4253" stroke-width="2" fill="#ffdbb0">
+      <ellipse cx="-15" cy="31" rx="7.5" ry="5"/><ellipse cx="15" cy="31" rx="7.5" ry="5"/>
+    </g>
+  </g></defs></svg>
+<div id="room" aria-hidden="true">
+  <svg width="100%" height="100%" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1100 800">
+    <defs>
+      <pattern id="paper" x="0" y="0" width="128" height="108" patternUnits="userSpaceOnUse">
+        <g transform="translate(50 41) rotate(25)" opacity=".32" fill="#db8054">
+          <path d="M-17 11Q-8-14 0-8Q14-7 17 11Q16 20 0 17Q-20 20-17 11"/>
+          <ellipse cx="-16" cy="-8" rx="5" ry="7"/><ellipse cx="16" cy="-8" rx="5" ry="7"/>
+          <ellipse cx="-6" cy="-17" rx="5" ry="7"/><ellipse cx="6" cy="-17" rx="5" ry="7"/>
+        </g>
+      </pattern>
+      <g id="house" stroke="#903e2b" stroke-width="6" stroke-linejoin="round">
+        <rect x="-120" y="-122" width="271" height="222" rx="9" fill="#ffc679"/>
+        <path d="M-51 103V0A63 63 0 0 1 75 0V103" fill="#813b28"/>
+        <path d="M-144-132L16-241L175-132V-104H-144Z" fill="#db6249"/>
+        <path d="M-119-127L16-219L151-127" stroke="#f58c61" fill="none"/>
+        <circle cx="18" cy="-150" r="25" fill="#ffe0a1"/>
+        <path d="M18-182V-122M-13-150H47"/>
+      </g>
+    </defs>
+    <rect width="1100" height="800" fill="url(#paper)"/>
+    <path fill="#b96345" d="M0 605H1100V800H0Z"/>
+    <path stroke="#ab5238" stroke-width="6" fill="none" d="M0 610H1100M0 662H1100M0 744H1100M330 611L124 800M769 611L992 800M508 611L451 800M617 611L657 800"/>
+    <use href="#house" transform="translate(26 514) scale(.9)"/><use href="#house" transform="translate(1033 526) scale(.85)"/>
+    <use href="#ham0" transform="translate(80 641) scale(1.6) rotate(-8)"/>
+    <use href="#ham1" transform="translate(999 603) scale(1.6) rotate(11)"/>
+  </svg>
+</div>
+<main>
+  <h1><svg viewBox="-48 -43 96 88" aria-hidden="true"><use href="#ham0"/></svg>倉鼠搬家</h1>
+  <section class="strip" aria-label="關卡與進度">
+    <span id="level"></span><div id="homecount"></div><span id="moves"></span>
+    <span id="score"></span><progress id="progress"></progress><span id="best"></span>
+  </section>
+  <section class="stage">
+    <div id="board" role="group" aria-label="左右或上下滑動一排，三隻同色連線"></div>
+  </section>
+  <div id="note" role="status">滑動一排，連起三隻同色倉鼠</div>
+  <footer>
+    <button id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L2 10L8 16M3 10C17 6 21 12 21 20"/></svg>退一步</button>
+    <button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16C9 13 5 13 5 8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM10 20h4M12 15v-5"/></svg>提示</button>
+    <button id="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>選單</button>
+  </footer>
+</main>
+<dialog id="panel" aria-labelledby="title"></dialog>
+<script>
+const N=6
+const flavors=level=>level<4?4:level<9?5:6
+const goal=level=>Math.min(52,28+level*2)
+function random(s){
+  s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0
+  return Math.floor(s.rng*flavors(s.level)/4294967296)
+}
+const at=(axis,line,i)=>axis==='x'?line*N+i:i*N+line
+function shifted(board,axis,line,n){
+  const next=board.slice()
+  for(let i=0;i<N;i++)next[at(axis,line,(i+n%N+N)%N)]=board[at(axis,line,i)]
+  return next
+}
+function matches(board){
+  const found=new Set()
+  for(const axis of ['x','y'])for(let line=0;line<N;line++){
+    let start=0
+    for(let i=1;i<=N;i++){
+      if(i===N||board[at(axis,line,start)]!==board[at(axis,line,i)]){
+        if(i-start>=3)for(let j=start;j<i;j++)found.add(at(axis,line,j))
+        start=i
+      }
+    }
+  }
+  return [...found]
+}
+function hint(board){
+  // Prefer one-cell moves. For the same distance suggest the best harvest.
+  for(let distance=1;distance<=N/2;distance++){
+    let best=null
+    for(const axis of ['x','y'])for(let line=0;line<N;line++)for(const n of [distance,-distance]){
+      const hits=matches(shifted(board,axis,line,n))
+      if(!hits.length||best&&hits.length<=best.size)continue
+      const from=Math.floor((N-1-n)/2)
+      best={axis,line,n,from:at(axis,line,from),to:at(axis,line,from+n),size:hits.length}
+    }
+    if(best)return best
+  }
+  return null
+}
+function refill(s){
+  for(let attempt=0;attempt<40;attempt++){
+    const b=[]
+    for(let i=0;i<N*N;i++){
+      let c=random(s)
+      while((i%N>=2&&c===b[i-1]&&c===b[i-2])||(i>=N*2&&c===b[i-N]&&c===b[i-2*N]))
+        c=(c+1)%flavors(s.level)
+      b.push(c)
+    }
+    if(hint(b)){s.board=b;return}
+  }
+  // A fixed opening with no pre-existing triples and a rightward match.
+  s.board=Array.from({length:N*N},(_,i)=>(i%N+Math.floor(i/N))%4)
+  s.board[6]=0;s.board[13]=0
+}
+function start(seed,level=1,best=0,sound=false){
+  const s={version:1,level,score:0,best,sound,moves:0,remaining:10,home:0,rng:seed>>>0,
+    phase:'play',previous:null}
+  refill(s)
+  // Keep the introductory hint short enough to leave another turn.
+  if(level===1)for(let i=0;i<16;i++){
+    const first=hint(s.board),sample={...s}
+    const result=slide(sample,first.axis,first.line,first.n)
+    if(result.frames.length<=2&&sample.home<=15)break
+    refill(s)
+  }
+  return s
+}
+function collapse(s,hits){
+  const removed=new Set(hits),fall=Array(N*N).fill(0)
+  for(let x=0;x<N;x++){
+    let y=N-1
+    for(let row=N-1;row>=0;row--)if(!removed.has(row*N+x)){
+      const dest=y*N+x
+      s.board[dest]=s.board[row*N+x]
+      fall[dest]=y-row
+      y--
+    }
+    const missing=y+1
+    for(;y>=0;y--){s.board[y*N+x]=random(s);fall[y*N+x]=missing}
+  }
+  return fall
+}
+function slide(s,axis,line,n){
+  if(s.phase!=='play'||!['x','y'].includes(axis)||!Number.isInteger(line)||line<0||line>=N||!Number.isInteger(n)||!(n%N))return null
+  const board=shifted(s.board,axis,line,n)
+  let hits=matches(board)
+  if(!hits.length)return null
+  s.previous={board:s.board,home:s.home,rng:s.rng,score:s.score,remaining:s.remaining,moves:s.moves}
+  s.board=board
+  s.moves++;s.remaining--
+  const frames=[]
+  while(hits.length&&frames.length<40){
+    const frame={board:s.board.slice(),hits}
+    frames.push(frame)
+    s.home+=hits.length
+    s.score+=hits.length*10*frames.length
+    frame.fall=collapse(s,hits)
+    hits=matches(s.board)
+  }
+  const shuffled=!!hits.length||!hint(s.board)
+  if(shuffled)refill(s)
+  const extra=frames[0].hits.length>=5
+  if(extra)s.remaining++
+  if(s.home>=goal(s.level))s.phase='clear'
+  else if(!s.remaining)s.phase='over'
+  s.best=Math.max(s.best,s.score)
+  return {frames,extra,shuffled}
+}
+function undo(s){
+  if(!s.previous)return false
+  Object.assign(s,s.previous,{phase:'play',previous:null})
+  return true
+}
+function restore(raw){
+  try{
+    const s=JSON.parse(raw)
+    const nat=n=>Number.isSafeInteger(n)&&n>=0
+    if(s.version!==1||!nat(s.level)||s.level<1||!nat(s.best)||typeof s.sound!=='boolean')return null
+    const valid=v=>[v.moves,v.home,v.score,v.remaining].every(nat)&&v.score<=s.best&&
+      v.remaining<=10&&v.rng===(v.rng>>>0)&&Array.isArray(v.board)&&v.board.length===N*N&&
+      v.board.every(x=>nat(x)&&x<flavors(s.level))&&!matches(v.board).length&&hint(v.board)
+    if(!valid(s)||(s.previous&&(!valid(s.previous)||s.previous.moves!==s.moves-1||!s.previous.remaining)))return null
+    if(s.phase!==(s.home>=goal(s.level)?'clear':!s.remaining?'over':'play'))return null
+    return s
+  }catch{return null}
+}
+const $=id=>document.getElementById(id)
+const grid=$('board'),panel=$('panel')
+const params=new URLSearchParams(location.search),slot=params.get('slot')==='2'?2:1
+const key='hamster.run.v1'+(slot===2?'.2':'')
+const seed=()=>Math.floor(Math.random()*4294967296)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const names=['金橘','愛心','藍帽','綠葉','星星','熊貓']
+let s,saved=true,bad=false,press,picked=-1,tip,audio,timer,endTimer,busy=false,frameId=0
+try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null){s=restore(raw);bad=!s}
+}catch{saved=false}
+s??=start(seed())
+function save(){
+  if(bad)return
+  try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+}
+function tone(hz){
+  if(!s.sound)return
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    const t=audio.currentTime,o=audio.createOscillator(),v=audio.createGain()
+    o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*1.26,t+.11)
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.068,t+.01)
+    v.gain.exponentialRampToValueAtTime(.0001,t+.26)
+    o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.27)
+  }catch{}
+}
+const cells=Array.from({length:36},(_,i)=>{
+  const b=document.createElement('button')
+  b.className='cell';b.dataset.cell=i
+  b.style.setProperty('--x',i%N*100/N+'%')
+  b.style.setProperty('--y',Math.floor(i/N)*100/N+'%')
+  b.onclick=e=>{if(e.detail===0&&!busy&&!press)pick(i)}
+  grid.append(b)
+  return b
+})
+function draw(board=s.board){
+  cells.forEach((el,i)=>{
+    if(el.dataset.color!==String(board[i])){
+      el.dataset.color=board[i]
+      el.innerHTML='<svg viewBox="-49 -45 98 90" aria-hidden="true"><use href="#ham'+board[i]+'"/></svg>'
+      el.setAttribute('aria-label','第 '+(Math.floor(i/N)+1)+' 排第 '+(i%N+1)+' 格，'+names[board[i]]+'倉鼠')
+    }
+    el.className='cell'
+    el.style.transform=''
+    if(picked===i)el.classList.add('pick')
+    if(tip&&(i===tip.from||i===tip.to)){
+      el.classList.add(i===tip.from?'tip':'target')
+      el.dataset.order=i===tip.from?'1':'2'
+    }
+  })
+}
+function stats(){
+  $('level').textContent='第 '+s.level+' 關'
+  $('moves').textContent='剩 '+s.remaining+' 步'
+  $('score').textContent=s.score+' 分'
+  $('best').textContent='最高 '+s.best
+  $('homecount').textContent='回家 '+s.home+' / '+goal(s.level)+' 隻'
+  $('progress').max=goal(s.level);$('progress').value=s.home
+  $('undo').disabled=!s.previous
+  $('hint').disabled=s.phase!=='play'
+}
+function note(text,ms=0){
+  clearTimeout(timer)
+  $('note').textContent=text
+  if(ms)timer=setTimeout(instruct,ms)
+}
+function instruct(){
+  if(!saved||bad)return note('無法儲存，詳見選單')
+  if(tip)return note(picked<0?'從 1 滑到 2，也能依序點選':'再點 2，移動整排')
+  if(picked>=0)return note('點同一行或同一列的目的地')
+  note(s.moves?'一手連起五隻以上，送你一步':'滑動一排，連起三隻同色倉鼠')
+}
+function stopDrag(){
+  press=null
+  for(const clone of grid.querySelectorAll('.clone'))clone.remove()
+  draw()
+}
+function finishAnimation(){
+  frameId++;busy=false
+  for(const el of cells)for(const a of el.getAnimations())a.cancel()
+  clearTimeout(endTimer);stopDrag()
+}
+function resetView(){
+  picked=-1;tip=null;finishAnimation();stats();instruct()
+}
+const wait=ms=>new Promise(done=>setTimeout(done,ms))
+async function show(action){
+  const id=++frameId
+  busy=true
+  for(const [index,frame] of action.frames.entries()){
+    if(id!==frameId)return
+    tone(370+Math.min(5,index)*95)
+    if(reduced.matches)break
+    draw(frame.board)
+    for(const i of frame.hits)cells[i].animate([{transform:'scale(1)'},{transform:'scale(1.15)',offset:.4},{transform:'scale(.2)',opacity:0}],{duration:155,fill:'forwards'})
+    await wait(160)
+    if(id!==frameId)return
+    for(const i of frame.hits)for(const a of cells[i].getAnimations())a.cancel()
+    draw(action.frames[index+1]?.board||s.board)
+    frame.fall.forEach((steps,i)=>{
+      if(steps)cells[i].animate([{transform:'translateY(-'+steps*100+'%)'},{transform:'translateY(0)'}],{duration:144,easing:'ease-in'})
+    })
+    await wait(150)
+  }
+  if(id!==frameId)return
+  busy=false;draw();stats()
+  const prefix=action.frames.length>1? action.frames.length+' 連鎖！':''
+  note(prefix+'送回 '+(s.home-s.previous.home)+' 隻'+(action.extra?' · 加一步':'')+(action.shuffled?' · 已重排':''),1700)
+  if(s.phase!=='play')endTimer=setTimeout(menu,reduced.matches?0:390)
+}
+function move(axis,line,n){
+  picked=-1;tip=null
+  const action=slide(s,axis,line,n)
+  if(!action){draw();note('沒連成三隻，不扣步數',1460);tone(180);return}
+  save();stats();show(action)
+}
+function pick(i){
+  if(s.phase!=='play')return menu()
+  if(picked===i){picked=-1;tip=null}
+  else if(picked>=0&&Math.floor(picked/N)===Math.floor(i/N))return move('x',Math.floor(i/N),i-picked)
+  else if(picked>=0&&picked%N===i%N)return move('y',i%N,(i-picked)/N)
+  else{picked=i;if(tip?.from!==i)tip=null;tone(440)}
+  draw();instruct()
+}
+grid.onpointerdown=e=>{
+  if(busy||press||!e.isPrimary||e.button!==0)return
+  const b=e.target.closest('[data-cell]')
+  if(!b)return
+  e.preventDefault()
+  press={id:e.pointerId,i:Number(b.dataset.cell),x:e.clientX,y:e.clientY,axis:null,group:[]}
+  grid.setPointerCapture(e.pointerId)
+}
+function drag(e){
+  const p=press
+  if(!p||p.id!==e.pointerId)return
+  const dx=e.clientX-p.x,dy=e.clientY-p.y
+  if(!p.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return
+    p.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'
+    p.line=p.axis==='x'?Math.floor(p.i/N):p.i%N
+    picked=-1;tip=null;draw()
+    for(let i=0;i<N;i++){
+      const el=cells[at(p.axis,p.line,i)]
+      el.classList.add('line')
+      p.group.push({el,offset:0})
+      for(const offset of [-N,N]){
+        const clone=el.cloneNode(true)
+        clone.classList.add('clone');clone.tabIndex=-1;clone.setAttribute('aria-hidden','true')
+        grid.append(clone);p.group.push({el:clone,offset})
+      }
+    }
+  }
+  p.delta=Math.max(-N,Math.min(N,(p.axis==='x'?dx:dy)*N/grid.clientWidth))
+  for(const {el,offset} of p.group)
+    el.style.transform='translate'+p.axis.toUpperCase()+'('+(p.delta+offset)*100+'%)'
+}
+grid.onpointermove=drag
+grid.onpointerup=e=>{
+  if(press?.id!==e.pointerId)return
+  drag(e)
+  const {i,axis,line,delta}=press
+  stopDrag()
+  if(!axis)return pick(i)
+  const n=Math.round(delta)
+  if(n%N)move(axis,line,n)
+  else instruct()
+}
+grid.onpointercancel=grid.onlostpointercapture=e=>{if(press?.id===e.pointerId){stopDrag();instruct()}}
+$('hint').onclick=()=>{
+  if(s.phase!=='play')return
+  resetView();tip=hint(s.board);draw();instruct();tone(620)
+}
+function undoLast(){
+  if(!undo(s))return
+  panel.close();save();resetView();tone(310)
+}
+$('undo').onclick=undoLast
+function begin(level){
+  panel.close();s=start(seed(),level,s.best,s.sound);save();resetView()
+}
+function menu(){
+  resetView()
+  const done=s.phase!=='play',won=s.phase==='clear'
+  const title=won?'搬家完成！':done?'步數用完了':'倉鼠搬家'
+  const how=done?'第 '+s.level+' 關 · 已送回 '+s.home+' 隻 · '+s.score+' 分':
+    '滑動整行或整列，滑出邊界的倉鼠會從另一側回來。也可以先點一隻，再點同一行或列的另一格。</p><p>三隻以上同色橫直相連就回家，空位自動補上。第一波送回五隻就加一步。沒連成不扣步數。'
+  const source=document.querySelector('link[rel=home]')?.href||(params.get('lobby')==='1'?'../../index.html':'')
+  const home=source?new URL(source,location.href):null
+  if(home&&slot===2)home.searchParams.set('slot','2')
+  const info=bad?'原紀錄無法讀取，不會覆蓋':saved?'自動存檔 '+slot:'目前無法存檔'
+  panel.innerHTML='<h2 id="title">'+title+'</h2><p>'+how+'</p><p><small>'+info+'</small></p><nav></nav>'
+  function button(id,label,action,style=''){
+    const el=document.createElement(id==='home'?'a':'button')
+    el.id=id;el.className=style;el.textContent=label
+    if(id==='home')el.href=home.href
+    else el.onclick=action
+    panel.querySelector('nav').append(el)
+  }
+  if(!done)button('sound','音效 '+(s.sound?'開':'關'),()=>{
+    s.sound=!s.sound;save();tone(590)
+    $('sound').textContent='音效 '+(s.sound?'開':'關')
+  })
+  else if(s.previous)button('takeBack','退一步',undoLast)
+  if(home)button('home','回大廳')
+  if(done)button('next',won?'下一關':'再試這關',()=>begin(s.level+Number(won)),'primary')
+  else button('resume','繼續玩',()=>panel.close(),'primary')
+  if(!panel.open)panel.showModal()
+}
+$('menu').onclick=menu
+panel.oncancel=e=>{if(s.phase!=='play')e.preventDefault()}
+grid.addEventListener('keydown',e=>{
+  if(busy||press)return
+  const keys={ArrowLeft:['x',-1],ArrowRight:['x',1],ArrowUp:['y',-1],ArrowDown:['y',1]}
+  const action=keys[e.key]
+  if(!action)return
+  e.preventDefault()
+  const [axis,n]=action
+  const i=Number(e.target.dataset.cell)
+  move(axis,axis==='x'?Math.floor(i/N):i%N,n)
+})
+resetView()
+if(s.phase!=='play')menu()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='e91d916847221cefb6'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
