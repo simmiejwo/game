@@ -1878,7 +1878,7 @@ requestAnimationFrame(step)
   // Keep the game's action buttons free as it opens and resumes.
   const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
     new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
-  const version='57f448f682dec12056'
+  const version='6e66f8de0e105ccde7'
   const badge=document.getElementById('installState')
   let hide,timer
   badge.onclick=()=>{badge.hidden=true}
