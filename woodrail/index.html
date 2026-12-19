@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#206449">
+<title>森林小火車</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#81c9aa;color:#482710;font:700 16px/1.4 "PingFang TC","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none}
+#back{position:fixed;inset:0;pointer-events:none;z-index:-1}
+main{position:relative;margin:auto;height:100vh;height:100dvh;max-width:min(100%,72dvh);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(8px,1.5dvh,19px);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-items:center}
+header,#stats,#tools,#lives,#next,button,a{display:flex;align-items:center;justify-content:center}
+header{height:clamp(54px,min(11.5dvh,27vw),142px)}
+#portrait{height:100%;width:auto;aspect-ratio:324/244;flex:none;position:relative;transform:rotate(3deg);z-index:1;filter:drop-shadow(1px 3px 2px #53352a44)}
+#portrait svg{display:block;height:100%;width:auto}
+h1{margin:0 0 0 -8px;transform:rotate(-2deg);padding:.13em .43em .2em .63em;color:#fffcdc;letter-spacing:.085em;font:900 clamp(24px,6.5vmin,46px)/1.35 "PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(#398a69,#116044);text-shadow:0 2px #0e423d;box-shadow:0 4px #553a22,0 6px 7px #37261836,inset 0 0 0 3px #ffc85e,inset 0 0 0 5px #11604c;border:2px solid #5a3a24;white-space:nowrap;border-radius:16px}
+#stats{padding:7px 2px;gap:0;background:#fff8e1;border:2px solid #854026;border-radius:16px;box-shadow:inset 0 0 0 3px #ffd679,0 3px #aa612e,0 7px 8px #72402733;text-align:center;min-height:clamp(51px,8dvh,88px)}
+#stats div{flex:1;font-size:clamp(13px,2.2vmin,19px);white-space:nowrap;min-width:0;line-height:1.2;color:#713c1c}
+#stats div+div{border-left:1px dashed #d59b5d}
+#stats div:last-child{flex:1.15}
+#stats b{height:clamp(23px,4.1vmin,37px);display:flex;align-items:center;justify-content:center;color:#096950;font:900 clamp(18px,3.65vmin,30px)/1 system-ui;margin-top:2px}
+#stats #best{color:#ac4824}
+#stats b.wide{font-size:clamp(14px,3.1vmin,24px)}
+#next svg{height:100%;max-width:31%;aspect-ratio:1}
+#lives svg{width:27%;height:auto;max-width:30px}
+#stage{container-type:size;width:100%;height:100%;min-height:0;min-width:0;display:grid;place-items:center;padding:10px 9px 13px}
+#board{width:min(100cqw,91.42cqh,780px);aspect-ratio:640/700;position:relative;isolation:isolate;border-radius:clamp(16px,3.4vmin,32px);box-shadow:0 0 0 2px #774125,0 0 0 6px #ffcb5b,0 0 0 8px #82421f,0 5px 0 8px #603616,0 15px 19px #422b2366;overflow:hidden;container-type:inline-size}
+#railway,#traffic,#veil{position:absolute;inset:0;width:100%;height:100%}
+#railway,#traffic{pointer-events:none}
+#traffic{z-index:3}
+#railway .rail{stroke:#88725b}
+#railway .rail.on{stroke:#ffe150}
+button,a{padding:0;gap:.4em;font:inherit;color:inherit;cursor:pointer;text-decoration:none;border:none;touch-action:manipulation;white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:3px solid #2a3f95;outline-offset:3px}
+button:disabled{cursor:default}
+.fork{position:absolute;border-radius:50%;width:16%;min-width:38px;aspect-ratio:1;translate:-50% -50%;border:clamp(2px,.66cqw,5px) solid #603a1a;background:linear-gradient(#fffcca,#ffbe36);box-shadow:0 .6cqw #a15522,0 1cqw 1cqw #352a2061,inset 0 .8cqw #fff8b0,inset 0 -1cqw #de7d25;z-index:1}
+.fork svg{width:75%;aspect-ratio:1;color:#603715;pointer-events:none;filter:drop-shadow(0 .45cqw #fff6ad)}
+.fork[data-direction="0"] svg{transform:scaleX(-1)}
+.fork.pulse:after{position:absolute;inset:-13%;border:.82cqw solid #fff9dc;box-shadow:0 0 0 .43cqw #bb462e;content:"";border-radius:50%;animation:circle 1s infinite alternate}
+.fork:active{margin-top:2px}
+#switch0{top:64.4286%;left:50%}
+#switch1{top:38.1429%;left:25%}
+#switch2{top:38.1429%;left:75%}
+#veil{z-index:4;background:#05232599;color:#fff8d6}
+#veil span{border:2px solid #ffe486;border-radius:50px;background:#175842;padding:10px 23px;font-size:clamp(16px,4.5cqw,26px)}
+[hidden]{display:none!important}
+#tools{gap:clamp(8px,2vw,15px)}
+#tools button,dialog a,dialog button{border:2px solid #704020;border-radius:15px;min-height:clamp(44px,6.9dvh,65px);background:linear-gradient(#fffbed,#ffedbe);box-shadow:0 4px #733a1c,inset 0 3px #fffdf2,inset 0 -4px #e5b573;font-size:clamp(16px,2.6vmin,22px)}
+#tools button{flex:1;letter-spacing:.04em}
+#tools button svg{width:1.17em;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#tools #pause,dialog .ok{border-color:#143f3a;color:#fffce1;background:linear-gradient(#35ba8b,#08725d);box-shadow:0 4px #0d4944,inset 0 3px #8bf4b8,inset 0 -4px #0d5d50}
+#tools #slow[aria-pressed=true]{border-color:#864526;background:linear-gradient(#ffd85b,#f8a538);box-shadow:0 4px #a44b1a,inset 0 3px #fff498,inset 0 -4px #ef882b}
+#tools button:active,dialog button:active,dialog a:active{transform:translateY(2px)}
+#note{justify-self:center;max-width:100%;font-size:clamp(14px,2.5vmin,20px);text-align:center;border-radius:22px;background:#0a473bdd;color:#fff7cf;padding:4px 16px;text-wrap:balance}
+#note.good{background:#185139;color:#fff98c}
+#note.warn{background:#8f2a2a;color:#fff2c9}
+dialog{border-radius:23px;border:3px solid #743e20;box-shadow:inset 0 0 0 5px #ffd580,0 14px 48px #241b1177;text-align:left;padding:22px;max-width:min(94vw,430px);max-height:92dvh;overflow-y:auto;color:#60391d;background:#fffae0}
+dialog::backdrop{background:#072d34b8}
+dialog h2{font-size:24px;color:#0f6a50;text-align:center;margin:0}
+dialog p{margin:10px 0;line-height:1.6}
+dialog nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}
+dialog nav>:last-child{grid-column:1/-1}
+dialog small{color:#825a38}
+dialog .warning{color:#a12a1e}
+@keyframes circle{from{scale:.99}to{scale:1.16}}
+@media(max-width:560px){
+  main{grid-template-rows:auto auto minmax(0,min(111vw,59dvh)) auto auto;max-width:100%;align-content:center;gap:clamp(9px,2.3dvh,27px)}
+  #stats{min-height:58px}
+  #note{min-height:29px}
+}
+@media(max-height:645px) and (orientation:portrait){
+  main{grid-template-rows:auto auto 1fr auto auto;gap:8px}
+  header{height:53px}
+  h1{font-size:clamp(22px,6.5vmin,28px)}
+  #stats{min-height:47px}
+  #note{min-height:22px}
+}
+@media(orientation:landscape){
+  main{max-width:min(100%,144dvh);grid-template-columns:33% 1fr;grid-template-rows:minmax(0,2fr) auto auto auto minmax(0,.6fr);gap:clamp(14px,2.9dvh,28px) 2.2vw;padding-inline:max(2.6vw,env(safe-area-inset-left)) max(2.6vw,env(safe-area-inset-right))}
+  #stage{grid-row:1/6;grid-column:2}
+  header{flex-direction:column;gap:2px;height:100%;min-height:0;align-self:end;justify-content:flex-end}
+  #portrait{width:86%;height:auto;max-height:calc(100% - 9dvh);display:flex;justify-content:center;aspect-ratio:auto}
+  #portrait svg{width:100%;height:auto}
+  h1{margin:-.2em 0 0;padding:.13em .44em .2em;font-size:clamp(20px,3.32vmin,39px)}
+  #stats{width:100%;display:grid;grid-template-columns:1fr 1fr;row-gap:10px;padding:10px 0}
+  #stats div:nth-child(3){border-left:none}
+  #tools{flex-wrap:wrap;gap:11px}
+  #tools #pause{flex-basis:100%;order:-1}
+  #tools button{font-size:clamp(15px,2.5vmin,22px);min-height:clamp(39px,6.8vmin,56px)}
+  #note{width:100%;font-size:clamp(14px,2.1vmin,19px);padding:5px 3px;min-height:3.45em;display:grid;place-content:center}
+}
+@media(orientation:landscape) and (max-height:550px){
+  main{max-width:min(100%,170dvh);grid-template-columns:39% 1fr;grid-template-rows:minmax(0,1fr) auto auto auto;gap:10px 18px;padding-block:4px 6px}
+  #stage{grid-row:1/5;padding:6px 9px 12px}
+  header{justify-content:center}
+  #portrait{max-height:calc(100% - 41px);width:67%}
+  h1{font-size:clamp(15px,4.8vmin,22px)}
+  #stats{padding:6px 0;row-gap:4px}
+  #stats div{font-size:12px}
+  #stats b{font-size:17px;height:20px}
+  #tools{gap:6px;flex-wrap:nowrap}
+  #tools #pause{flex-basis:0;order:0}
+  #tools button{font-size:14px;min-height:38px}
+  #tools button svg{display:none}
+  #note{min-height:2.4em;font-size:13px;border-radius:13px}
+}
+@media(orientation:landscape) and (max-height:300px){#portrait{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="home" href="../index.html">
+<meta name="apple-mobile-web-app-title" content="遊戲大廳">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+if(new URLSearchParams(location.search).get('slot')==='2'){
+  document.querySelector('link[rel=home]').href+='?slot=2'
+  document.title+=' · 存檔 2'
+}
+</script>
+</head>
+<body>
+<div id="back" aria-hidden="true"><svg viewBox="0 0 1400 780" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="wrSky" x2="0" y2="1"><stop stop-color="#76d6ef"/><stop offset=".51" stop-color="#fff2b3"/><stop offset="1" stop-color="#e0b57d"/></linearGradient>
+  <linearGradient id="wrHill" x2="0" y2="1"><stop stop-color="#9ecf58"/><stop offset="1" stop-color="#498246"/></linearGradient>
+  <g id="wrPine">
+   <path d="M-7 0V-117H7V0" fill="#724428"/>
+   <path d="M-57-33L-26-68H-45L-18-102H-32L0-153L31-102H18L43-68H26L58-33Q0-5-57-33" fill="#225d4b"/>
+   <path d="M-52-39L-25-69H-44L-18-102H-29L0-153L25-111L-6-112L9-78L-12-79L8-43Z" fill="#3c925a"/>
+   <path d="M-24-105L0-153L-5-127Z" fill="#98c64b"/>
+  </g>
+ </defs>
+ <rect width="1400" height="780" fill="url(#wrSky)"/>
+ <circle cx="290" cy="152" r="103" fill="#ffea88"/><circle cx="290" cy="152" r="87" fill="#fff4ba"/>
+ <path d="M15 171Q43 101 108 134Q142 36 241 116Q296 110 329 171ZM872 100Q911 43 982 75Q1043-12 1108 75Q1173 55 1190 100Z" fill="#fffde9"/>
+ <path d="M0 250L139 142L250 256L570 30L740 273L1092 122L1141 207L1316 70L1400 215V780H0Z" fill="#63aca0"/>
+ <path d="M368 174L570 30L645 138L569 106L538 154L494 126ZM1222 143L1316 70L1376 175L1325 142L1289 154L1276 126Z" fill="#dbf3dc"/>
+ <path d="M0 228Q205 219 410 368T807 349T1400 242V780H0Z" fill="#489275"/>
+ <path d="M0 301Q159 323 326 427T814 434Q1240 266 1400 311V780H0Z" fill="url(#wrHill)"/>
+ <path d="M0 489Q336 364 777 529Q1129 610 1400 402V780H0Z" fill="#5f9b43"/>
+ <use href="#wrPine" transform="translate(-82 648) scale(1)"/><use href="#wrPine" transform="translate(-34 641.5118757801897) scale(1.3203986590061199)"/><use href="#wrPine" transform="translate(14 623.6360222110114) scale(0.5726278788129486)"/><use href="#wrPine" transform="translate(62 598.7490716883882) scale(1.2496628092112951)"/><use href="#wrPine" transform="translate(110 572.9442176630015) scale(1.094352861102972)"/><use href="#wrPine" transform="translate(158 552.5393883760125) scale(0.6244821621979824)"/><use href="#wrPine" transform="translate(206 542.5303976801764) scale(1.4065414166160801)"/><use href="#wrPine" transform="translate(254 545.3677955735878) scale(0.8332419490434313)"/><use href="#wrPine" transform="translate(302 560.3568880942286) scale(0.8158931659236859)"/><use href="#wrPine" transform="translate(350 583.8278226301687) scale(1.412333761068152)"/><use href="#wrPine" transform="translate(398 610.034095829551) scale(0.634104675355154)"/><use href="#wrPine" transform="translate(446 632.5594980374368) scale(1.0757252761043654)"/><use href="#wrPine" transform="translate(494 645.8890251924694) scale(1.2648871869185903)"/><use href="#wrPine" transform="translate(542 646.7591441635852) scale(0.5709480298956247)"/><use href="#wrPine" transform="translate(590 634.9568194801951) scale(1.3074149916604023)"/><use href="#wrPine" transform="translate(638 613.3716718452564) scale(1.0189984527827054)"/><use href="#wrPine" transform="translate(686 587.2884982081434) scale(0.6672434257930184)"/><use href="#wrPine" transform="translate(734 563.0933691577044) scale(1.424857596424597)"/><use href="#wrPine" transform="translate(782 546.7100961201121) scale(0.7660491705316621)"/><use href="#wrPine" transform="translate(830 542.1498757215919) scale(0.8872038290305072)"/><use href="#wrPine" transform="translate(878 550.5292089589481) scale(1.3844069487247193)"/><use href="#wrPine" transform="translate(926 569.7965428162124) scale(0.6000449204332435)"/><use href="#wrPine" transform="translate(974 595.2345619933667) scale(1.1490835823037382)"/><use href="#wrPine" transform="translate(1022 620.6151522139094) scale(1.2010960487550952)"/><use href="#wrPine" transform="translate(1070 639.7242598128221) scale(0.5826791997709578)"/><use href="#wrPine" transform="translate(1118 647.8833087964648) scale(1.3555582024287611)"/><use href="#wrPine" transform="translate(1166 643.0946794168603) scale(0.9430502035642412)"/><use href="#wrPine" transform="translate(1214 626.5307951554242) scale(0.7204057712639507)"/><use href="#wrPine" transform="translate(1262 602.2470725650152) scale(1.4298938623605186)"/><use href="#wrPine" transform="translate(1310 576.1890138601987) scale(0.7061690701781924)"/><use href="#wrPine" transform="translate(1358 554.7365406184824) scale(0.9620401992171578)"/><use href="#wrPine" transform="translate(1406 543.1419664705992) scale(1.3444646017314372)"/><use href="#wrPine" transform="translate(1454 544.2440475428606) scale(0.5784866932096759)"/><use href="#wrPine" transform="translate(1502 557.7729559523561) scale(1.2177819338513105)"/><use href="#wrPine" transform="translate(1550 580.4163430832654) scale(1.1310191851389757)"/><use href="#wrPine" transform="translate(1598 606.6303180502074) scale(0.6074547033969948)"/>
+ <path d="M0 510Q212 551 397 665T905 620Q1294 460 1400 561V780H0Z" fill="url(#wrHill)"/>
+ <path d="M0 660Q435 493 672 624T1400 574V780H0Z" fill="#4b8d48"/>
+ <path d="M0 688Q390 639 718 719T1400 626V780H0Z" fill="#28654a"/>
+ <use href="#wrPine" transform="translate(105 671) scale(2.2)"/>
+ <use href="#wrPine" transform="translate(32 701) scale(3.6)"/>
+ <use href="#wrPine" transform="translate(1300 646) scale(2.6)"/>
+ <use href="#wrPine" transform="translate(1400 734) scale(3.7)"/>
+ <circle cx="0" cy="740" r="4" fill="#ffe594" opacity=".6"/><circle cx="839" cy="731.6175350540323" r="4" fill="#ffe594" opacity=".6"/><circle cx="278" cy="723.902812459987" r="4" fill="#ffe594" opacity=".6"/><circle cx="1117" cy="717.4703825968497" r="4" fill="#ffe594" opacity=".6"/><circle cx="556" cy="712.8326491398013" r="4" fill="#ffe594" opacity=".6"/><circle cx="1395" cy="710.3590512772141" r="4" fill="#ffe594" opacity=".6"/><circle cx="834" cy="710.2466343967066" r="4" fill="#ffe594" opacity=".6"/><circle cx="273" cy="712.504353562531" r="4" fill="#ffe594" opacity=".6"/><circle cx="1112" cy="716.95236016029" r="4" fill="#ffe594" opacity=".6"/><circle cx="551" cy="723.2363285344516" r="4" fill="#ffe594" opacity=".6"/><circle cx="1390" cy="730.8556813669335" r="4" fill="#ffe594" opacity=".6"/><circle cx="829" cy="739.2034653792809" r="4" fill="#ffe594" opacity=".6"/><circle cx="268" cy="747.6147008828611" r="4" fill="#ffe594" opacity=".6"/><circle cx="1107" cy="755.419353679626" r="4" fill="#ffe594" opacity=".6"/><circle cx="546" cy="761.9957096021988" r="4" fill="#ffe594" opacity=".6"/><circle cx="1385" cy="766.8198999080167" r="4" fill="#ffe594" opacity=".6"/><circle cx="824" cy="769.5076323630303" r="4" fill="#ffe594" opacity=".6"/><circle cx="263" cy="769.8448037407522" r="4" fill="#ffe594" opacity=".6"/><circle cx="1102" cy="767.8045551625336" r="4" fill="#ffe594" opacity=".6"/><circle cx="541" cy="763.5494116604393" r="4" fill="#ffe594" opacity=".6"/><circle cx="1380" cy="757.4183355263694" r="4" fill="#ffe594" opacity=".6"/><circle cx="819" cy="749.8997247702134" r="4" fill="#ffe594" opacity=".6"/><circle cx="258" cy="741.5925076143817" r="4" fill="#ffe594" opacity=".6"/><circle cx="1097" cy="733.1584322149741" r="4" fill="#ffe594" opacity=".6"/><circle cx="536" cy="725.269352183046" r="4" fill="#ffe594" opacity=".6"/><circle cx="1375" cy="718.553707111125" r="4" fill="#ffe594" opacity=".6"/><circle cx="814" cy="713.5464614355566" r="4" fill="#ffe594" opacity=".6"/><circle cx="253" cy="710.6464894761987" r="4" fill="#ffe594" opacity=".6"/><circle cx="1092" cy="710.0848013367776" r="4" fill="#ffe594" opacity=".6"/><circle cx="531" cy="711.9061407724636" r="4" fill="#ffe594" opacity=".6"/><circle cx="1370" cy="715.9654209279851" r="4" fill="#ffe594" opacity=".6"/><circle cx="809" cy="721.9392818733415" r="4" fill="#ffe594" opacity=".6"/><circle cx="248" cy="729.3518492704446" r="4" fill="#ffe594" opacity=".6"/><circle cx="1087" cy="737.6126422500715" r="4" fill="#ffe594" opacity=".6"/><circle cx="526" cy="746.0636107793837" r="4" fill="#ffe594" opacity=".6"/><circle cx="1365" cy="754.0315555502827" r="4" fill="#ffe594" opacity=".6"/><circle cx="804" cy="760.8817546503474" r="4" fill="#ffe594" opacity=".6"/><circle cx="243" cy="766.0685251464905" r="4" fill="#ffe594" opacity=".6"/><circle cx="1082" cy="769.1786918745687" r="4" fill="#ffe594" opacity=".6"/><circle cx="521" cy="769.9645007360842" r="4" fill="#ffe594" opacity=".6"/>
+</svg></div>
+<main>
+  <header>
+    <div id="portrait" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 244" stroke="#572e25" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <linearGradient id="wrRed" x2="0" y2="1"><stop stop-color="#ff8d54"/><stop offset=".43" stop-color="#fb533d"/><stop offset="1" stop-color="#a7212a"/></linearGradient>
+ <linearGradient id="wrFur" x2="0" y2="1"><stop stop-color="#ffdc76"/><stop offset="1" stop-color="#f5802b"/></linearGradient>
+ <linearGradient id="wrTeal" x2="0" y2="1"><stop stop-color="#58d6b5"/><stop offset=".68" stop-color="#1f8a83"/><stop offset="1" stop-color="#114363"/></linearGradient>
+ <g id="wrWheel">
+  <circle r="31" fill="#203b50"/><circle r="24" fill="#ffac33" stroke="#ffdf83" stroke-width="3"/>
+  <path d="M0-20V20M-20 0H20M-14-14L14 14M-14 14L14-14" stroke="#b95b25" stroke-width="5"/>
+  <circle r="10" fill="#ffda89"/>
+ </g>
+ <g id="wrSpark"><path d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14" fill="#fff3a7" stroke="none"/></g>
+</defs>
+<ellipse cx="161" cy="217" rx="138" ry="17" fill="#191617" opacity=".29" stroke="none"/>
+<g stroke="none" fill="#fffee8">
+ <path d="M167 57Q142 34 164 23Q165 0 198 8Q220-2 241 12C280 15 274 60 240 58Q228 75 206 63Q180 71 167 57"/>
+ <circle cx="271" cy="24" r="11"/><circle cx="288" cy="43" r="6"/><circle cx="160" cy="72" r="9"/>
+ <path d="M168 50Q179 60 205 51Q227 67 237 47Q260 51 266 35Q269 57 241 58Q230 73 206 63Q180 71 168 50" fill="#b0d8d9"/>
+</g>
+<g transform="rotate(-7 161 144)">
+ <path d="M142 168L142 78Q143 65 155 63L254 67Q264 70 264 85L259 187L145 201Z" fill="url(#wrTeal)"/>
+ <path d="M155 141L158 88Q158 81 168 81H239Q249 81 248 95L245 152Z" fill="#123949" stroke="#f0be54" stroke-width="6"/>
+ <path d="M143 68H266Q287 68 275 57Q258 44 198 43Q140 42 128 56Q111 70 143 68Z" fill="url(#wrRed)"/>
+ <path d="M140 55Q178 45 243 53" fill="none" stroke="#ffb66c"/>
+ <path d="M167 103Q164 69 176 72Q189 76 196 84Q207 81 218 85Q248 58 242 100Q259 134 220 143Q177 146 164 127Q155 118 167 103Z" fill="url(#wrFur)"/>
+ <path d="M175 96L173 81L187 89ZM227 89L238 80L235 97Z" fill="#a94432" stroke="none"/>
+ <path d="M165 112Q182 103 200 119Q222 106 241 116Q235 139 201 140Q163 135 165 112" fill="#fff9d9" stroke="none"/>
+ <path d="M183 107Q187 100 193 107M212 107Q217 100 222 108M194 118Q202 126 210 118" fill="none"/>
+ <path d="M198 113H205L201 117Z" fill="#4b2a27"/><path d="M175 115L181 116M226 116L232 115" stroke="#fa8275" stroke-width="6"/>
+ <path d="M236 148Q223 120 242 125Q255 128 246 148Z" fill="#fff0bc"/>
+ <path d="M139 199L259 191L272 169L152 154L68 161L32 197Z" fill="#123c54"/>
+ <path d="M99 120L103 81H81L77 120Z" fill="#285067"/>
+ <path d="M106 95L76 91L67 65L119 67Z" fill="url(#wrTeal)"/>
+ <path d="M68 70Q58 64 68 59L112 60Q127 62 118 73Z" fill="#ffc253"/>
+ <path d="M135 125L140 103H168V124Z" fill="#fea929"/>
+ <path d="M133 105Q132 81 155 86Q171 88 173 107Z" fill="#ffe397"/>
+ <path d="M76 110H191Q217 111 216 155Q214 195 179 196L75 197Z" fill="url(#wrRed)"/>
+ <path d="M137 123H188" stroke="#ffa979" stroke-width="7"/>
+ <path d="M119 116Q150 141 124 185M178 114Q204 141 184 185" fill="none" stroke="#8e3729" stroke-width="11"/>
+ <path d="M119 115Q149 141 124 185M178 113Q203 141 184 185" fill="none" stroke="#ffd565" stroke-width="6"/>
+ <path d="M118 156L262 143L265 157L117 177Z" fill="#ffb733"/>
+ <use href="#wrWheel" transform="translate(230 179) scale(1.14)"/>
+ <use href="#wrWheel" transform="translate(167 187) scale(.88)"/>
+ <use href="#wrWheel" transform="translate(112 192) scale(.73)"/>
+ <path d="M114 192L228 179" stroke-width="14" stroke="#143046"/><path d="M114 192L228 179" stroke-width="7" stroke="#daedf3"/>
+ <circle cx="114" cy="192" r="6" fill="#b5dbea"/><circle cx="228" cy="179" r="8" fill="#b5dbea"/>
+ <circle cx="84" cy="151" r="45" fill="#fbb23d"/>
+ <circle cx="84" cy="151" r="35" fill="url(#wrRed)"/>
+ <path d="M84 170C78 165 61 154 66 143Q72 131 84 142Q96 131 102 143C107 154 90 165 84 170Z" fill="#fff7cc" stroke="#932624" stroke-width="3"/>
+ <path d="M53 134Q58 123 72 119" stroke="#ffed9c" stroke-width="5" fill="none"/>
+ <path d="M46 186L115 187L123 200L32 203Z" fill="#fc693e"/>
+ <path d="M42 201L113 200L131 219H16Z" fill="#922231"/>
+ <path d="M52 204L43 214M71 204L68 214M92 204L98 214" stroke="#ffbd53" stroke-width="6"/>
+</g>
+<use href="#wrSpark" x="24" y="104"/><use href="#wrSpark" x="304" y="132"/><use href="#wrSpark" x="59" y="33"/><use href="#wrSpark" transform="translate(277 197) scale(.65)"/>
+</svg></div>
+    <h1>森林小火車</h1>
+  </header>
+  <section id="stats" aria-label="行車資訊">
+    <div>得分<b id="score">0</b></div>
+    <div>最高分<b id="best">0</b></div>
+    <div>愛心<b id="lives"></b></div>
+    <div>接著發車<b id="next"></b></div>
+  </section>
+  <div id="stage">
+    <section id="board" aria-label="四站森林鐵道">
+      <svg viewBox="0 0 640 700" id="railway" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+
+ <defs>
+ <linearGradient id="grass" x2=".25" y2="1"><stop stop-color="#b4d958"/><stop offset=".45" stop-color="#e1ea7c"/><stop offset="1" stop-color="#98cf5e"/></linearGradient>
+ <linearGradient id="stream" x2=".1" y2="1"><stop stop-color="#38afbc"/><stop offset=".5" stop-color="#6cdef0"/><stop offset="1" stop-color="#4db6dc"/></linearGradient>
+ <linearGradient id="wrOak" x2=".2" y2="1"><stop stop-color="#e0ef5e"/><stop offset=".7" stop-color="#72b73b"/><stop offset="1" stop-color="#29864c"/></linearGradient>
+ <pattern id="lawns" width="80" height="110" patternUnits="userSpaceOnUse">
+   <path d="M4 8l4 8 3-10m0 10 5-4M40 80l4 7 5-8" stroke-width="4" stroke-linecap="round" stroke="#61943d" stroke-opacity=".33" fill="none"/>
+   <path d="M10 62h8M38 7h5M58 42h12" stroke="#fffa9a" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+ </pattern>
+ <g id="oak">
+   <ellipse cy="1" rx="40" ry="14" fill="#488b45" opacity=".4"/>
+   <path d="M-9 1L-6-51H5L10 1Z" fill="#986138" stroke="#67432c" stroke-width="4"/>
+   <path d="M-8-21L-21-39M2-14L20-37" stroke="#6b472a" stroke-width="7" stroke-linecap="round"/>
+   <path d="M-2-102Q28-103 32-70Q55-54 36-32Q17-15-1-28Q-26-13-42-37Q-54-58-33-72Q-29-102-2-102" fill="url(#wrOak)" stroke="#487937" stroke-width="4"/>
+   <path d="M-32-69Q-11-84 12-71M-21-41Q-12-46-5-50M21-40Q31-47 31-56" fill="none" stroke="#68af3d" stroke-width="6" stroke-linecap="round"/>
+   <path d="M-21-81Q-16-91-6-91" fill="none" stroke="#fbff98" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <g id="leaf">
+   <path d="M0 0Q-19-1-22-18Q-5-19 0 0Q-12-27 1-31Q12-23 5-3Q13-21 23-14Q19 0 0 0Z" fill="#3e9d4f" stroke="#287645" stroke-width="2"/>
+   <circle cx="-6" cy="-12" r="6" fill="#f77539"/><circle cx="6" cy="-16" r="6" fill="#fff8d9"/>
+ </g>
+
+   <linearGradient id="train0" x2=".1" y2="1"><stop stop-color="#ff976c"/><stop offset=".6" stop-color="#ed5142"/><stop offset="1" stop-color="#aa2335"/></linearGradient>
+   <g id="ticket0"><circle r="28" fill="#ed5142" stroke="#731f2a" stroke-width="4"/><circle r="24" fill="none" stroke="#ff976c" stroke-width="3"/><path d="M0 17C-6 12-23 1-18-10Q-12-22 0-11Q12-22 18-10C23 1 6 12 0 17Z" fill="#fff9df" stroke="#731f2a" stroke-width="2.2" stroke-linejoin="round"/></g>
+   <g id="engine0" stroke="#512f26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+     <ellipse cy="33" rx="43" ry="14" fill="#2d2518" opacity=".32" stroke="none"/>
+     <path d="M-39-31H39V27Q39 37 30 37H-30Q-39 37-39 27Z" fill="url(#train0)"/>
+     <rect x="-31" y="-28" width="62" height="32" rx="9" fill="#205868" stroke="#ffed98" stroke-width="4"/>
+     <path d="M-48-28Q-51-46 0-46T48-28Q47-22 40-22H-40Q-47-22-48-28" fill="url(#train0)"/>
+     <path d="M-36-34Q-12-40 13-38" fill="none" stroke="#fff2c3" stroke-width="4"/>
+     <rect x="-39" y="23" width="78" height="15" rx="6" fill="#263241"/>
+     <path d="M-26-19l-3 12m52-12-3 12" stroke="#94efec" stroke-width="6"/>
+     <rect x="-28" y="32" width="56" height="9" rx="4" fill="#ee9a37"/>
+     <circle cx="-33" cy="15" r="7" fill="#ffed8e"/><circle cx="33" cy="15" r="7" fill="#ffed8e"/>
+     <use href="#ticket0" transform="translate(0 1) scale(1.07)"/>
+   </g>
+   <linearGradient id="train1" x2=".1" y2="1"><stop stop-color="#ffde53"/><stop offset=".6" stop-color="#fda723"/><stop offset="1" stop-color="#c25e10"/></linearGradient>
+   <g id="ticket1"><circle r="28" fill="#fda723" stroke="#8b420b" stroke-width="4"/><circle r="24" fill="none" stroke="#ffde53" stroke-width="3"/><path d="M0-20L6-7L20-6L10 4L12 18L0 11L-12 18L-10 4L-20-6L-6-7Z" fill="#fff9df" stroke="#8b420b" stroke-width="2.2" stroke-linejoin="round"/></g>
+   <g id="engine1" stroke="#512f26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+     <ellipse cy="33" rx="43" ry="14" fill="#2d2518" opacity=".32" stroke="none"/>
+     <path d="M-39-31H39V27Q39 37 30 37H-30Q-39 37-39 27Z" fill="url(#train1)"/>
+     <rect x="-31" y="-28" width="62" height="32" rx="9" fill="#205868" stroke="#ffed98" stroke-width="4"/>
+     <path d="M-48-28Q-51-46 0-46T48-28Q47-22 40-22H-40Q-47-22-48-28" fill="url(#train1)"/>
+     <path d="M-36-34Q-12-40 13-38" fill="none" stroke="#fff2c3" stroke-width="4"/>
+     <rect x="-39" y="23" width="78" height="15" rx="6" fill="#263241"/>
+     <path d="M-26-19l-3 12m52-12-3 12" stroke="#94efec" stroke-width="6"/>
+     <rect x="-28" y="32" width="56" height="9" rx="4" fill="#ee9a37"/>
+     <circle cx="-33" cy="15" r="7" fill="#ffed8e"/><circle cx="33" cy="15" r="7" fill="#ffed8e"/>
+     <use href="#ticket1" transform="translate(0 1) scale(1.07)"/>
+   </g>
+   <linearGradient id="train2" x2=".1" y2="1"><stop stop-color="#7ce6ff"/><stop offset=".6" stop-color="#149fe4"/><stop offset="1" stop-color="#2265b2"/></linearGradient>
+   <g id="ticket2"><circle r="28" fill="#149fe4" stroke="#174e89" stroke-width="4"/><circle r="24" fill="none" stroke="#7ce6ff" stroke-width="3"/><path d="M0-21Q16-4 16 3A16 16 0 0 1-16 3Q-16-4 0-21Z" fill="#fff9df" stroke="#174e89" stroke-width="2.2" stroke-linejoin="round"/></g>
+   <g id="engine2" stroke="#512f26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+     <ellipse cy="33" rx="43" ry="14" fill="#2d2518" opacity=".32" stroke="none"/>
+     <path d="M-39-31H39V27Q39 37 30 37H-30Q-39 37-39 27Z" fill="url(#train2)"/>
+     <rect x="-31" y="-28" width="62" height="32" rx="9" fill="#205868" stroke="#ffed98" stroke-width="4"/>
+     <path d="M-48-28Q-51-46 0-46T48-28Q47-22 40-22H-40Q-47-22-48-28" fill="url(#train2)"/>
+     <path d="M-36-34Q-12-40 13-38" fill="none" stroke="#fff2c3" stroke-width="4"/>
+     <rect x="-39" y="23" width="78" height="15" rx="6" fill="#263241"/>
+     <path d="M-26-19l-3 12m52-12-3 12" stroke="#94efec" stroke-width="6"/>
+     <rect x="-28" y="32" width="56" height="9" rx="4" fill="#ee9a37"/>
+     <circle cx="-33" cy="15" r="7" fill="#ffed8e"/><circle cx="33" cy="15" r="7" fill="#ffed8e"/>
+     <use href="#ticket2" transform="translate(0 1) scale(1.07)"/>
+   </g>
+   <linearGradient id="train3" x2=".1" y2="1"><stop stop-color="#e6a7ff"/><stop offset=".6" stop-color="#a464de"/><stop offset="1" stop-color="#743cb3"/></linearGradient>
+   <g id="ticket3"><circle r="28" fill="#a464de" stroke="#522785" stroke-width="4"/><circle r="24" fill="none" stroke="#e6a7ff" stroke-width="3"/><path d="M6-19A20 20 0 1 0 20 8A17 17 0 0 1 6-19Z" fill="#fff9df" stroke="#522785" stroke-width="2.2" stroke-linejoin="round"/></g>
+   <g id="engine3" stroke="#512f26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+     <ellipse cy="33" rx="43" ry="14" fill="#2d2518" opacity=".32" stroke="none"/>
+     <path d="M-39-31H39V27Q39 37 30 37H-30Q-39 37-39 27Z" fill="url(#train3)"/>
+     <rect x="-31" y="-28" width="62" height="32" rx="9" fill="#205868" stroke="#ffed98" stroke-width="4"/>
+     <path d="M-48-28Q-51-46 0-46T48-28Q47-22 40-22H-40Q-47-22-48-28" fill="url(#train3)"/>
+     <path d="M-36-34Q-12-40 13-38" fill="none" stroke="#fff2c3" stroke-width="4"/>
+     <rect x="-39" y="23" width="78" height="15" rx="6" fill="#263241"/>
+     <path d="M-26-19l-3 12m52-12-3 12" stroke="#94efec" stroke-width="6"/>
+     <rect x="-28" y="32" width="56" height="9" rx="4" fill="#ee9a37"/>
+     <circle cx="-33" cy="15" r="7" fill="#ffed8e"/><circle cx="33" cy="15" r="7" fill="#ffed8e"/>
+     <use href="#ticket3" transform="translate(0 1) scale(1.07)"/>
+   </g>
+ </defs>
+ <rect width="640" height="700" fill="url(#grass)"/>
+ <rect width="640" height="700" fill="url(#lawns)"/>
+ <path d="M0 98Q85 80 203 194T506 155T699 100V0H0Z" fill="#86c345" opacity=".48"/>
+ <path d="M0 480Q149 380 242 536T640 514V700H0Z" fill="#8dcc58" opacity=".61"/>
+ <path d="M0 290C108 312 160 302 288 355Q378 391 440 318Q544 205 640 262" fill="none" stroke="#719b42" stroke-width="75"/>
+ <path d="M0 290C108 312 160 302 288 355Q378 391 440 318Q544 205 640 262" fill="none" stroke="#ffed9a" stroke-width="65"/>
+ <path d="M0 290C108 312 160 302 288 355Q378 391 440 318Q544 205 640 262" fill="none" stroke="url(#stream)" stroke-width="55"/>
+ <path d="M32 304l35 3m17-12l29 3m179 55l39 8m32-7l21-10m154-85 20-8m27 12 22 2" stroke="#c1f4ef" stroke-width="5" stroke-linecap="round" fill="none"/>
+ <g fill="#99afa2" stroke="#617962" stroke-width="3"><ellipse cx="47" cy="322" rx="16" ry="10"/><ellipse cx="71" cy="327" rx="9" ry="6"/><ellipse cx="597" cy="283" rx="15" ry="9"/></g>
+ <use href="#oak" transform="translate(10 128) scale(0.88)"/><use href="#oak" transform="translate(50 222) scale(0.93)"/><use href="#oak" transform="translate(122 174) scale(0.55)"/><use href="#oak" transform="translate(295 212) scale(0.87)"/><use href="#oak" transform="translate(342 162) scale(0.7)"/><use href="#oak" transform="translate(332 253) scale(0.62)"/><use href="#oak" transform="translate(600 190) scale(0.9)"/><use href="#oak" transform="translate(636 143) scale(0.68)"/><use href="#oak" transform="translate(35 421) scale(0.98)"/><use href="#oak" transform="translate(89 471) scale(0.8)"/><use href="#oak" transform="translate(159 522) scale(1.05)"/><use href="#oak" transform="translate(191 486) scale(0.65)"/><use href="#oak" transform="translate(461 504) scale(0.87)"/><use href="#oak" transform="translate(541 453) scale(1.07)"/><use href="#oak" transform="translate(598 404) scale(0.85)"/><use href="#oak" transform="translate(637 474) scale(1.13)"/><use href="#oak" transform="translate(630 599) scale(0.81)"/><use href="#oak" transform="translate(13 594) scale(1)"/>
+ <use href="#leaf" x="75" y="260"/><use href="#leaf" x="263" y="273"/><use href="#leaf" x="345" y="305"/><use href="#leaf" x="536" y="210"/><use href="#leaf" x="572" y="315"/><use href="#leaf" x="124" y="406"/><use href="#leaf" x="263" y="486"/><use href="#leaf" x="416" y="430"/><use href="#leaf" x="483" y="542"/><use href="#leaf" x="40" y="519"/><use href="#leaf" x="587" y="492"/><use href="#leaf" x="597" y="617"/><use href="#leaf" x="110" y="566"/><use href="#leaf" x="168" y="605"/><use href="#leaf" x="255" y="573"/><use href="#leaf" x="391" y="593"/><use href="#leaf" x="240" y="110"/>
+ <g fill="#ffd08d" stroke="#8d5935" stroke-width="4" transform="translate(397 521) rotate(-13)"><path d="M0 0H174V11H0Z"/><path d="M10-9v32h14V-9l-7-8Z"/><path d="M56-9v32h14V-9l-7-8Z"/><path d="M102-9v32h14V-9l-7-8Z"/><path d="M148-9v32h14V-9l-7-8Z"/></g>
+ <path d="M0 665Q17 575 149 643Q202 633 240 573Q313 507 389 565Q457 642 544 616Q630 588 640 616V700H0Z" fill="#6dad3e" stroke="#467e32" stroke-width="6"/>
+ <path d="M237 683V638Q237 562 320 562Q403 562 403 638V683Z" fill="#c8b69a" stroke="#75583e" stroke-width="5"/>
+ <path d="M241 630H397M256 590L384 654M383 590L256 654M320 567V603" stroke="#83654d" stroke-width="4"/>
+ <path d="M261 687V640Q261 587 320 587Q379 587 379 640V687" fill="#332b37" stroke="#75583e" stroke-width="7"/>
+ <path d="M0 671Q125 642 252 673T640 660V700H0Z" fill="#47864b"/>
+ <use href="#oak" transform="translate(-4 708) scale(1.2)"/><use href="#oak" transform="translate(85 673) scale(0.97)"/><use href="#oak" transform="translate(190 713) scale(1.19)"/><use href="#oak" transform="translate(439 703) scale(0.77)"/><use href="#oak" transform="translate(527 686) scale(1.36)"/><use href="#oak" transform="translate(628 706) scale(1.29)"/>
+ <use href="#leaf" x="146" y="659"/><use href="#leaf" x="568" y="675"/>
+
+ <path d="M320 451C320 363 160 351 160 267" stroke="#8f5233" stroke-width="65" fill="none"/><path d="M320 451C320 363 160 351 160 267" stroke="#d88e4d" stroke-width="58" fill="none" stroke-dasharray="9 5"/><path d="M320 451C320 363 480 351 480 267" stroke="#8f5233" stroke-width="65" fill="none"/><path d="M320 451C320 363 480 351 480 267" stroke="#d88e4d" stroke-width="58" fill="none" stroke-dasharray="9 5"/>
+ <g stroke-linejoin="round" fill="none">
+    <path d="M320 632V451" stroke="#6b4928" stroke-width="48"/>
+    <path d="M320 632V451" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M320 632V451" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M320 632V451" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M320 632V451" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M320 632V451" stroke="#605442" stroke-width="19"/>
+    <path id="rail0" class="rail" d="M320 632V451" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M320 451C320 363 160 351 160 267" stroke="#6b4928" stroke-width="48"/>
+    <path d="M320 451C320 363 160 351 160 267" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M320 451C320 363 160 351 160 267" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M320 451C320 363 160 351 160 267" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M320 451C320 363 160 351 160 267" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M320 451C320 363 160 351 160 267" stroke="#605442" stroke-width="19"/>
+    <path id="rail1" class="rail" d="M320 451C320 363 160 351 160 267" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M320 451C320 363 480 351 480 267" stroke="#6b4928" stroke-width="48"/>
+    <path d="M320 451C320 363 480 351 480 267" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M320 451C320 363 480 351 480 267" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M320 451C320 363 480 351 480 267" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M320 451C320 363 480 351 480 267" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M320 451C320 363 480 351 480 267" stroke="#605442" stroke-width="19"/>
+    <path id="rail2" class="rail" d="M320 451C320 363 480 351 480 267" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M160 267C160 196 80 182 80 113" stroke="#6b4928" stroke-width="48"/>
+    <path d="M160 267C160 196 80 182 80 113" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M160 267C160 196 80 182 80 113" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M160 267C160 196 80 182 80 113" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M160 267C160 196 80 182 80 113" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M160 267C160 196 80 182 80 113" stroke="#605442" stroke-width="19"/>
+    <path id="rail3" class="rail" d="M160 267C160 196 80 182 80 113" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M160 267C160 196 240 182 240 113" stroke="#6b4928" stroke-width="48"/>
+    <path d="M160 267C160 196 240 182 240 113" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M160 267C160 196 240 182 240 113" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M160 267C160 196 240 182 240 113" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M160 267C160 196 240 182 240 113" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M160 267C160 196 240 182 240 113" stroke="#605442" stroke-width="19"/>
+    <path id="rail4" class="rail" d="M160 267C160 196 240 182 240 113" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M480 267C480 196 400 182 400 113" stroke="#6b4928" stroke-width="48"/>
+    <path d="M480 267C480 196 400 182 400 113" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M480 267C480 196 400 182 400 113" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M480 267C480 196 400 182 400 113" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M480 267C480 196 400 182 400 113" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M480 267C480 196 400 182 400 113" stroke="#605442" stroke-width="19"/>
+    <path id="rail5" class="rail" d="M480 267C480 196 400 182 400 113" stroke="#ffc34c" stroke-width="10"/>
+  </g><g stroke-linejoin="round" fill="none">
+    <path d="M480 267C480 196 560 182 560 113" stroke="#6b4928" stroke-width="48"/>
+    <path d="M480 267C480 196 560 182 560 113" stroke="#cd9a5d" stroke-width="42"/>
+    <path d="M480 267C480 196 560 182 560 113" stroke="#966038" stroke-width="42" stroke-dasharray="9 7"/>
+    <path d="M480 267C480 196 560 182 560 113" stroke="#4a4a43" stroke-width="31"/>
+    <path d="M480 267C480 196 560 182 560 113" stroke="#fff1bf" stroke-width="25"/>
+    <path d="M480 267C480 196 560 182 560 113" stroke="#605442" stroke-width="19"/>
+    <path id="rail6" class="rail" d="M480 267C480 196 560 182 560 113" stroke="#ffc34c" stroke-width="10"/>
+  </g>
+ <g transform="translate(80 78)" stroke="#71462c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cy="43" rx="67" ry="17" fill="#437231" opacity=".44" stroke="none"/>
+  <path d="M-54-23H54V41Q33 49 0 46Q-40 48-54 41Z" fill="#ffefae"/>
+  <rect x="-61" y="33" width="122" height="13" rx="5" fill="#db7841"/>
+  <path d="M-24 44V25Q-24 1 0 1Q24 1 24 25V44" fill="#4a3230" stroke="#956044" stroke-width="5"/>
+  <rect x="-46" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <rect x="31" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <path d="M-68-4L-53-35L0-51L53-35L68-4Q69 4 61 4H-61Q-69 4-68-4Z" fill="url(#train0)" stroke="#731f2a"/>
+  <path d="M-54-10L-45-27M54-10L45-27" stroke="#aa2335" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-61-13L-52-34L0-50L52-34L61-13" stroke="#ff976c" stroke-width="4" fill="none"/>
+  <use href="#ticket0" transform="translate(0 -25) scale(1.18)"/>
+ </g><g transform="translate(240 78)" stroke="#71462c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cy="43" rx="67" ry="17" fill="#437231" opacity=".44" stroke="none"/>
+  <path d="M-54-23H54V41Q33 49 0 46Q-40 48-54 41Z" fill="#ffefae"/>
+  <rect x="-61" y="33" width="122" height="13" rx="5" fill="#db7841"/>
+  <path d="M-24 44V25Q-24 1 0 1Q24 1 24 25V44" fill="#4a3230" stroke="#956044" stroke-width="5"/>
+  <rect x="-46" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <rect x="31" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <path d="M-68-4L-53-35L0-51L53-35L68-4Q69 4 61 4H-61Q-69 4-68-4Z" fill="url(#train1)" stroke="#8b420b"/>
+  <path d="M-54-10L-45-27M54-10L45-27" stroke="#c25e10" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-61-13L-52-34L0-50L52-34L61-13" stroke="#ffde53" stroke-width="4" fill="none"/>
+  <use href="#ticket1" transform="translate(0 -25) scale(1.18)"/>
+ </g><g transform="translate(400 78)" stroke="#71462c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cy="43" rx="67" ry="17" fill="#437231" opacity=".44" stroke="none"/>
+  <path d="M-54-23H54V41Q33 49 0 46Q-40 48-54 41Z" fill="#ffefae"/>
+  <rect x="-61" y="33" width="122" height="13" rx="5" fill="#db7841"/>
+  <path d="M-24 44V25Q-24 1 0 1Q24 1 24 25V44" fill="#4a3230" stroke="#956044" stroke-width="5"/>
+  <rect x="-46" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <rect x="31" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <path d="M-68-4L-53-35L0-51L53-35L68-4Q69 4 61 4H-61Q-69 4-68-4Z" fill="url(#train2)" stroke="#174e89"/>
+  <path d="M-54-10L-45-27M54-10L45-27" stroke="#2265b2" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-61-13L-52-34L0-50L52-34L61-13" stroke="#7ce6ff" stroke-width="4" fill="none"/>
+  <use href="#ticket2" transform="translate(0 -25) scale(1.18)"/>
+ </g><g transform="translate(560 78)" stroke="#71462c" stroke-width="4" stroke-linejoin="round">
+  <ellipse cy="43" rx="67" ry="17" fill="#437231" opacity=".44" stroke="none"/>
+  <path d="M-54-23H54V41Q33 49 0 46Q-40 48-54 41Z" fill="#ffefae"/>
+  <rect x="-61" y="33" width="122" height="13" rx="5" fill="#db7841"/>
+  <path d="M-24 44V25Q-24 1 0 1Q24 1 24 25V44" fill="#4a3230" stroke="#956044" stroke-width="5"/>
+  <rect x="-46" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <rect x="31" y="4" width="15" height="23" rx="4" fill="#90ddda"/>
+  <path d="M-68-4L-53-35L0-51L53-35L68-4Q69 4 61 4H-61Q-69 4-68-4Z" fill="url(#train3)" stroke="#522785"/>
+  <path d="M-54-10L-45-27M54-10L45-27" stroke="#743cb3" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-61-13L-52-34L0-50L52-34L61-13" stroke="#e6a7ff" stroke-width="4" fill="none"/>
+  <use href="#ticket3" transform="translate(0 -25) scale(1.18)"/>
+ </g>
+ <path d="M265 696L265 662Q326 679 375 660V700" fill="#327948"/>
+ <use href="#leaf" x="252" y="692"/><use href="#leaf" x="387" y="692"/>
+</svg>
+      <button id="switch0" class="fork"></button>
+      <button id="switch1" class="fork"></button>
+      <button id="switch2" class="fork"></button>
+      <svg id="traffic" viewBox="0 0 640 700" aria-hidden="true"></svg>
+      <button id="veil" hidden><span>已暫停 · 點一下繼續</span></button>
+    </section>
+  </div>
+  <nav id="tools" aria-label="行車控制">
+    <button id="slow" aria-pressed="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M3 15C1 3 19 3 18 15H3ZM18 13C21 14 17 5 22 6C27 7 25 17 18 16M6 15V19M15 15V19M1 12L3 14M8 7L7 10L12 12L15 9M12 12V15"/></svg><span>慢行</span></button>
+    <button id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>發車</span></button>
+    <button id="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21M3 12H21M3 19H21"/></svg>選單</button>
+  </nav>
+  <div id="note" role="status">點下方箭頭，送紅車去愛心站</div>
+</main>
+<dialog id="panel" aria-labelledby="caption"></dialog>
+<script>
+const firstFork=110,secondFork=222,arrival=336
+const emptyTrain=color=>({color,age:0,branch:-1,station:-1})
+function start(seed,best=0,sound=false,slow=false){
+  return {version:1,phase:'ready',rng:seed>>>0,score:0,best,sound,slow,
+    delivered:0,missed:0,lives:3,streak:0,switches:0,points:[1,0,0],
+    trains:[emptyTrain(0)],next:[2,1,3],countdown:280}
+}
+function pause(s){
+  if(s.phase==='play')s.phase='paused'
+  else if(s.phase!=='over')s.phase='play'
+}
+function flip(s,i){
+  if(!Number.isInteger(i)||i<0||i>2||!['ready','play'].includes(s.phase))return false
+  s.switches++
+  s.points[i]=1-s.points[i]
+  if(s.phase==='ready')s.phase='play'
+  return true
+}
+// Every train locks in its path only when reaching the relevant junction.
+function decision(t){
+  if(t.branch===-1)return {index:0,side:Math.floor(t.color/2)}
+  if(t.station===-1&&t.branch===Math.floor(t.color/2))return {index:t.branch+1,side:t.color%2}
+  return null
+}
+function pace(s){
+  return (1+Math.min(8,Math.floor(s.delivered/5))*.04)*(s.slow ? .67 : 1)
+}
+function dispatch(s){
+  s.trains.push(emptyTrain(s.next.shift()))
+  s.rng=(Math.imul(1664525,s.rng)+1013904223)>>>0
+  // Exclude the previous destination so even a lucky run needs input.
+  const pick=Math.floor(3*s.rng/4294967296)
+  s.next.push(pick+(pick>=s.next.at(-1)?1:0))
+  // Adjacent trains must never require a toggle on the very same tick.
+  s.countdown=Math.max(132,280-18*Math.floor(s.delivered/5))
+}
+function tick(s){
+  if(s.phase!=='play')return
+  let event
+  for(const t of s.trains){
+    t.age++
+    if(t.age===firstFork)t.branch=s.points[0]
+    if(t.age===secondFork)t.station=t.branch*2+s.points[t.branch+1]
+    if(t.age===arrival){
+      const correct=t.station===t.color
+      let healed=false
+      if(correct){
+        s.delivered++;s.streak++;s.score+=10
+        if(s.streak%5===0&&s.lives<3){s.lives++;healed=true}
+        s.best=Math.max(s.best,s.score)
+      }else{
+        s.streak=0;s.missed++;s.lives--
+        if(s.lives===0)s.phase='over'
+      }
+      event={station:t.station,color:t.color,correct,healed}
+    }
+  }
+  if(event)s.trains.shift()
+  if(--s.countdown<=0)dispatch(s)
+  return event
+}
+// Most numerical bounds also guard the SVG coordinates used by the view.
+function restore(raw){
+  const s=JSON.parse(raw)
+  const need=ok=>{if(!ok)throw Error('存檔內容不完整')}
+  const nat=n=>Number.isSafeInteger(n)&&n>=0
+  const color=n=>nat(n)&&n<4
+  need(s?.version===1&&['play','paused','ready','over'].includes(s.phase))
+  need([s.delivered,s.missed,s.lives,s.streak,s.score,s.best,s.switches].every(nat))
+  need(s.rng===(s.rng>>>0)&&s.score===s.delivered*10&&s.best>=s.score&&s.streak<=s.delivered)
+  need(s.lives<=3&&(s.phase==='over')===(s.lives===0)&&s.lives+s.missed>=3)
+  need(typeof s.slow==='boolean'&&typeof s.sound==='boolean')
+  need(Array.isArray(s.points)&&s.points.length===3&&s.points.every(n=>n===0||n===1))
+  need(Array.isArray(s.next)&&s.next.length===3&&s.next.every(color))
+  need(nat(s.countdown)&&s.countdown>=1&&s.countdown<=280)
+  need(Array.isArray(s.trains)&&s.trains.length>=1&&s.trains.length<=3)
+  let last=Infinity
+  for(const t of s.trains){
+    need(color(t.color)&&nat(t.age)&&t.age<arrival&&last-t.age>=132)
+    need(t.age<firstFork?t.branch===-1:[0,1].includes(t.branch))
+    need(t.age<secondFork?t.station===-1:color(t.station)&&Math.floor(t.station/2)===t.branch)
+    last=t.age
+  }
+  need(last+s.countdown>=132&&last+s.countdown<=280)
+  if(s.phase==='ready')need(!s.switches&&!s.score&&!s.missed&&last===0)
+  return s
+}
+const $=id=>document.getElementById(id)
+const params=new URLSearchParams(location.search),slot=params.get('slot')==='2'?2:1
+const key='woodrail.run.v1'+(slot===2?'.2':'')
+const source=document.querySelector('link[rel=home]')?.href||(params.get('lobby')==='1'?'../../index.html':'')
+const home=source?new URL(source,location.href):null
+if(home&&slot===2)home.searchParams.set('slot','2')
+const panel=$('panel'),traffic=$('traffic')
+const stations=['愛心站','星星站','水滴站','月亮站']
+const colors=['紅','黃','藍','紫']
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const switches=[0,1,2].map(i=>$('switch'+i))
+const seed=()=>Math.floor(Math.random()*4294967296)
+let s,broken=false,saved=true
+try{
+  const raw=localStorage.getItem(key)
+  if(raw!==null)s=restore(raw)
+}catch{broken=true;saved=false}
+s??=start(seed())
+if(s.phase==='play')pause(s)
+function save(){
+  if(broken)return
+  try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+}
+let audio
+function sound(notes){
+  if(!s.sound)return
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    notes.forEach((hz,i)=>{
+      const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.092
+      osc.frequency.value=hz
+      gain.gain.setValueAtTime(.0001,t)
+      gain.gain.exponentialRampToValueAtTime(.075,t+.016)
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.28)
+      osc.connect(gain).connect(audio.destination)
+      osc.start(t);osc.stop(t+.292)
+    })
+  }catch{}
+}
+// Cache the positions directly from the illustrated tracks. Geometry is
+// measured once and remains valid through portrait / landscape changes.
+const route=Array.from({length:7},(_,i)=>{
+  const rail=$('rail'+i),length=rail.getTotalLength()
+  const duration=i===0?firstFork:i<=2?secondFork-firstFork:arrival-secondFork
+  return Array.from({length:duration},(_,n)=>{
+    const pos=rail.getPointAtLength(length*n/duration)
+    return [pos.x.toFixed(2),pos.y.toFixed(2)]
+  })
+})
+function position(t){
+  if(t.age<firstFork)return route[0][t.age]
+  if(t.age<secondFork)return route[1+t.branch][t.age-firstFork]
+  return route[3+t.station][t.age-secondFork]
+}
+const svg='http://www.w3.org/2000/svg'
+const engines=Array.from({length:3},()=>{
+  const holder=document.createElementNS(svg,'g')
+  holder.innerHTML='<ellipse class="steam" cy="53" rx="9" ry="7" fill="#fff6d7" opacity=".85"/><circle class="steam" cx="7" cy="75" r="5" fill="#ffffef"/><use/>'
+  traffic.append(holder)
+  return holder
+})
+const badge=document.createElementNS(svg,'g')
+traffic.append(badge)
+function draw(){
+  engines.forEach((el,i)=>{
+    const t=s.trains[i]
+    if(!t){el.setAttribute('visibility','hidden');return}
+    el.setAttribute('visibility','visible')
+    const [x,y]=position(t)
+    const swing=reduced.matches?0:Math.sin(t.age*.24)*2
+    el.setAttribute('transform','translate('+x+' '+y+') rotate('+swing+')')
+    const use=el.lastElementChild,id='#engine'+t.color
+    if(use.getAttribute('href')!==id)use.setAttribute('href',id)
+  })
+}
+let ticks=0,frame=0,last=0,sinceSave=0,notice='',through=0
+function say(text,style=''){
+  $('note').textContent=text
+  $('note').className=style
+}
+function guidance(){
+  if(!saved)return say('暫時無法存檔，詳見選單','warn')
+  if(s.phase==='over')return say('點「成績」查看這趟旅程')
+  if(s.phase==='ready')return say('點下方箭頭，送紅車去愛心站')
+  if(s.phase==='paused')return say('準備好再按「繼續」')
+  if(notice&&through>0)return say(notice,notice.includes('走錯')?'warn':'good')
+  const approaching=s.trains.find(t=>t.station===-1)
+  if(approaching){
+    if(approaching.branch!==-1&&!decision(approaching))return say('已經過岔道，準備下一班')
+    return say(colors[approaching.color]+'車前往'+stations[approaching.color]+' · 點箭頭轉向')
+  }
+  return say('接著發車的是'+colors[s.next[0]]+'車')
+}
+function paintGuide(){
+  const d=s.trains.map(decision).find(Boolean)
+  for(const [i,el] of switches.entries()){
+    const show=(s.slow||s.delivered<3)&&s.phase!=='over'&&s.phase!=='paused'
+    el.classList.toggle('pulse',show&&d?.index===i&&s.points[i]!==d.side)
+  }
+}
+function render(){
+  for(const id of ['score','best']){
+    $(id).textContent=s[id]
+    $(id).classList.toggle('wide',s[id]>=10000)
+  }
+  $('lives').setAttribute('aria-label','還有 '+s.lives+' 顆愛心')
+  $('lives').innerHTML=[0,1,2].map(i=>'<svg viewBox="-22 -21 44 42" aria-hidden="true"><path d="M0 17C-6 12-23 1-18-10Q-12-22 0-11Q12-22 18-10C23 1 6 12 0 17Z" fill="'+(i<s.lives?'#f75b54':'#d2bfa4')+'" stroke="'+(i<s.lives?'#af2928':'#9b8564')+'" stroke-width="2.7"/></svg>').join('')
+  $('next').setAttribute('aria-label',s.next.map(i=>colors[i]+'車').join('、'))
+  $('next').innerHTML=s.next.map(i=>'<svg viewBox="-32 -32 64 64" aria-hidden="true"><use href="#ticket'+i+'"/></svg>').join('')
+  $('rail0').classList.add('on')
+  switches.forEach((el,i)=>{
+    const dir=s.points[i]
+    el.dataset.direction=dir
+    el.setAttribute('aria-label',['下方','左上','右上'][i]+'道岔，現在向'+(dir?'右':'左')+'，點一下切換')
+    el.disabled=s.phase==='paused'||s.phase==='over'
+    for(let j=0;j<2;j++)$('rail'+(1+2*i+j)).classList.toggle('on',dir===j)
+  })
+  $('pause').querySelector('span').textContent=({ready:'發車',play:'暫停',paused:'繼續',over:'成績'})[s.phase]
+  $('pause').querySelector('svg').innerHTML=s.phase==='play'?'<path d="M7 4V20M17 4V20" stroke-width="5"/>':'<path d="M5 3L20 12L5 21Z" fill="currentColor"/>'
+  $('slow').setAttribute('aria-pressed',String(s.slow))
+  $('slow').querySelector('span').textContent=s.slow?'慢行中':'慢行'
+  $('veil').hidden=s.phase!=='paused'
+  paintGuide();guidance();draw()
+}
+function feedback(e){
+  const x=80+160*e.station
+  through=1.05
+  badge.setAttribute('transform','translate('+x+' 145)')
+  const color=e.correct?'#067252':'#a32832'
+  badge.innerHTML='<rect x="-53" y="-26" width="106" height="52" rx="22" fill="'+color+'" stroke="#fffbe4" stroke-width="4"/><text fill="#fff9de" text-anchor="middle" font-size="34" font-weight="900" y="12">'+(e.correct?'+10':'×')+'</text>'
+  if(e.correct){
+    sound(e.healed?[494,659,831,988]:[587,784])
+    notice=e.healed?'連送五班，補回一顆愛心！':stations[e.station]+'到囉！ +10 分'
+  }else{
+    sound([370,277,185]);notice=colors[e.color]+'車走錯站，少一顆愛心'
+  }
+}
+function pump(){
+  if(!frame&&s.phase==='play'&&!panel.open&&!document.hidden)frame=requestAnimationFrame(update)
+}
+function update(time){
+  frame=0
+  if(s.phase!=='play'||panel.open||document.hidden)return
+  const dt=last?Math.min(.1,(time-last)*.001):0
+  last=time
+  ticks+=dt*60*pace(s)
+  let changed=false
+  while(ticks>=1&&s.phase==='play'){
+    ticks--
+    const event=tick(s)
+    if(event)feedback(event)
+    if(event||s.trains.some(t=>[0,firstFork,secondFork].includes(t.age)))changed=true
+  }
+  if(through>0){
+    through-=dt
+    if(through<=0){badge.replaceChildren();notice='';guidance()}
+  }
+  sinceSave+=dt
+  if(changed||sinceSave>.5){save();sinceSave=0}
+  if(changed)render()
+  else draw()
+  if(s.phase==='over')return show('over')
+  pump()
+}
+function change(i){
+  if(panel.open||!flip(s,i))return
+  sound([s.points[i]?660:523])
+  save();render();pump()
+}
+switches.forEach((b,i)=>{
+  b.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 55Q17 18 49 18M36 6L50 18L37 32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  b.onclick=()=>change(i)
+})
+function stop(){
+  cancelAnimationFrame(frame);frame=0;last=0
+  if(s.phase==='play'){pause(s);save();render()}
+}
+function toggle(){
+  if(panel.open)return
+  if(s.phase==='ready')return change(0)
+  if(s.phase==='over')return show('over')
+  if(s.phase==='play')return stop()
+  pause(s);save();render();pump()
+}
+$('pause').onclick=toggle
+$('veil').onclick=toggle
+$('menu').onclick=()=>show('menu')
+$('slow').onclick=()=>{
+  s.slow=!s.slow;save();render()
+  sound(s.slow?[493,330]:[330,493])
+}
+function restart(){
+  broken=false
+  s=start(seed(),s.best,s.sound,s.slow)
+  through=0;ticks=0;notice='';last=0;badge.replaceChildren()
+  save();render();panel.close()
+}
+function show(kind){
+  stop()
+  const result=s.phase==='over'
+  const info=saved?'存檔 '+slot+' · 已送達 '+s.delivered+' 班 · 最高 '+s.best+' 分':broken?'原存檔無法讀取，重新開始才會覆蓋。':'暫時無法儲存，關閉後會失去進度。'
+  const help='<p>點圓形箭頭切換道岔，亮黃色鐵軌就是目前的方向。小火車通過後就能替下一班轉向。</p><p>對照車頭和車站的圖案。送對加 10 分，送錯少一顆愛心。每連送五班可補一顆。「慢行」會放慢車速並持續提示。</p>'
+  const body=kind==='over'?'<p>愛心用完了，這趟旅程拿到 '+s.score+' 分。</p>':kind==='confirm'?'<p>本局進度將重置，最高分與音效、速度設定會保留。</p>':help
+  const title=kind==='over'?'本站終點':kind==='confirm'?'重新發車？':'森林小火車'
+  panel.innerHTML='<h2 id="caption">'+title+'</h2>'+body+'<p><small class="'+(saved?'':'warning')+'">'+info+'</small></p><nav></nav>'
+  const controls=panel.querySelector('nav')
+  function button(id,text,action,style=''){
+    const b=document.createElement('button')
+    b.id=id;b.textContent=text;b.className=style
+    b.onclick=action;controls.append(b)
+  }
+  if(kind==='menu'){
+    button('sound','音效'+(s.sound?'開':'關'),()=>{
+      s.sound=!s.sound;save();sound([523,784])
+      $('sound').textContent='音效'+(s.sound?'開':'關')
+    })
+    button('newGame','重新開始',()=>show('confirm'))
+  }
+  if(kind!=='confirm'&&home){
+    const a=document.createElement('a')
+    a.id='home';a.href=home.href;a.textContent='回大廳'
+    controls.append(a)
+  }
+  if(kind==='confirm'){
+    button('cancel','取消',()=>show('menu'))
+    button('confirm','重新發車',restart,'ok')
+  }else if(kind==='over')button('again','再玩一局',restart,'ok')
+  else button('resume',result?'查看棋盤':'回到鐵道',()=>panel.close(),'ok')
+  if(!panel.open)panel.showModal()
+}
+addEventListener('keydown',e=>{
+  if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||panel.open)return
+  if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
+  if(e.key==='p'||e.key==='P'||e.key==='Escape')toggle()
+  const i=['ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)
+  if(i!==-1){e.preventDefault();change(i)}
+  if(['1','2','3'].includes(e.key))change(Number(e.key)-1)
+})
+addEventListener('blur',stop)
+addEventListener('pagehide',stop)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+save();render()
+</script>
+<style>
+#installState{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:150;background:#142923;color:#ffe6a9;border:1px solid #caa964;box-shadow:0 4px 16px #0006;padding:9px 16px;max-width:94vw;width:max-content;font-size:14px;line-height:1.5}
+#installState[hidden]{display:none}
+#installState[data-state=ready]{color:#c5f8d7;border-color:#70ae88}
+@media print{#installState{display:none}}
+</style>
+<button id="installState" type="button" hidden aria-live="polite" title="點一下關閉"></button>
+<script>
+(()=>{
+  if(!/^https?:$/.test(location.protocol))return
+  const home=document.querySelector('link[rel=home]')
+  const homeUrl=new URL('./',home.href)
+  homeUrl.search=new URL(home.href).search
+  home.href=homeUrl
+  // A tap on the installed lobby already showed the offline status.
+  // Keep the game's action buttons free as it opens and resumes.
+  const fromLobby=navigator.serviceWorker?.controller&&document.referrer&&
+    new URL(document.referrer).href.replace(/index\.html(?=\?|$)/,'')===home.href
+  const version='eb6eba4001632760d4'
+  const badge=document.getElementById('installState')
+  let hide,timer
+  badge.onclick=()=>{badge.hidden=true}
+  function show(state,label){
+    clearTimeout(hide)
+    badge.dataset.state=state
+    badge.textContent=label
+    badge.hidden=Boolean(fromLobby&&(state==='ready'||state==='loading'))
+    // Also show status in both save dialogs after the notice disappears.
+    for(const field of document.querySelectorAll('[data-offline]'))field.textContent=label
+    if(state!=='loading')hide=setTimeout(()=>{badge.hidden=true},state==='ready'?6000:14000)
+  }
+  if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    show('error','無法離線安裝，請用 Safari 開啟 HTTPS 網址。')
+    return
+  }
+  const sw=navigator.serviceWorker
+  const check=()=>sw.controller?.postMessage('grayford-status')
+  const failed=()=>show('error','離線檔案尚未備妥，請連網後重新開啟。')
+  sw.addEventListener('message',e=>{
+    if(e.data?.type!=='grayford-status'||e.source!==sw.controller)return
+    clearTimeout(timer)
+    if(!e.data.complete)return failed()
+    if(e.data.version!==version)show('updated','新版已下載，重新開啟遊戲即可使用。')
+    else show('ready','✓ 可離線遊玩')
+  })
+  sw.addEventListener('controllerchange',check)
+  show('loading','正在準備離線遊戲，請保持連線…')
+  timer=setTimeout(failed,120000)
+  check()
+  if(sw.controller&&!navigator.onLine)return
+  const scope=new URL('./',document.querySelector('link[rel=manifest]').href)
+  sw.register(new URL('sw.js',scope),{scope:scope.href,updateViaCache:'none'}).then(reg=>{
+    const pending=reg.installing
+    if(pending)pending.addEventListener('statechange',()=>{
+      if(pending.state==='redundant'&&!sw.controller)failed()
+    })
+    return sw.ready
+  }).then(check).catch(()=>{if(!sw.controller)failed()})
+})()
+</script>
+</body>
+</html>
